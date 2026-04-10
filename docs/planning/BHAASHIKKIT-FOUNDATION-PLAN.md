@@ -127,6 +127,16 @@ Preferred conventions:
 - published package names should move toward `bhaashik-<domain>`,
 - internal adapter packages should use `bhaashikkit-project-<project-id>`.
 
+Repository naming policy:
+
+- current GitHub repository names remain valid for now,
+- code structure, import namespaces, packaging metadata, and PyPI naming should start
+  moving to the canonical standard immediately,
+- if safer migration isolation is needed, new repository copies may be created and used as
+  the refactoring targets,
+- repository names should remain descriptive and use Java-style capitalized words,
+- whether every repository should retain the `Bhaashik` prefix is still an open decision.
+
 ### CLI naming
 
 CLI naming should become consistent at three levels:
@@ -136,6 +146,21 @@ CLI naming should become consistent at three levels:
 3. project-native commands for direct standalone usage
 
 Where existing commands are already in use, add aliases first and rename later.
+
+### Class, function, and variable naming
+
+Code style should follow:
+
+- Java-style class names,
+- constructor naming aligned with those classes,
+- Pythonic variable names.
+
+Function naming still needs a final ecosystem decision. Until then:
+
+- prefer Pythonic function names in new code,
+- avoid mixing radically different function naming styles within the same module,
+- document exceptions where a project already exposes a stable public API using another
+  convention.
 
 ### Data naming and layout
 
@@ -158,6 +183,12 @@ Every data package should declare:
 - unpack/install rule
 - compatibility constraints
 - owning or consuming project IDs
+
+First-release scope for BhaashikKit data packages:
+
+- datasets from all current target projects except `BhaashikPyClient` and
+  `DjangoCoreExtensibleProject`
+- models from all current target projects wherever applicable
 
 ### Config and state naming
 
@@ -480,10 +511,12 @@ The implementation can proceed in parallel across these workstreams:
 
 These do not block the foundation documents, but they should be resolved early:
 
-1. Which projects should be renamed at repository level versus only package/import level?
-2. Which current datasets and models should become first-class BhaashikKit data packages in
-   the first release?
-3. Which portable desktop packaging route is preferred for the long term?
-4. Which projects need Django plugins in the first wave versus simple backend service
+1. Should repository renaming happen later in place, or should new repository copies become
+   the canonical migration targets from the start?
+2. Should every repository retain the `Bhaashik` prefix, or should branding be decoupled
+   from some repository names?
+3. Should function naming be fully Pythonic, Java-style, or mixed by layer?
+4. Which portable desktop packaging route is preferred for the long term?
+5. Which projects need Django plugins in the first wave versus simple backend service
    access?
-5. Which public notebooks should be published first for GitHub and Hugging Face?
+6. Which public notebooks should be published first for GitHub and Hugging Face?

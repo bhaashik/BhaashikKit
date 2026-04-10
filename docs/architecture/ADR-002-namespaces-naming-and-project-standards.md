@@ -60,6 +60,9 @@ New code should use the unified namespace directly.
 Existing code should be refactored gradually and may keep compatibility shims during the
 transition.
 
+This refactor should begin immediately for code structure, package metadata, and future
+PyPI publishing targets even if repository names remain unchanged for now.
+
 ### Distribution/package names
 
 Published distribution names should follow one of:
@@ -70,6 +73,19 @@ Published distribution names should follow one of:
 Internal meta-packages should use:
 
 - `bhaashikkit-*`
+
+### Repository names
+
+Existing GitHub repository names may remain as they are during the transition.
+
+If a safer migration path is needed, new repository copies may be created and used as the
+canonical refactoring targets while the original repositories remain available as backup.
+
+Repository names should remain descriptive and use Java-style capitalized words. They may
+be shortened moderately where clarity is preserved.
+
+Whether every repository should retain the `Bhaashik` prefix remains an open branding and
+ecosystem decision.
 
 ### Project identifiers
 
@@ -94,6 +110,18 @@ Each project keeps its own native CLI, but names should converge on:
   established equivalent
 
 Consistency matters more than forcing immediate renames. Introduce aliases where needed.
+
+### Class, constructor, function, and variable names
+
+The ecosystem should use:
+
+- Java-style class names
+- constructor naming aligned with class naming conventions
+- Pythonic variable names
+
+Function naming is not fully fixed yet. Until that decision is made, new code should
+prefer Pythonic function names unless a project already has a strong established
+convention that would make local consistency worse.
 
 ### Data naming
 
