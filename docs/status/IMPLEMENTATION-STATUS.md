@@ -1,0 +1,121 @@
+# Implementation Status
+
+Last updated: `2026-04-11`
+
+## Summary
+
+BhaashikKit is no longer only a planning repository. It now has a working core
+for registry loading, environment profiles, install planning, command-driven
+environment execution, persisted state, install-run history, and operational
+status summaries.
+
+## Implemented
+
+### Foundation And Architecture
+
+- architecture ADRs are written and versioned
+- foundation plan is written
+- initial naming audit is written
+- canonical nested import direction is documented as `bhaashik.<domain>`
+
+### Workspace And Packages
+
+- workspace root defined in [pyproject.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/pyproject.toml)
+- `bhaashikkit-core` package exists
+- `bhaashikkit-cli` package exists
+
+### Registries
+
+- project registry schema exists
+- data registry schema exists
+- example project entries exist for the initial project wave
+- first-pass data package entries exist for the initial wave
+- schema-aware loading is implemented
+
+### Environment Profiles
+
+- profile schema exists
+- initial Conda and `uv` profiles exist
+- profile loading and validation are implemented
+
+### Install And Execution
+
+- install plans are generated from project plus profile metadata
+- dry-run install flow exists
+- execute install flow exists
+- step filtering exists:
+  - `--verify-only`
+  - `--skip-create`
+  - `--skip-sync`
+  - `--skip-verify`
+- backend adapters exist for:
+  - `conda`
+  - `uv`
+
+### State And Status
+
+- environment inspection exists
+- environment snapshots are persisted
+- install-run records are persisted
+- install-run history can be listed and inspected
+- unified status summary exists
+- state isolation via `--state-root` exists
+
+### Ecosystem Naming Migration
+
+The following sibling projects have already received compatibility-first
+canonical namespace work:
+
+- `BhaashikKG`
+- `BhaashikPyAlign`
+- `BhaashikMorphologician`
+- `BhaashikLowsResLangTrans`
+- `BhaashikSSFPyAPI`
+- `BhaashikPyClient`
+- `SyntheticWrdAlignedUDTB`
+
+## Partially Implemented
+
+- environment backends are backend-aware for inspection, but execution is still
+  command-driven from profile files
+- data packages are modeled in registries, but data download, checksum
+  verification, unpacking, and lifecycle management are not yet implemented as
+  full CLI operations
+- status is operationally useful, but not yet a full diagnostic or remediation
+  layer
+
+## Not Implemented Yet
+
+- desktop GUI
+- Django integration
+- portable single-executable desktop distribution
+- full data artifact management
+- richer backend-native environment introspection and mutation
+- project onboarding automation for new Bhaashik projects
+- notebook publishing and synchronization workflows
+
+## Current Initial-Wave Coverage
+
+Projects currently present in the project registry:
+
+- `align`
+- `kg`
+- `lrl-trans`
+- `morph`
+- `py-client`
+- `ssf`
+- `syntactic-transfer`
+
+Environment profiles currently present:
+
+- `align/dev-uv`
+- `ssf/dev-conda`
+
+## Immediate Next Work
+
+The next sensible steps after the current state are:
+
+- remove command duplication by moving more logic into backend-native services
+- build actual data package download and unpack execution
+- expand environment profile coverage across the initial project wave
+- improve status reporting into a more actionable health model

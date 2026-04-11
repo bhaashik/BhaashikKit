@@ -1,2 +1,123 @@
 # BhaashikKit
-A package manager and coordinating meta-project for selected Bhaashik projects, as they get to a satisfactory degree of completion with some human validation and practical use.
+
+BhaashikKit is the shared ecosystem manager for selected Bhaashik projects.
+It is not a replacement for the individual project repositories, packages,
+CLIs, or UIs. Its role is to coordinate them through:
+
+- project and data registries
+- environment profiles
+- install planning and execution
+- shared operational state
+- a general CLI for cross-project workflows
+
+Current implementation scope:
+
+- workspace packages:
+  - `bhaashikkit-core`
+  - `bhaashikkit-cli`
+- project registry entries for the initial project wave
+- first-pass data registry entries for the initial wave
+- Conda and `uv` environment profile support
+- CLI commands for registry inspection, install planning, environment actions,
+  persisted environment state, install-run history, and combined status views
+
+This repository currently acts as the coordination layer for projects such as:
+
+- `ssf`
+- `align`
+- `morph`
+- `trans`
+- `kg`
+- `py-client`
+- `syntactic-transfer`
+
+Canonical Python import direction across the ecosystem is now nested under the
+shared top-level namespace:
+
+- `bhaashik.ssf`
+- `bhaashik.align`
+- `bhaashik.morph`
+- `bhaashik.trans`
+- `bhaashik.kg`
+- `bhaashik.py_client`
+- `bhaashik.synud`
+
+## Read First
+
+- Quick start: [docs/QUICKSTART.md](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/QUICKSTART.md)
+- Overview: [docs/OVERVIEW.md](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/OVERVIEW.md)
+- Documentation index: [docs/README.md](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/README.md)
+- Current implementation status: [docs/status/IMPLEMENTATION-STATUS.md](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/status/IMPLEMENTATION-STATUS.md)
+- Changelog: [CHANGELOG.md](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/CHANGELOG.md)
+
+## Workspace Layout
+
+- `packages/bhaashikkit-core`
+  core domain models, registries, services, and backend adapters
+- `packages/bhaashikkit-cli`
+  general `bk` CLI
+- `registries/`
+  project and data registry schemas plus example entries
+- `profiles/`
+  versioned environment profiles
+- `docs/`
+  architecture, planning, audits, reference docs, and status docs
+- `state/`
+  persisted environment snapshots and install-run history
+
+## Current CLI Surface
+
+The `bk` CLI currently supports:
+
+- project inspection:
+  - `list-projects`
+  - `show-project`
+- data inspection:
+  - `list-data`
+  - `show-data`
+- environment profile inspection:
+  - `list-env-profiles`
+  - `show-env-profile`
+- validation and planning:
+  - `validate-registries`
+  - `plan-install`
+- environment actions:
+  - `create-env`
+  - `sync-env`
+  - `verify-env`
+  - `inspect-env`
+- operational state and history:
+  - `show-env-state`
+  - `show-install-run`
+  - `list-install-runs`
+  - `status`
+- install flow:
+  - `install`
+
+## Current Environment Strategy
+
+The environment model is deliberately multi-backend:
+
+- Conda remains a supported primary path because the existing projects already
+  use it.
+- `uv` is now introduced as an important parallel path for Python-first
+  workflows.
+- BhaashikKit does not assume one shared interpreter across all projects.
+  Different projects may use different Python versions and different profiles.
+
+## Current State of the Project
+
+This repository has moved past pure planning. It now has:
+
+- versioned architecture decisions
+- a working registry loader with schema-aware validation
+- a working environment profile loader
+- a working install-plan builder
+- command-driven `conda` and `uv` backend adapters
+- persisted environment snapshot support
+- persisted install-run history support
+- a combined status view
+
+The desktop UI, Django integration, data download/extraction execution, richer
+backend-native environment management, and higher-level packaging workflows are
+still planned work rather than completed implementation.

@@ -1,13 +1,16 @@
 from __future__ import annotations
 
 from pathlib import Path
+from uuid import uuid4
 
 import typer
 
 from bhaashikkit_core.backends.conda import CondaEnvironmentBackend
 from bhaashikkit_core.backends.uv import UvEnvironmentBackend
 from bhaashikkit_core.services.environment_profile_service import EnvironmentProfileService
+from bhaashikkit_core.services.environment_state_service import EnvironmentStateService
 from bhaashikkit_core.services.install_service import InstallService
+from bhaashikkit_core.services.install_run_state_service import InstallRunStateService
 from bhaashikkit_core.services.registry_service import RegistryService
 
 app = typer.Typer(
@@ -383,6 +386,264 @@ def verify_env(
     )
 
 
+@app.command("inspect-env")
+def inspect_env(
+    project_id: str,
+    profile_id: str,
+    profiles_dir: Path | None = typer.Option(
+        None,
+        "--profiles-dir",
+        help="Directory containing environment profile TOML entries.",
+    ),
+    persist: bool = typer.Option(
+        True,
+        "--persist/--no-persist",
+        help="Persist the inspection snapshot under the BhaashikKit state directory.",
+    ),
+    state_root: Path | None = typer.Option(
+        None,
+        "--state-root",
+        help="Directory where BhaashikKit should persist environment and install state.",
+    ),
+) -> None:
+    """Inspect the environment instance implied by a project/profile pair."""
+    env_service = _build_environment_profile_service()
+    env_service.load_profiles_from_directory(
+        directory=profiles_dir or _repo_root() / "profiles" / "projects",
+        schema_path=_repo_root() / "profiles" / "schemas" / "environment-profile.schema.json",
+    )
+
+    try:
+        profile = env_service.get_profile(project_id, profile_id)
+    except KeyError:
+        raise typer.Exit(code=1) from None
+
+    backend = _build_environment_backend(profile.backend)
+    env, details, previous_exists, snapshot_changed, snapshot_path = _inspect_and_persist_env_state(
+        project_id=project_id,
+        profile_id=profile_id,
+        profile=profile,
+        backend=backend,
+        persist=persist,
+        state_root=state_root,
+    )
+
+    lines = [
+        f"project_id: {project_id}",
+        f"profile_id: {profile_id}",
+        f"backend: {profile.backend}",
+        f"environment_root_dir: {env.root_dir}",
+        f"python_executable: {env.python_executable}",
+        f"exists: {env.exists}",
+        f"inspection_backend: {details.get('backend', '-')}",
+        f"inspection_root_dir: {details.get('root_dir', '-')}",
+        f"inspection_python_executable: {details.get('python_executable', '-')}",
+        f"inspection_exists: {details.get('exists', '-')}",
+        f"previous_snapshot_exists: {previous_exists}",
+        f"snapshot_changed: {snapshot_changed}",
+        f"snapshot_path: {snapshot_path}",
+    ]
+    typer.echo("\n".join(lines))
+
+
+@app.command("show-env-state")
+def show_env_state(
+    project_id: str,
+    profile_id: str,
+    profiles_dir: Path | None = typer.Option(
+        None,
+        "--profiles-dir",
+        help="Directory containing environment profile TOML entries for live comparison.",
+    ),
+    compare_live: bool = typer.Option(
+        True,
+        "--compare-live/--no-compare-live",
+        help="Compare the stored snapshot against a fresh backend inspection.",
+    ),
+    state_root: Path | None = typer.Option(
+        None,
+        "--state-root",
+        help="Directory where BhaashikKit persists environment and install state.",
+    ),
+) -> None:
+    """Show the last persisted environment snapshot for a project/profile pair."""
+    state_service = EnvironmentStateService(state_root=_resolve_state_root(state_root))
+    if not state_service.has_snapshot(project_id, profile_id):
+        raise typer.Exit(code=1)
+
+    snapshot = state_service.load_snapshot(project_id, profile_id)
+    live_exists = "-"
+    live_changed = "-"
+    if compare_live:
+        env_service = _build_environment_profile_service()
+        env_service.load_profiles_from_directory(
+            directory=profiles_dir or _repo_root() / "profiles" / "projects",
+            schema_path=_repo_root() / "profiles" / "schemas" / "environment-profile.schema.json",
+        )
+        try:
+            profile = env_service.get_profile(project_id, profile_id)
+        except KeyError:
+            raise typer.Exit(code=1) from None
+        backend = _build_environment_backend(profile.backend)
+        env = backend.env_instance_for_profile(profile)
+        details = backend.inspect(env)
+        live_exists = str(details.get("exists", "-"))
+        live_changed = str(
+            snapshot.model_dump()
+            != state_service.build_snapshot(env, details).model_dump()
+        ).lower()
+    lines = [
+        f"project_id: {snapshot.project_id}",
+        f"profile_id: {snapshot.profile_id}",
+        f"backend: {snapshot.backend}",
+        f"root_dir: {snapshot.root_dir}",
+        f"python_executable: {snapshot.python_executable}",
+        f"exists: {snapshot.exists}",
+        f"details: {_format_mapping(snapshot.details)}",
+        f"live_exists: {live_exists}",
+        f"live_changed_since_snapshot: {live_changed}",
+        f"snapshot_path: {state_service.snapshot_path(project_id, profile_id)}",
+    ]
+    typer.echo("\n".join(lines))
+
+
+@app.command("show-install-run")
+def show_install_run(
+    project_id: str,
+    run_id: str,
+    state_root: Path | None = typer.Option(
+        None,
+        "--state-root",
+        help="Directory where BhaashikKit persists environment and install state.",
+    ),
+) -> None:
+    """Show a persisted install-run record."""
+    service = InstallRunStateService(state_root=_resolve_state_root(state_root))
+    record = service.load_run(project_id, run_id)
+    lines = [
+        f"run_id: {record.run_id}",
+        f"project_id: {record.project_id}",
+        f"profile_id: {record.profile_id}",
+        f"backend: {record.backend}",
+        f"mode: {record.mode}",
+        f"selected_steps: {_format_aliases(record.selected_steps)}",
+        f"ok: {record.ok}",
+        f"state_before_exists: {record.state_before_exists or '-'}",
+        f"state_after_exists: {record.state_after_exists or '-'}",
+        f"state_after_changed: {record.state_after_changed or '-'}",
+        f"steps: {_format_install_steps(record.steps)}",
+        f"run_path: {service.run_path(project_id, run_id)}",
+    ]
+    typer.echo("\n".join(lines))
+
+
+@app.command("list-install-runs")
+def list_install_runs(
+    project_id: str,
+    limit: int = typer.Option(
+        10,
+        "--limit",
+        min=1,
+        help="Maximum number of runs to show, newest first.",
+    ),
+    failed_only: bool = typer.Option(
+        False,
+        "--failed-only",
+        help="Only show failed install runs.",
+    ),
+    state_root: Path | None = typer.Option(
+        None,
+        "--state-root",
+        help="Directory where BhaashikKit persists environment and install state.",
+    ),
+) -> None:
+    """List persisted install-run records for a project."""
+    service = InstallRunStateService(state_root=_resolve_state_root(state_root))
+    run_paths = sorted(service.list_runs(project_id), reverse=True)[:limit]
+    for run_path in run_paths:
+        run_id = run_path.stem
+        record = service.load_run(project_id, run_id)
+        if failed_only and record.ok:
+            continue
+        typer.echo(
+            f"{record.run_id}\t{record.profile_id}\t{record.backend}\t{record.ok}"
+            f"\t{_format_aliases(record.selected_steps)}"
+        )
+
+
+@app.command("status")
+def show_status(
+    project_id: str,
+    profile_id: str = typer.Option(..., "--profile", help="Environment profile to inspect."),
+    profiles_dir: Path | None = typer.Option(
+        None,
+        "--profiles-dir",
+        help="Directory containing environment profile TOML entries.",
+    ),
+    run_limit: int = typer.Option(
+        3,
+        "--run-limit",
+        min=1,
+        help="Maximum number of recent install runs to summarize.",
+    ),
+    state_root: Path | None = typer.Option(
+        None,
+        "--state-root",
+        help="Directory where BhaashikKit persists environment and install state.",
+    ),
+) -> None:
+    """Show a combined operational status view for a project/profile pair."""
+    env_service = _build_environment_profile_service()
+    env_service.load_profiles_from_directory(
+        directory=profiles_dir or _repo_root() / "profiles" / "projects",
+        schema_path=_repo_root() / "profiles" / "schemas" / "environment-profile.schema.json",
+    )
+    try:
+        profile = env_service.get_profile(project_id, profile_id)
+    except KeyError:
+        raise typer.Exit(code=1) from None
+
+    backend = _build_environment_backend(profile.backend)
+    env = backend.env_instance_for_profile(profile)
+    live_details = backend.inspect(env)
+
+    resolved_state_root = _resolve_state_root(state_root)
+    env_state_service = EnvironmentStateService(state_root=resolved_state_root)
+    snapshot = None
+    snapshot_changed = "-"
+    if env_state_service.has_snapshot(project_id, profile_id):
+        snapshot = env_state_service.load_snapshot(project_id, profile_id)
+        snapshot_changed = str(
+            snapshot.model_dump() != env_state_service.build_snapshot(env, live_details).model_dump()
+        ).lower()
+
+    run_service = InstallRunStateService(state_root=resolved_state_root)
+    recent_run_paths = sorted(run_service.list_runs(project_id), reverse=True)[:run_limit]
+    recent_runs = [run_service.load_run(project_id, path.stem) for path in recent_run_paths]
+    health = _format_status_health(
+        live_exists=bool(live_details.get("exists", False)),
+        snapshot=snapshot,
+        snapshot_changed=snapshot_changed,
+        recent_runs=recent_runs,
+    )
+
+    lines = [
+        f"project_id: {project_id}",
+        f"profile_id: {profile_id}",
+        f"backend: {profile.backend}",
+        f"health: {health}",
+        f"live_exists: {live_details.get('exists', '-')}",
+        f"live_root_dir: {live_details.get('root_dir', '-')}",
+        f"live_python_executable: {live_details.get('python_executable', '-')}",
+        f"snapshot_exists: {snapshot.exists if snapshot is not None else '-'}",
+        f"snapshot_changed: {snapshot_changed}",
+        f"snapshot_path: {env_state_service.snapshot_path(project_id, profile_id)}",
+        f"recent_runs_count: {len(recent_runs)}",
+        f"recent_runs: {_format_recent_runs(recent_runs)}",
+    ]
+    typer.echo("\n".join(lines))
+
+
 @app.command("install")
 def install_project(
     project_id: str,
@@ -401,6 +662,31 @@ def install_project(
         False,
         "--execute",
         help="Run create, sync, and verify steps instead of only printing the plan.",
+    ),
+    skip_create: bool = typer.Option(
+        False,
+        "--skip-create",
+        help="Skip the create step.",
+    ),
+    skip_sync: bool = typer.Option(
+        False,
+        "--skip-sync",
+        help="Skip the sync step.",
+    ),
+    skip_verify: bool = typer.Option(
+        False,
+        "--skip-verify",
+        help="Skip the verify step.",
+    ),
+    verify_only: bool = typer.Option(
+        False,
+        "--verify-only",
+        help="Run or render only the verify step.",
+    ),
+    state_root: Path | None = typer.Option(
+        None,
+        "--state-root",
+        help="Directory where BhaashikKit should persist environment and install state.",
     ),
 ) -> None:
     """Build and optionally execute the full install flow for a project/profile pair."""
@@ -425,6 +711,12 @@ def install_project(
 
     plan = InstallService().create_plan(project, profile_id, env_profile=env_profile)
     backend = _build_environment_backend(env_profile.backend)
+    selected_steps = _select_install_steps(
+        verify_only=verify_only,
+        skip_create=skip_create,
+        skip_sync=skip_sync,
+        skip_verify=skip_verify,
+    )
 
     if not execute:
         typer.echo("mode: dry-run")
@@ -434,33 +726,115 @@ def install_project(
         typer.echo(f"python_version: {plan.python_version}")
         typer.echo(f"environment_root_dir: {plan.environment_root_dir}")
         typer.echo(f"data_packages: {_format_aliases(plan.data_package_ids)}")
-        typer.echo("create_commands:")
-        for command in backend.render_profile_action(env_profile, "create"):
-            typer.echo(f"- {command}")
-        typer.echo("sync_commands:")
-        for command in backend.render_profile_action(env_profile, "sync"):
-            typer.echo(f"- {command}")
-        typer.echo("verify_commands:")
-        for command in backend.render_profile_action(env_profile, "verify"):
-            typer.echo(f"- {command}")
+        typer.echo(f"selected_steps: {_format_aliases(selected_steps)}")
+        for step_name in selected_steps:
+            typer.echo(f"{step_name}_commands:")
+            for command in backend.render_profile_action(env_profile, step_name):
+                typer.echo(f"- {command}")
         return
 
-    steps = [
-        ("create", backend.execute_profile_action(env_profile, "create")),
-        ("sync", backend.execute_profile_action(env_profile, "sync")),
-        ("verify", backend.execute_profile_action(env_profile, "verify")),
-    ]
+    run_id = uuid4().hex[:12]
+    resolved_state_root = _resolve_state_root(state_root)
+    run_service = InstallRunStateService(state_root=resolved_state_root)
+    _, _, previous_exists, before_snapshot_changed, before_snapshot_path = _inspect_and_persist_env_state(
+        project_id=project_id,
+        profile_id=profile_id,
+        profile=env_profile,
+        backend=backend,
+        persist=True,
+        state_root=state_root,
+    )
     typer.echo("mode: execute")
     typer.echo(f"project_id: {plan.project_id}")
     typer.echo(f"profile_id: {plan.environment_profile_id}")
     typer.echo(f"backend: {plan.backend}")
+    typer.echo(f"selected_steps: {_format_aliases(selected_steps)}")
+    typer.echo(f"state_before_exists: {previous_exists}")
+    typer.echo(f"state_before_snapshot_changed: {before_snapshot_changed}")
+    typer.echo(f"state_before_snapshot_path: {before_snapshot_path}")
+    step_results: list[bool] = []
+    final_state_exists = "-"
+    final_state_changed = "-"
+    final_state_path = "-"
+    recorded_steps = []
+    steps = [
+        (step_name, backend.execute_profile_action(env_profile, step_name))
+        for step_name in selected_steps
+    ]
     for step_name, results in steps:
         typer.echo(f"step: {step_name}")
         for index, result in enumerate(results, start=1):
             typer.echo(f"  result_{index}_ok: {result.ok}")
             typer.echo(f"  result_{index}_command: {result.message}")
-        if not all(result.ok for result in results):
+        _, post_details, _, post_snapshot_changed, post_snapshot_path = _inspect_and_persist_env_state(
+            project_id=project_id,
+            profile_id=profile_id,
+            profile=env_profile,
+            backend=backend,
+            persist=True,
+            state_root=state_root,
+        )
+        step_ok = all(result.ok for result in results)
+        step_results.append(step_ok)
+        typer.echo(f"  step_ok: {step_ok}")
+        typer.echo(f"  state_exists: {post_details.get('exists', '-')}")
+        typer.echo(f"  state_snapshot_changed: {post_snapshot_changed}")
+        typer.echo(f"  state_snapshot_path: {post_snapshot_path}")
+        final_state_exists = str(post_details.get("exists", "-"))
+        final_state_changed = post_snapshot_changed
+        final_state_path = post_snapshot_path
+        recorded_steps.append(
+            {
+                "step_name": step_name,
+                "ok": step_ok,
+                "state_exists": bool(post_details.get("exists", False)),
+                "snapshot_changed": post_snapshot_changed,
+            }
+        )
+        if not step_ok:
+            run_path = run_service.save_run(
+                _build_install_run_record(
+                    run_id=run_id,
+                    plan=plan,
+                    mode="execute",
+                    selected_steps=selected_steps,
+                    ok=False,
+                    state_before_exists=previous_exists,
+                    state_after_exists=final_state_exists,
+                    state_after_changed=final_state_changed,
+                    recorded_steps=recorded_steps,
+                )
+            )
+            typer.echo(f"summary_ok: False")
+            typer.echo(f"summary_steps_total: {len(selected_steps)}")
+            typer.echo(f"summary_steps_completed: {len(step_results)}")
+            typer.echo(f"summary_state_after_exists: {final_state_exists}")
+            typer.echo(f"summary_state_after_changed: {final_state_changed}")
+            typer.echo(f"summary_state_after_path: {final_state_path}")
+            typer.echo(f"summary_run_id: {run_id}")
+            typer.echo(f"summary_run_path: {run_path}")
             raise typer.Exit(code=1)
+    run_path = run_service.save_run(
+        _build_install_run_record(
+            run_id=run_id,
+            plan=plan,
+            mode="execute",
+            selected_steps=selected_steps,
+            ok=True,
+            state_before_exists=previous_exists,
+            state_after_exists=final_state_exists,
+            state_after_changed=final_state_changed,
+            recorded_steps=recorded_steps,
+        )
+    )
+    typer.echo(f"summary_ok: True")
+    typer.echo(f"summary_steps_total: {len(selected_steps)}")
+    typer.echo(f"summary_steps_completed: {len(step_results)}")
+    typer.echo(f"summary_state_after_exists: {final_state_exists}")
+    typer.echo(f"summary_state_after_changed: {final_state_changed}")
+    typer.echo(f"summary_state_after_path: {final_state_path}")
+    typer.echo(f"summary_run_id: {run_id}")
+    typer.echo(f"summary_run_path: {run_path}")
 
 
 def _build_registry_service(
@@ -486,12 +860,49 @@ def _repo_root() -> Path:
     return Path(__file__).resolve().parents[4]
 
 
+def _resolve_state_root(state_root: Path | None) -> Path:
+    return state_root or _repo_root() / "state"
+
+
 def _build_environment_backend(backend_name: str):
     if backend_name == "conda":
         return CondaEnvironmentBackend(repo_root=_repo_root())
     if backend_name == "uv":
         return UvEnvironmentBackend(repo_root=_repo_root())
     raise KeyError(f"Unsupported environment backend '{backend_name}'")
+
+
+def _inspect_and_persist_env_state(
+    *,
+    project_id: str,
+    profile_id: str,
+    profile,
+    backend,
+    persist: bool,
+    state_root: Path | None,
+):
+    env = backend.env_instance_for_profile(profile)
+    details = backend.inspect(env)
+    state_service = EnvironmentStateService(state_root=_resolve_state_root(state_root))
+    previous_snapshot = None
+    if state_service.has_snapshot(project_id, profile_id):
+        previous_snapshot = state_service.load_snapshot(project_id, profile_id)
+
+    snapshot_path = "-"
+    snapshot_changed = "-"
+    previous_exists = "-"
+    if persist:
+        snapshot = state_service.save_snapshot(env, details)
+        snapshot_path = str(state_service.snapshot_path(snapshot.project_id, snapshot.profile_id))
+        if previous_snapshot is None:
+            snapshot_changed = "new"
+        else:
+            previous_exists = str(previous_snapshot.exists)
+            snapshot_changed = str(previous_snapshot.model_dump() != snapshot.model_dump()).lower()
+    elif previous_snapshot is not None:
+        previous_exists = str(previous_snapshot.exists)
+
+    return env, details, previous_exists, snapshot_changed, snapshot_path
 
 
 def _run_env_profile_action(
@@ -559,3 +970,81 @@ def _format_mapping(values: dict[str, str]) -> str:
     if not values:
         return "-"
     return ", ".join(f"{key}={value}" for key, value in values.items())
+
+
+def _format_install_steps(steps) -> str:
+    if not steps:
+        return "-"
+    return ", ".join(
+        f"{step.step_name}:{step.ok}:{step.state_exists}:{step.snapshot_changed}"
+        for step in steps
+    )
+
+
+def _format_recent_runs(runs) -> str:
+    if not runs:
+        return "-"
+    return ", ".join(f"{run.run_id}:{run.ok}:{run.profile_id}" for run in runs)
+
+
+def _format_status_health(*, live_exists: bool, snapshot, snapshot_changed: str, recent_runs) -> str:
+    if not live_exists:
+        return "env-missing"
+    if snapshot is None:
+        return "env-present-no-snapshot"
+    if snapshot_changed == "true":
+        return "env-changed-since-snapshot"
+    if recent_runs and not recent_runs[0].ok:
+        return "last-install-failed"
+    return "ok"
+
+
+def _build_install_run_record(
+    *,
+    run_id: str,
+    plan,
+    mode: str,
+    selected_steps: list[str],
+    ok: bool,
+    state_before_exists: str,
+    state_after_exists: str,
+    state_after_changed: str,
+    recorded_steps: list[dict[str, object]],
+):
+    from bhaashikkit_core.domain.install import InstallRunRecord, InstallRunStep
+
+    return InstallRunRecord(
+        run_id=run_id,
+        project_id=plan.project_id,
+        profile_id=plan.environment_profile_id,
+        backend=plan.backend,
+        mode=mode,
+        selected_steps=list(selected_steps),
+        ok=ok,
+        state_before_exists=state_before_exists,
+        state_after_exists=state_after_exists,
+        state_after_changed=state_after_changed,
+        steps=[InstallRunStep.model_validate(step) for step in recorded_steps],
+    )
+
+
+def _select_install_steps(
+    *,
+    verify_only: bool,
+    skip_create: bool,
+    skip_sync: bool,
+    skip_verify: bool,
+) -> list[str]:
+    if verify_only:
+        return ["verify"]
+
+    steps: list[str] = []
+    if not skip_create:
+        steps.append("create")
+    if not skip_sync:
+        steps.append("sync")
+    if not skip_verify:
+        steps.append("verify")
+    if not steps:
+        raise typer.BadParameter("At least one install step must remain enabled.")
+    return steps

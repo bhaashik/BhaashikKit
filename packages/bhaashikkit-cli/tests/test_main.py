@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 from typer.testing import CliRunner
 
 from bhaashikkit_cli.main import app
@@ -140,16 +142,103 @@ def test_verify_env_dry_run_renders_profile_commands() -> None:
     assert '- uv run --project ../BhaashikPyAlign python -c "import bhaashik.align; print(bhaashik.align.__version__)"' in result.stdout
 
 
+def test_inspect_env_displays_backend_native_env_details() -> None:
+    result = runner.invoke(app, ["inspect-env", "ssf", "dev-conda"])
+
+    assert result.exit_code == 0
+    assert "project_id: ssf" in result.stdout
+    assert "backend: conda" in result.stdout
+    assert "environment_root_dir: .bhaashikkit/envs/ssf/dev-conda" in result.stdout
+    assert "python_executable: .bhaashikkit/envs/ssf/dev-conda/bin/python" in result.stdout
+    assert "inspection_exists: False" in result.stdout
+    assert "snapshot_changed: " in result.stdout
+    assert "snapshot_path: " in result.stdout
+
+
+def test_inspect_env_supports_no_persist_mode() -> None:
+    result = runner.invoke(app, ["inspect-env", "align", "dev-uv", "--no-persist"])
+
+    assert result.exit_code == 0
+    assert "snapshot_path: -" in result.stdout
+
+
+def test_show_env_state_reads_persisted_snapshot(tmp_path: Path) -> None:
+    state_root = tmp_path / "state"
+    inspect_result = runner.invoke(
+        app,
+        ["inspect-env", "align", "dev-uv", "--state-root", str(state_root)],
+    )
+    assert inspect_result.exit_code == 0
+
+    first_snapshot_path = None
+    for line in inspect_result.stdout.splitlines():
+        if line.startswith("snapshot_path: "):
+            first_snapshot_path = Path(line.split(": ", 1)[1])
+            break
+    first_snapshot_text = first_snapshot_path.read_text(encoding="utf-8") if first_snapshot_path else None
+
+    result = runner.invoke(
+        app,
+        ["show-env-state", "align", "dev-uv", "--state-root", str(state_root)],
+    )
+
+    assert result.exit_code == 0
+    assert "project_id: align" in result.stdout
+    assert "profile_id: dev-uv" in result.stdout
+    assert "backend: uv" in result.stdout
+    assert "live_exists: False" in result.stdout
+    assert "live_changed_since_snapshot: false" in result.stdout
+    assert "snapshot_path: " in result.stdout
+    assert first_snapshot_path is not None
+    assert first_snapshot_path.read_text(encoding="utf-8") == first_snapshot_text
+
+
+def test_show_env_state_fails_when_snapshot_is_missing() -> None:
+    result = runner.invoke(app, ["show-env-state", "missing-project", "missing-profile"])
+
+    assert result.exit_code == 1
+
+
+def test_inspect_env_fails_for_unknown_profile() -> None:
+    result = runner.invoke(app, ["inspect-env", "ssf", "missing-profile"])
+
+    assert result.exit_code == 1
+
+
 def test_install_dry_run_displays_create_sync_and_verify_steps() -> None:
     result = runner.invoke(app, ["install", "ssf", "--profile", "dev-conda"])
 
     assert result.exit_code == 0
     assert "mode: dry-run" in result.stdout
     assert "project_id: ssf" in result.stdout
+    assert "selected_steps: create, sync, verify" in result.stdout
     assert "create_commands:" in result.stdout
     assert "sync_commands:" in result.stdout
     assert "verify_commands:" in result.stdout
     assert "- conda env create -f ../BhaashikSSFPyAPI/environment.yml" in result.stdout
+
+
+def test_install_verify_only_limits_dry_run_to_verify_step() -> None:
+    result = runner.invoke(app, ["install", "align", "--profile", "dev-uv", "--verify-only"])
+
+    assert result.exit_code == 0
+    assert "selected_steps: verify" in result.stdout
+    assert "verify_commands:" in result.stdout
+    assert "create_commands:" not in result.stdout
+    assert "sync_commands:" not in result.stdout
+
+
+def test_install_skip_flags_filter_selected_steps() -> None:
+    result = runner.invoke(
+        app,
+        ["install", "ssf", "--profile", "dev-conda", "--skip-create", "--skip-verify"],
+    )
+
+    assert result.exit_code == 0
+    assert "selected_steps: sync" in result.stdout
+    assert "sync_commands:" in result.stdout
+    assert "create_commands:" not in result.stdout
+    assert "verify_commands:" not in result.stdout
 
 
 def test_install_fails_for_unknown_project() -> None:
@@ -162,3 +251,240 @@ def test_install_fails_for_unknown_profile() -> None:
     result = runner.invoke(app, ["install", "ssf", "--profile", "missing-profile"])
 
     assert result.exit_code == 1
+
+
+def test_install_fails_when_all_steps_are_skipped() -> None:
+    result = runner.invoke(
+        app,
+        ["install", "ssf", "--profile", "dev-conda", "--skip-create", "--skip-sync", "--skip-verify"],
+    )
+
+    assert result.exit_code != 0
+
+
+def test_install_execute_reports_environment_state_changes(tmp_path: Path) -> None:
+    env_root = tmp_path / "align-exec-env"
+    profiles_dir = tmp_path / "profiles"
+    state_root = tmp_path / "state"
+    (profiles_dir / "align").mkdir(parents=True)
+    (profiles_dir / "align" / "dev-uv.toml").write_text(
+        "\n".join(
+            [
+                'schema_version = "0.1"',
+                'project_id = "align"',
+                'profile_id = "dev-uv"',
+                'backend = "uv"',
+                'python = "3.12"',
+                f'root_dir = "{env_root.as_posix()}"',
+                'environment_name = "bhaashik-pyalign"',
+                'description = "Temporary execute-test profile"',
+                "",
+                "[commands]",
+                'create = ["python -c \\"from pathlib import Path; root = Path(r\'{env_root}\'); (root / \'bin\').mkdir(parents=True, exist_ok=True); (root / \'bin\' / \'python\').write_text(\'\'); (root / \'pyvenv.cfg\').write_text(\'\')\\""]',
+                'sync = ["python -c \\"print(\'sync-ok\')\\""]',
+                'verify = ["python -c \\"print(\'verify-ok\')\\""]',
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    result = runner.invoke(
+        app,
+        [
+            "install",
+            "align",
+            "--profile",
+            "dev-uv",
+            "--profiles-dir",
+            str(profiles_dir),
+            "--state-root",
+            str(state_root),
+            "--execute",
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert "mode: execute" in result.stdout
+    assert "state_before_exists: " in result.stdout
+    assert "step: create" in result.stdout
+    assert "  state_exists: True" in result.stdout
+    assert "summary_state_after_exists: True" in result.stdout
+    assert "summary_run_id: " in result.stdout
+    assert "summary_run_path: " in result.stdout
+
+
+def test_show_install_run_reads_persisted_run_record(tmp_path: Path) -> None:
+    env_root = tmp_path / "align-run-env"
+    profiles_dir = tmp_path / "profiles"
+    state_root = tmp_path / "state"
+    (profiles_dir / "align").mkdir(parents=True)
+    (profiles_dir / "align" / "dev-uv.toml").write_text(
+        "\n".join(
+            [
+                'schema_version = "0.1"',
+                'project_id = "align"',
+                'profile_id = "dev-uv"',
+                'backend = "uv"',
+                'python = "3.12"',
+                f'root_dir = "{env_root.as_posix()}"',
+                'environment_name = "bhaashik-pyalign"',
+                'description = "Temporary run-record profile"',
+                "",
+                "[commands]",
+                'create = ["python -c \\"from pathlib import Path; root = Path(r\'{env_root}\'); (root / \'bin\').mkdir(parents=True, exist_ok=True); (root / \'bin\' / \'python\').write_text(\'\'); (root / \'pyvenv.cfg\').write_text(\'\')\\""]',
+                'sync = ["python -c \\"print(\'sync-ok\')\\""]',
+                'verify = ["python -c \\"print(\'verify-ok\')\\""]',
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    install_result = runner.invoke(
+        app,
+        [
+            "install",
+            "align",
+            "--profile",
+            "dev-uv",
+            "--profiles-dir",
+            str(profiles_dir),
+            "--state-root",
+            str(state_root),
+            "--execute",
+        ],
+    )
+    assert install_result.exit_code == 0
+
+    run_id = None
+    for line in install_result.stdout.splitlines():
+        if line.startswith("summary_run_id: "):
+            run_id = line.split(": ", 1)[1]
+            break
+
+    assert run_id is not None
+    show_result = runner.invoke(
+        app,
+        ["show-install-run", "align", run_id, "--state-root", str(state_root)],
+    )
+
+    assert show_result.exit_code == 0
+    assert f"run_id: {run_id}" in show_result.stdout
+    assert "project_id: align" in show_result.stdout
+    assert "backend: uv" in show_result.stdout
+    assert "selected_steps: create, sync, verify" in show_result.stdout
+
+
+def test_list_install_runs_lists_persisted_run_records(tmp_path: Path) -> None:
+    env_root = tmp_path / "align-list-env"
+    profiles_dir = tmp_path / "profiles"
+    state_root = tmp_path / "state"
+    (profiles_dir / "align").mkdir(parents=True)
+    (profiles_dir / "align" / "dev-uv.toml").write_text(
+        "\n".join(
+            [
+                'schema_version = "0.1"',
+                'project_id = "align"',
+                'profile_id = "dev-uv"',
+                'backend = "uv"',
+                'python = "3.12"',
+                f'root_dir = "{env_root.as_posix()}"',
+                'environment_name = "bhaashik-pyalign"',
+                'description = "Temporary list-run profile"',
+                "",
+                "[commands]",
+                'create = ["python -c \\"from pathlib import Path; root = Path(r\'{env_root}\'); (root / \'bin\').mkdir(parents=True, exist_ok=True); (root / \'bin\' / \'python\').write_text(\'\'); (root / \'pyvenv.cfg\').write_text(\'\')\\""]',
+                'sync = ["python -c \\"print(\'sync-ok\')\\""]',
+                'verify = ["python -c \\"print(\'verify-ok\')\\""]',
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    install_result = runner.invoke(
+        app,
+        [
+            "install",
+            "align",
+            "--profile",
+            "dev-uv",
+            "--profiles-dir",
+            str(profiles_dir),
+            "--state-root",
+            str(state_root),
+            "--execute",
+        ],
+    )
+    assert install_result.exit_code == 0
+
+    result = runner.invoke(
+        app,
+        ["list-install-runs", "align", "--limit", "1", "--state-root", str(state_root)],
+    )
+
+    assert result.exit_code == 0
+    assert "\tdev-uv\tuv\tTrue\tcreate, sync, verify" in result.stdout
+
+
+def test_status_reports_combined_live_snapshot_and_run_state(tmp_path: Path) -> None:
+    env_root = tmp_path / "align-status-env"
+    profiles_dir = tmp_path / "profiles"
+    state_root = tmp_path / "state"
+    (profiles_dir / "align").mkdir(parents=True)
+    (profiles_dir / "align" / "dev-uv.toml").write_text(
+        "\n".join(
+            [
+                'schema_version = "0.1"',
+                'project_id = "align"',
+                'profile_id = "dev-uv"',
+                'backend = "uv"',
+                'python = "3.12"',
+                f'root_dir = "{env_root.as_posix()}"',
+                'environment_name = "bhaashik-pyalign"',
+                'description = "Temporary status profile"',
+                "",
+                "[commands]",
+                'create = ["python -c \\"from pathlib import Path; root = Path(r\'{env_root}\'); (root / \'bin\').mkdir(parents=True, exist_ok=True); (root / \'bin\' / \'python\').write_text(\'\'); (root / \'pyvenv.cfg\').write_text(\'\')\\""]',
+                'sync = ["python -c \\"print(\'sync-ok\')\\""]',
+                'verify = ["python -c \\"print(\'verify-ok\')\\""]',
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    install_result = runner.invoke(
+        app,
+        [
+            "install",
+            "align",
+            "--profile",
+            "dev-uv",
+            "--profiles-dir",
+            str(profiles_dir),
+            "--state-root",
+            str(state_root),
+            "--execute",
+        ],
+    )
+    assert install_result.exit_code == 0
+
+    status_result = runner.invoke(
+        app,
+        [
+            "status",
+            "align",
+            "--profile",
+            "dev-uv",
+            "--profiles-dir",
+            str(profiles_dir),
+            "--state-root",
+            str(state_root),
+        ],
+    )
+
+    assert status_result.exit_code == 0
+    assert "project_id: align" in status_result.stdout
+    assert "profile_id: dev-uv" in status_result.stdout
+    assert "health: ok" in status_result.stdout
+    assert "live_exists: True" in status_result.stdout
+    assert "recent_runs_count: 1" in status_result.stdout
+    assert "recent_runs: " in status_result.stdout

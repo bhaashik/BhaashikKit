@@ -1,0 +1,105 @@
+# Quickstart
+
+This quickstart is for the current state of BhaashikKit as implemented in this
+repository, not for the future full platform.
+
+## Prerequisites
+
+- Python `3.11` to `3.14`
+- the workspace checkout of this repository
+- the current local sibling-project layout expected by the example registries
+  and profiles
+
+## Create A Local Development Environment
+
+From the repository root:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e packages/bhaashikkit-core -e packages/bhaashikkit-cli pytest
+```
+
+If you want schema validation during registry loading, also ensure
+`jsonschema` is installed. It is already declared by `bhaashikkit-core`.
+
+## Try The CLI
+
+```bash
+bk version
+bk validate-registries
+bk list-projects --details
+bk list-data --details
+bk list-env-profiles --details
+```
+
+## Inspect A Project
+
+```bash
+bk show-project align
+bk show-data lrl-trans-base-model
+bk show-env-profile align dev-uv
+```
+
+## Build An Install Plan
+
+```bash
+bk plan-install align dev-uv
+bk plan-install ssf dev-conda
+```
+
+## Dry-Run An Install
+
+```bash
+bk install align --profile dev-uv
+bk install ssf --profile dev-conda
+bk install align --profile dev-uv --verify-only
+```
+
+## Inspect State Safely
+
+Use a dedicated state root if you do not want to mix your local experiments
+with the repository default `state/` tree.
+
+```bash
+bk inspect-env align dev-uv --state-root /tmp/bk-state
+bk show-env-state align dev-uv --state-root /tmp/bk-state
+bk status align --profile dev-uv --state-root /tmp/bk-state
+```
+
+## Execute A Profile Workflow
+
+Execution is real command execution. Use a safe profile or a temporary state
+root if you are testing.
+
+```bash
+bk create-env align dev-uv --execute
+bk sync-env align dev-uv --execute
+bk verify-env align dev-uv --execute
+```
+
+Or run the combined flow:
+
+```bash
+bk install align --profile dev-uv --execute --state-root /tmp/bk-state
+```
+
+## What Exists Today
+
+Implemented:
+
+- registry loading and validation
+- data and project inspection
+- environment profile loading
+- install planning
+- command-driven Conda and `uv` execution
+- environment inspection and state persistence
+- install-run recording and status summaries
+
+Not implemented yet:
+
+- full data download and extraction execution
+- desktop GUI
+- Django integration
+- richer backend-native environment management
+- release packaging for end users

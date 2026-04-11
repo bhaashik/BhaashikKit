@@ -35,6 +35,30 @@ def test_conda_backend_renders_profile_commands() -> None:
     ]
 
 
+def test_conda_backend_inspect_checks_conda_meta_layout(tmp_path: Path) -> None:
+    env_root = tmp_path / "conda-env"
+    (env_root / "conda-meta").mkdir(parents=True)
+    (env_root / "bin").mkdir(parents=True)
+    (env_root / "bin" / "python").write_text("", encoding="utf-8")
+
+    backend = CondaEnvironmentBackend(repo_root=Path("/tmp/bhaashik-root"))
+    env = backend.env_instance_for_profile(
+        EnvProfile(
+            project_id="ssf",
+            profile_id="dev-conda",
+            backend="conda",
+            python="3.11",
+            root_dir=env_root,
+        )
+    )
+
+    details = backend.inspect(env)
+
+    assert details["manager"] == "conda"
+    assert details["conda_meta_exists"] is True
+    assert details["exists"] is True
+
+
 def test_uv_backend_execute_profile_action_uses_process_runner() -> None:
     runner = StubProcessRunner()
     backend = UvEnvironmentBackend(process_runner=runner, repo_root=Path("/tmp/bhaashik-root"))
@@ -52,3 +76,28 @@ def test_uv_backend_execute_profile_action_uses_process_runner() -> None:
     assert len(results) == 1
     assert results[0].ok is True
     assert runner.calls == [["uv", "venv", "--python", "3.12", ".bhaashikkit/envs/align/dev-uv"]]
+
+
+def test_uv_backend_inspect_checks_pyvenv_layout(tmp_path: Path) -> None:
+    env_root = tmp_path / "uv-env"
+    env_root.mkdir(parents=True)
+    (env_root / "pyvenv.cfg").write_text("", encoding="utf-8")
+    (env_root / "bin").mkdir(parents=True)
+    (env_root / "bin" / "python").write_text("", encoding="utf-8")
+
+    backend = UvEnvironmentBackend(repo_root=Path("/tmp/bhaashik-root"))
+    env = backend.env_instance_for_profile(
+        EnvProfile(
+            project_id="align",
+            profile_id="dev-uv",
+            backend="uv",
+            python="3.12",
+            root_dir=env_root,
+        )
+    )
+
+    details = backend.inspect(env)
+
+    assert details["manager"] == "uv"
+    assert details["pyvenv_cfg_exists"] is True
+    assert details["exists"] is True

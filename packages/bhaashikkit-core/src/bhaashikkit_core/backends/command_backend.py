@@ -55,11 +55,15 @@ class CommandEnvironmentBackend:
         )
 
     def inspect(self, env: EnvInstance) -> dict[str, object]:
+        root_exists = env.root_dir.exists()
+        python_exists = env.python_executable.exists()
         return {
             "backend": env.backend,
             "root_dir": str(env.root_dir),
             "python_executable": str(env.python_executable),
-            "exists": env.python_executable.exists(),
+            "root_dir_exists": root_exists,
+            "python_executable_exists": python_exists,
+            "exists": root_exists and python_exists,
         }
 
     def render_profile_action(self, profile: EnvProfile, action: str) -> list[str]:
@@ -69,14 +73,22 @@ class CommandEnvironmentBackend:
         return self._command_service.execute_commands(profile, action)
 
     def env_instance_for_profile(self, profile: EnvProfile) -> EnvInstance:
+        python_executable = self._python_executable(profile)
         return EnvInstance(
+            project_id=profile.project_id,
             profile_id=profile.profile_id,
             backend=profile.backend,
             root_dir=profile.root_dir,
-            python_executable=self._python_executable(profile),
-            exists=self._python_executable(profile).exists(),
+            python_executable=python_executable,
+            exists=profile.root_dir.exists() and python_executable.exists(),
         )
 
     @staticmethod
     def _python_executable(profile: EnvProfile) -> Path:
-        return profile.root_dir / "bin" / "python"
+        posix_python = profile.root_dir / "bin" / "python"
+        if posix_python.exists():
+            return posix_python
+        windows_python = profile.root_dir / "Scripts" / "python.exe"
+        if windows_python.exists():
+            return windows_python
+        return posix_python

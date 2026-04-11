@@ -1,0 +1,54 @@
+# Changelog
+
+All notable changes to BhaashikKit are recorded here.
+
+## Unreleased
+
+### Added
+
+- layered user and developer documentation:
+  - root README
+  - quickstart
+  - overview
+  - documentation index
+  - CLI, environment, dependency, registry, and state references
+  - implementation status snapshot
+- `bk status` unified operational summary
+- `--state-root` override for stateful CLI commands so tests and automation can
+  isolate persisted state cleanly
+
+### Changed
+
+- stateful CLI tests now use isolated temporary state roots instead of the
+  shared repository `state/` directory
+
+## v0.0.2 - 2026-04-11
+
+### Added
+
+- workspace foundation for `bhaashikkit-core` and `bhaashikkit-cli`
+- project and data registries with schemas and example entries
+- environment profile schemas and initial project profiles
+- registry loading and schema-aware validation
+- install plan generation
+- command-driven `conda` and `uv` backends
+- environment inspection, snapshot persistence, install-run persistence, and
+  history inspection
+- initial nested `bhaashik.<domain>` naming alignment across the initial
+  project wave
+
+### Notes
+
+- tag created and pushed: `v0.0.2`
+
+## v0.0.1 - 2026-04-11
+
+### Added
+
+- architecture ADRs
+- foundation planning documents
+- naming audit
+
+### Notes
+
+- tag created and pushed: `v0.0.1`

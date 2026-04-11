@@ -36,8 +36,19 @@ class EnvProfile(BaseModel):
 
 
 class EnvInstance(BaseModel):
+    project_id: str | None = None
     profile_id: str = Field(min_length=1)
     backend: str = Field(min_length=1)
     root_dir: Path
     python_executable: Path
     exists: bool = True
+
+
+class EnvStateSnapshot(BaseModel):
+    project_id: str = Field(min_length=1)
+    profile_id: str = Field(min_length=1)
+    backend: str = Field(min_length=1)
+    root_dir: Path
+    python_executable: Path
+    exists: bool
+    details: dict[str, object] = Field(default_factory=dict)
