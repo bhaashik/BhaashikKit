@@ -32,6 +32,7 @@ class DataInstallPlan(BaseModel):
     package_id: str = Field(min_length=1)
     version: str = Field(min_length=1)
     package_type: str = Field(min_length=1)
+    source_urls: list[str] = Field(default_factory=list)
     source_url: str = Field(min_length=1)
     source_kind: Literal["local-file", "remote-url"] = "local-file"
     source_path: Path | None = None
@@ -39,6 +40,8 @@ class DataInstallPlan(BaseModel):
     install_path: Path
     unpack_mode: str | None = None
     checksum: str | None = None
+    checksum_status: Literal["resolved", "placeholder", "missing"] = "missing"
+    strict_checksum: bool = False
     supported_for_execute: bool = True
     support_reason: str | None = None
     actions: list[str] = Field(default_factory=list)

@@ -60,6 +60,24 @@ def test_show_data_fails_for_unknown_package() -> None:
     assert result.exit_code == 1
 
 
+def test_validate_data_sources_reports_placeholder_registry_issues() -> None:
+    result = runner.invoke(app, ["validate-data-sources"])
+
+    assert result.exit_code == 0
+    assert "lrl-trans-base-model" in result.stdout
+    assert "placeholder-remote-url" in result.stdout
+    assert "placeholder-checksum" in result.stdout
+    assert "strict-checksum-blocked" in result.stdout
+    assert "packages_checked: " in result.stdout
+    assert "packages_with_issues: " in result.stdout
+
+
+def test_validate_data_sources_can_fail_on_issues() -> None:
+    result = runner.invoke(app, ["validate-data-sources", "--fail-on-issues"])
+
+    assert result.exit_code == 1
+
+
 def test_plan_data_install_displays_local_install_metadata(tmp_path: Path) -> None:
     source_zip = tmp_path / "sample.zip"
     import zipfile
@@ -155,6 +173,181 @@ def test_install_data_execute_materializes_local_archive(tmp_path: Path) -> None
     assert "ok: True" in result.stdout
     assert (data_root / "datasets" / "local-sample" / "1.0.0" / "payload" / "example.txt").exists()
     assert (data_root / "datasets" / "local-sample" / "1.0.0" / "bhaashikkit-data.json").exists()
+
+
+def test_plan_data_install_marks_remote_registry_package_as_executable() -> None:
+    result = runner.invoke(app, ["plan-data-install", "lrl-trans-base-model"])
+
+    assert result.exit_code == 0
+    assert "package_id: lrl-trans-base-model" in result.stdout
+    assert "source_kind: remote-url" in result.stdout
+    assert "supported_for_execute: True" in result.stdout
+    assert "checksum_status: placeholder" in result.stdout
+
+
+def test_plan_data_install_strict_checksum_blocks_placeholder_remote_package() -> None:
+    result = runner.invoke(app, ["plan-data-install", "lrl-trans-base-model", "--strict-checksum"])
+
+    assert result.exit_code == 0
+    assert "package_id: lrl-trans-base-model" in result.stdout
+    assert "checksum_status: placeholder" in result.stdout
+    assert "strict_checksum: True" in result.stdout
+    assert "supported_for_execute: False" in result.stdout
+
+
+def test_plan_project_data_lists_required_and_optional_packages(tmp_path: Path) -> None:
+    import zipfile
+
+    source_zip = tmp_path / "sample.zip"
+    with zipfile.ZipFile(source_zip, "w") as archive:
+        archive.writestr("payload/example.txt", "payload")
+
+    projects_dir = tmp_path / "projects"
+    data_dir = tmp_path / "data"
+    projects_dir.mkdir()
+    data_dir.mkdir()
+
+    (projects_dir / "demo.toml").write_text(
+        "\n".join(
+            [
+                'schema_version = "0.1"',
+                'project_id = "demo"',
+                'display_name = "Demo Project"',
+                "",
+                "[repository]",
+                'name = "DemoRepo"',
+                'path = "../DemoRepo"',
+                "",
+                "[package]",
+                'distribution_name = "bhaashik-demo"',
+                'import_name = "bhaashik.demo"',
+                "",
+                "[data_packages]",
+                'required = ["demo-required"]',
+                'optional = ["demo-optional"]',
+            ]
+        ),
+        encoding="utf-8",
+    )
+    for package_id in ("demo-required", "demo-optional"):
+        (data_dir / f"{package_id}.toml").write_text(
+            "\n".join(
+                [
+                    'schema_version = "0.1"',
+                    f'package_id = "{package_id}"',
+                    f'display_name = "{package_id}"',
+                    'version = "1.0.0"',
+                    'package_type = "dataset"',
+                    f'source_urls = ["{source_zip.as_posix()}"]',
+                    "",
+                    "[install]",
+                    f'destination = "datasets/{package_id}/1.0.0"',
+                    'unpack = "zip"',
+                ]
+            ),
+            encoding="utf-8",
+        )
+
+    result = runner.invoke(
+        app,
+        [
+            "plan-project-data",
+            "demo",
+            "--projects-dir",
+            str(projects_dir),
+            "--data-dir",
+            str(data_dir),
+            "--include-optional",
+            "--data-root",
+            str(tmp_path / "data-root"),
+            "--cache-root",
+            str(tmp_path / "cache-root"),
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert "project_id: demo" in result.stdout
+    assert "package_ids: demo-required, demo-optional" in result.stdout
+    assert "- demo-required: local-file:missing:True" in result.stdout
+    assert "- demo-optional: local-file:missing:True" in result.stdout
+
+
+def test_install_project_data_execute_materializes_required_packages(tmp_path: Path) -> None:
+    import zipfile
+
+    source_zip = tmp_path / "sample.zip"
+    with zipfile.ZipFile(source_zip, "w") as archive:
+        archive.writestr("payload/example.txt", "payload")
+
+    projects_dir = tmp_path / "projects"
+    data_dir = tmp_path / "data"
+    projects_dir.mkdir()
+    data_dir.mkdir()
+
+    (projects_dir / "demo.toml").write_text(
+        "\n".join(
+            [
+                'schema_version = "0.1"',
+                'project_id = "demo"',
+                'display_name = "Demo Project"',
+                "",
+                "[repository]",
+                'name = "DemoRepo"',
+                'path = "../DemoRepo"',
+                "",
+                "[package]",
+                'distribution_name = "bhaashik-demo"',
+                'import_name = "bhaashik.demo"',
+                "",
+                "[data_packages]",
+                'required = ["demo-required"]',
+                'optional = ["demo-optional"]',
+            ]
+        ),
+        encoding="utf-8",
+    )
+    for package_id in ("demo-required", "demo-optional"):
+        (data_dir / f"{package_id}.toml").write_text(
+            "\n".join(
+                [
+                    'schema_version = "0.1"',
+                    f'package_id = "{package_id}"',
+                    f'display_name = "{package_id}"',
+                    'version = "1.0.0"',
+                    'package_type = "dataset"',
+                    f'source_urls = ["{source_zip.as_posix()}"]',
+                    "",
+                    "[install]",
+                    f'destination = "datasets/{package_id}/1.0.0"',
+                    'unpack = "zip"',
+                ]
+            ),
+            encoding="utf-8",
+        )
+
+    data_root = tmp_path / "data-root"
+    result = runner.invoke(
+        app,
+        [
+            "install-project-data",
+            "demo",
+            "--projects-dir",
+            str(projects_dir),
+            "--data-dir",
+            str(data_dir),
+            "--data-root",
+            str(data_root),
+            "--cache-root",
+            str(tmp_path / "cache-root"),
+            "--execute",
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert "project_id: demo" in result.stdout
+    assert "package_id: demo-required" in result.stdout
+    assert (data_root / "datasets" / "demo-required" / "1.0.0" / "payload" / "example.txt").exists()
+    assert not (data_root / "datasets" / "demo-optional").exists()
 
 
 def test_list_env_profiles_details_shows_backend_and_manager_file() -> None:

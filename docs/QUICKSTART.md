@@ -28,6 +28,7 @@ If you want schema validation during registry loading, also ensure
 ```bash
 bk version
 bk validate-registries
+bk validate-data-sources
 bk list-projects --details
 bk list-data --details
 bk list-env-profiles --details
@@ -46,12 +47,15 @@ bk show-env-profile align dev-uv
 ```bash
 bk plan-data-install ssf-sample-corpus
 bk install-data ssf-sample-corpus
+bk plan-project-data ssf --include-optional
 ```
 
 Important:
 
-- current example registry URLs are placeholders, so execution is only supported
-  for local-file sources right now
+- current example registry URLs are still placeholders, so remote execution may
+  fail even though the core service now supports `http` and `https` downloads
+- add `--strict-checksum` when you want remote-source installs to require a
+  resolved checksum instead of placeholder example values
 - use `--data-root` and `--cache-root` when testing local package materialization
 
 ## Build An Install Plan
@@ -111,7 +115,6 @@ Implemented:
 
 Not implemented yet:
 
-- remote data download execution
 - desktop GUI
 - Django integration
 - richer backend-native environment management

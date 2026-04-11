@@ -19,9 +19,14 @@ All notable changes to BhaashikKit are recorded here.
 - first practical data-package install workflow:
   - `bk plan-data-install`
   - `bk install-data`
+  - `bk plan-project-data`
+  - `bk install-project-data`
   - local-file source execution with `zip` and `tar.gz` unpack support
-  - explicit non-executable planning for remote URLs until download support is
-    implemented
+  - remote `http` and `https` download execution support in the core data
+    service
+  - ordered fallback across multiple declared source URLs
+  - strict checksum gating for remote-source execution
+  - `bk validate-data-sources` audit command for placeholder URLs and checksum gaps
 
 ### Changed
 

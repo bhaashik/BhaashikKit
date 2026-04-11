@@ -7,6 +7,7 @@ The general CLI entrypoint is `bk`.
 ```bash
 bk version
 bk validate-registries
+bk validate-data-sources
 ```
 
 ## Projects
@@ -32,6 +33,8 @@ bk list-data --details
 bk show-data <package-id>
 bk plan-data-install <package-id>
 bk install-data <package-id>
+bk plan-project-data <project-id>
+bk install-project-data <project-id>
 ```
 
 Examples:
@@ -40,12 +43,14 @@ Examples:
 bk show-data ssf-sample-corpus
 bk show-data lrl-trans-base-model
 bk plan-data-install ssf-sample-corpus
+bk plan-project-data ssf --include-optional
 ```
 
 `install-data` supports:
 
 - dry-run by default
-- `--execute` for local-file sources
+- `--execute`
+- `--strict-checksum`
 - `--data-root <path>`
 - `--cache-root <path>`
 - `--data-dir <path>`
@@ -53,12 +58,30 @@ bk plan-data-install ssf-sample-corpus
 Current execution support:
 
 - local file sources
+- remote `http` and `https` sources
+- ordered fallback across multiple declared source URLs
 - archive unpack for `zip`
 - archive unpack for `tar.gz`
 
-Current non-support:
+Current limitation:
 
-- remote download from `http` or `https`
+- registry example URLs are still placeholders, so successful remote execution
+  depends on replacing those example sources with real downloadable artifacts
+- use `--strict-checksum` when you want remote-source execution to require a
+  resolved checksum instead of allowing placeholder example values
+
+Project-level data orchestration supports:
+
+- required package selection by default
+- optional package inclusion with `--include-optional`
+- dry-run by default
+- execution with `--execute`
+- strict remote checksum policy with `--strict-checksum`
+
+Registry/source auditing supports:
+
+- `bk validate-data-sources`
+- `--fail-on-issues` for CI or release gating
 
 ## Environment Profiles
 
@@ -165,6 +188,6 @@ Useful flags:
 Current CLI behavior is intentionally conservative:
 
 - create, sync, and verify are still driven by versioned profile command lists
-- data packages are described in registries but not yet downloaded or unpacked
-  by the CLI
+- data-package download and unpack are available, but still remain intentionally
+  simple compared to a full artifact manager
 - status summaries are operational summaries, not yet full health diagnostics

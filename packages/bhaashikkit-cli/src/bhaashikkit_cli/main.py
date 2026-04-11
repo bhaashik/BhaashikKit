@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from urllib.parse import urlparse
 from uuid import uuid4
 
 import typer
@@ -179,6 +180,11 @@ def plan_data_install(
         "--cache-root",
         help="Root directory where BhaashikKit should stage source archives.",
     ),
+    strict_checksum: bool = typer.Option(
+        False,
+        "--strict-checksum",
+        help="Require a resolved checksum for packages with remote sources.",
+    ),
 ) -> None:
     """Build and print a data-package install plan."""
     registry_service = _build_registry_service(data_dir=data_dir)
@@ -194,11 +200,13 @@ def plan_data_install(
         package,
         data_root=_resolve_data_root(data_root),
         cache_root=_resolve_cache_root(cache_root),
+        strict_checksum=strict_checksum,
     )
     lines = [
         f"package_id: {plan.package_id}",
         f"version: {plan.version}",
         f"type: {plan.package_type}",
+        f"source_urls: {_format_aliases(plan.source_urls)}",
         f"source_url: {plan.source_url}",
         f"source_kind: {plan.source_kind}",
         f"source_path: {plan.source_path or '-'}",
@@ -206,6 +214,8 @@ def plan_data_install(
         f"install_path: {plan.install_path}",
         f"unpack_mode: {plan.unpack_mode or '-'}",
         f"checksum: {plan.checksum or '-'}",
+        f"checksum_status: {plan.checksum_status}",
+        f"strict_checksum: {plan.strict_checksum}",
         f"supported_for_execute: {plan.supported_for_execute}",
         f"support_reason: {plan.support_reason or '-'}",
         f"actions: {_format_aliases(plan.actions)}",
@@ -236,6 +246,11 @@ def install_data(
         "--execute",
         help="Materialize the package instead of only printing the plan.",
     ),
+    strict_checksum: bool = typer.Option(
+        False,
+        "--strict-checksum",
+        help="Require a resolved checksum for packages with remote sources.",
+    ),
 ) -> None:
     """Dry-run or execute a BhaashikKit data-package install."""
     registry_service = _build_registry_service(data_dir=data_dir)
@@ -251,11 +266,15 @@ def install_data(
         package,
         data_root=_resolve_data_root(data_root),
         cache_root=_resolve_cache_root(cache_root),
+        strict_checksum=strict_checksum,
     )
     if not execute:
         typer.echo("mode: dry-run")
         typer.echo(f"package_id: {plan.package_id}")
+        typer.echo(f"source_urls: {_format_aliases(plan.source_urls)}")
         typer.echo(f"source_kind: {plan.source_kind}")
+        typer.echo(f"checksum_status: {plan.checksum_status}")
+        typer.echo(f"strict_checksum: {plan.strict_checksum}")
         typer.echo(f"cache_path: {plan.cache_path}")
         typer.echo(f"install_path: {plan.install_path}")
         typer.echo(f"supported_for_execute: {plan.supported_for_execute}")
@@ -273,6 +292,166 @@ def install_data(
     typer.echo(f"manifest_path: {result.manifest_path or '-'}")
     typer.echo(f"message: {result.message}")
     if not result.ok:
+        raise typer.Exit(code=1)
+
+
+@app.command("plan-project-data")
+def plan_project_data(
+    project_id: str,
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+    data_dir: Path | None = typer.Option(
+        None,
+        "--data-dir",
+        help="Directory containing data registry TOML entries.",
+    ),
+    include_optional: bool = typer.Option(
+        False,
+        "--include-optional",
+        help="Include optional project data packages in addition to required ones.",
+    ),
+    data_root: Path | None = typer.Option(
+        None,
+        "--data-root",
+        help="Root directory where BhaashikKit should install data packages.",
+    ),
+    cache_root: Path | None = typer.Option(
+        None,
+        "--cache-root",
+        help="Root directory where BhaashikKit should stage source archives.",
+    ),
+    strict_checksum: bool = typer.Option(
+        False,
+        "--strict-checksum",
+        help="Require resolved checksums for packages with remote sources.",
+    ),
+) -> None:
+    """Build and print data-package install plans for a project."""
+    registry_service = _build_registry_service(projects_dir=projects_dir, data_dir=data_dir)
+    registry_service.load_projects_from_directory()
+    registry_service.load_data_packages_from_directory()
+
+    try:
+        project = registry_service.get_project(project_id)
+    except KeyError:
+        raise typer.Exit(code=1) from None
+
+    package_ids = list(project.required_data_package_ids)
+    if include_optional:
+        package_ids.extend(project.optional_data_package_ids)
+
+    typer.echo(f"project_id: {project.project_id}")
+    typer.echo(f"include_optional: {include_optional}")
+    typer.echo(f"package_ids: {_format_aliases(package_ids)}")
+
+    service = DataPackageService(workspace_root=_repo_root())
+    for package_id in package_ids:
+        package = registry_service.get_data_package(package_id)
+        plan = service.create_install_plan(
+            package,
+            data_root=_resolve_data_root(data_root),
+            cache_root=_resolve_cache_root(cache_root),
+            strict_checksum=strict_checksum,
+        )
+        typer.echo(
+            f"- {plan.package_id}: {plan.source_kind}:{plan.checksum_status}:{plan.supported_for_execute}"
+            f" -> {plan.install_path}"
+        )
+
+
+@app.command("install-project-data")
+def install_project_data(
+    project_id: str,
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+    data_dir: Path | None = typer.Option(
+        None,
+        "--data-dir",
+        help="Directory containing data registry TOML entries.",
+    ),
+    include_optional: bool = typer.Option(
+        False,
+        "--include-optional",
+        help="Include optional project data packages in addition to required ones.",
+    ),
+    data_root: Path | None = typer.Option(
+        None,
+        "--data-root",
+        help="Root directory where BhaashikKit should install data packages.",
+    ),
+    cache_root: Path | None = typer.Option(
+        None,
+        "--cache-root",
+        help="Root directory where BhaashikKit should stage source archives.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Materialize the selected project data packages instead of only printing them.",
+    ),
+    strict_checksum: bool = typer.Option(
+        False,
+        "--strict-checksum",
+        help="Require resolved checksums for packages with remote sources.",
+    ),
+) -> None:
+    """Dry-run or execute data-package installs for a project."""
+    registry_service = _build_registry_service(projects_dir=projects_dir, data_dir=data_dir)
+    registry_service.load_projects_from_directory()
+    registry_service.load_data_packages_from_directory()
+
+    try:
+        project = registry_service.get_project(project_id)
+    except KeyError:
+        raise typer.Exit(code=1) from None
+
+    package_ids = list(project.required_data_package_ids)
+    if include_optional:
+        package_ids.extend(project.optional_data_package_ids)
+
+    service = DataPackageService(workspace_root=_repo_root())
+    plans = [
+        service.create_install_plan(
+            registry_service.get_data_package(package_id),
+            data_root=_resolve_data_root(data_root),
+            cache_root=_resolve_cache_root(cache_root),
+            strict_checksum=strict_checksum,
+        )
+        for package_id in package_ids
+    ]
+
+    if not execute:
+        typer.echo("mode: dry-run")
+        typer.echo(f"project_id: {project.project_id}")
+        typer.echo(f"include_optional: {include_optional}")
+        typer.echo(f"strict_checksum: {strict_checksum}")
+        typer.echo(f"package_ids: {_format_aliases(package_ids)}")
+        for plan in plans:
+            typer.echo(
+                f"- {plan.package_id}: {plan.source_kind}:{plan.checksum_status}:{plan.supported_for_execute}"
+                f" -> {plan.install_path}"
+            )
+        return
+
+    typer.echo("mode: execute")
+    typer.echo(f"project_id: {project.project_id}")
+    typer.echo(f"include_optional: {include_optional}")
+    typer.echo(f"strict_checksum: {strict_checksum}")
+    ok = True
+    for plan in plans:
+        result = service.install_package(plan)
+        typer.echo(f"package_id: {result.package_id}")
+        typer.echo(f"  ok: {result.ok}")
+        typer.echo(f"  install_path: {result.install_path or '-'}")
+        typer.echo(f"  message: {result.message}")
+        ok = ok and result.ok
+    if not ok:
         raise typer.Exit(code=1)
 
 
@@ -369,6 +548,37 @@ def validate_registries(
     service = _build_registry_service(projects_dir=projects_dir, data_dir=data_dir)
     projects, packages = service.load_configured_registries()
     typer.echo(f"Validated {len(projects)} project entries and {len(packages)} data entries.")
+
+
+@app.command("validate-data-sources")
+def validate_data_sources(
+    data_dir: Path | None = typer.Option(
+        None,
+        "--data-dir",
+        help="Directory containing data registry TOML entries.",
+    ),
+    fail_on_issues: bool = typer.Option(
+        False,
+        "--fail-on-issues",
+        help="Exit with status 1 if any data-source issues are detected.",
+    ),
+) -> None:
+    """Audit data registry entries for placeholder sources and weak checksum metadata."""
+    service = _build_registry_service(data_dir=data_dir)
+    packages = service.load_data_packages_from_directory()
+
+    issue_count = 0
+    for package in packages:
+        issues = _data_source_issues(package)
+        if not issues:
+            continue
+        issue_count += 1
+        typer.echo(f"{package.package_id}\t{'; '.join(issues)}")
+
+    typer.echo(f"packages_checked: {len(packages)}")
+    typer.echo(f"packages_with_issues: {issue_count}")
+    if fail_on_issues and issue_count > 0:
+        raise typer.Exit(code=1)
 
 
 @app.command("plan-install")
@@ -1094,6 +1304,28 @@ def _format_mapping(values: dict[str, str]) -> str:
     if not values:
         return "-"
     return ", ".join(f"{key}={value}" for key, value in values.items())
+
+
+def _data_source_issues(package) -> list[str]:
+    issues: list[str] = []
+    if not package.source_urls:
+        issues.append("missing-source-urls")
+    else:
+        parsed_urls = [urlparse(source_url) for source_url in package.source_urls]
+        if any(parsed.scheme in ("http", "https") and parsed.netloc == "example.org" for parsed in parsed_urls):
+            issues.append("placeholder-remote-url")
+
+    checksum_status = DataPackageService._checksum_status(package.checksum)
+    if checksum_status == "missing":
+        issues.append("missing-checksum")
+    elif checksum_status == "placeholder":
+        issues.append("placeholder-checksum")
+
+    if package.source_urls:
+        has_remote_source = any(urlparse(source_url).scheme in ("http", "https") for source_url in package.source_urls)
+        if has_remote_source and checksum_status != "resolved":
+            issues.append("strict-checksum-blocked")
+    return issues
 
 
 def _format_install_steps(steps) -> str:

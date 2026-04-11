@@ -77,6 +77,8 @@ The `bk` CLI currently supports:
   - `show-data`
   - `plan-data-install`
   - `install-data`
+  - `plan-project-data`
+  - `install-project-data`
 - environment profile inspection:
   - `list-env-profiles`
   - `show-env-profile`

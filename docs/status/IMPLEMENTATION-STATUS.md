@@ -66,8 +66,12 @@ status summaries.
 
 - data-package install planning exists
 - local-file materialization exists
+- remote `http` and `https` download execution exists
 - `zip` and `tar.gz` unpack execution exists
 - install manifests are written for materialized data packages
+- project-level required and optional data-package orchestration exists
+- strict checksum gating for remote-source execution exists
+- registry/source auditing for placeholder URLs and checksum gaps exists
 
 ### Ecosystem Naming Migration
 
@@ -86,9 +90,9 @@ canonical namespace work:
 
 - environment backends are backend-aware for inspection, but execution is still
   command-driven from profile files
-- data packages can be materialized from local-file sources, but remote
-  download, richer checksum policy, and lifecycle management are not yet
-  implemented as full CLI operations
+- data packages can be materialized from local and remote sources, but richer
+  checksum policy and lifecycle management are not yet implemented as full CLI
+  operations
 - status is operationally useful, but not yet a full diagnostic or remediation
   layer
 
