@@ -75,6 +75,8 @@ The `bk` CLI currently supports:
 - data inspection:
   - `list-data`
   - `show-data`
+  - `plan-data-install`
+  - `install-data`
 - environment profile inspection:
   - `list-env-profiles`
   - `show-env-profile`

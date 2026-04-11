@@ -16,6 +16,12 @@ All notable changes to BhaashikKit are recorded here.
 - `bk status` unified operational summary
 - `--state-root` override for stateful CLI commands so tests and automation can
   isolate persisted state cleanly
+- first practical data-package install workflow:
+  - `bk plan-data-install`
+  - `bk install-data`
+  - local-file source execution with `zip` and `tar.gz` unpack support
+  - explicit non-executable planning for remote URLs until download support is
+    implemented
 
 ### Changed
 

@@ -60,6 +60,103 @@ def test_show_data_fails_for_unknown_package() -> None:
     assert result.exit_code == 1
 
 
+def test_plan_data_install_displays_local_install_metadata(tmp_path: Path) -> None:
+    source_zip = tmp_path / "sample.zip"
+    import zipfile
+
+    with zipfile.ZipFile(source_zip, "w") as archive:
+        archive.writestr("payload/example.txt", "payload")
+
+    data_dir = tmp_path / "data-registry"
+    data_dir.mkdir()
+    (data_dir / "local-sample.toml").write_text(
+        "\n".join(
+            [
+                'schema_version = "0.1"',
+                'package_id = "local-sample"',
+                'display_name = "Local Sample"',
+                'version = "1.0.0"',
+                'package_type = "dataset"',
+                f'source_urls = ["{source_zip.as_posix()}"]',
+                "",
+                "[install]",
+                'destination = "datasets/local-sample/1.0.0"',
+                'unpack = "zip"',
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    result = runner.invoke(
+        app,
+        [
+            "plan-data-install",
+            "local-sample",
+            "--data-dir",
+            str(data_dir),
+            "--data-root",
+            str(tmp_path / "data-root"),
+            "--cache-root",
+            str(tmp_path / "cache-root"),
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert "package_id: local-sample" in result.stdout
+    assert "source_kind: local-file" in result.stdout
+    assert "supported_for_execute: True" in result.stdout
+
+
+def test_install_data_execute_materializes_local_archive(tmp_path: Path) -> None:
+    source_zip = tmp_path / "sample.zip"
+    import zipfile
+
+    with zipfile.ZipFile(source_zip, "w") as archive:
+        archive.writestr("payload/example.txt", "payload")
+
+    data_dir = tmp_path / "data-registry"
+    data_dir.mkdir()
+    (data_dir / "local-sample.toml").write_text(
+        "\n".join(
+            [
+                'schema_version = "0.1"',
+                'package_id = "local-sample"',
+                'display_name = "Local Sample"',
+                'version = "1.0.0"',
+                'package_type = "dataset"',
+                f'source_urls = ["{source_zip.as_posix()}"]',
+                "",
+                "[install]",
+                'destination = "datasets/local-sample/1.0.0"',
+                'unpack = "zip"',
+            ]
+        ),
+        encoding="utf-8",
+    )
+    data_root = tmp_path / "data-root"
+    cache_root = tmp_path / "cache-root"
+
+    result = runner.invoke(
+        app,
+        [
+            "install-data",
+            "local-sample",
+            "--data-dir",
+            str(data_dir),
+            "--data-root",
+            str(data_root),
+            "--cache-root",
+            str(cache_root),
+            "--execute",
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert "ok: True" in result.stdout
+    assert (data_root / "datasets" / "local-sample" / "1.0.0" / "payload" / "example.txt").exists()
+    assert (data_root / "datasets" / "local-sample" / "1.0.0" / "bhaashikkit-data.json").exists()
+
+
 def test_list_env_profiles_details_shows_backend_and_manager_file() -> None:
     result = runner.invoke(app, ["list-env-profiles", "--details"])
 

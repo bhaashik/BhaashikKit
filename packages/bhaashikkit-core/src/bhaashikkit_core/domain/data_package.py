@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -25,3 +26,28 @@ class DataCollection(BaseModel):
     collection_id: str = Field(min_length=1)
     display_name: str = Field(min_length=1)
     package_ids: list[str] = Field(default_factory=list)
+
+
+class DataInstallPlan(BaseModel):
+    package_id: str = Field(min_length=1)
+    version: str = Field(min_length=1)
+    package_type: str = Field(min_length=1)
+    source_url: str = Field(min_length=1)
+    source_kind: Literal["local-file", "remote-url"] = "local-file"
+    source_path: Path | None = None
+    cache_path: Path
+    install_path: Path
+    unpack_mode: str | None = None
+    checksum: str | None = None
+    supported_for_execute: bool = True
+    support_reason: str | None = None
+    actions: list[str] = Field(default_factory=list)
+
+
+class DataInstallResult(BaseModel):
+    ok: bool
+    package_id: str = Field(min_length=1)
+    cache_path: Path | None = None
+    install_path: Path | None = None
+    manifest_path: Path | None = None
+    message: str = ""

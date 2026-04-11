@@ -30,6 +30,8 @@ bk show-project syntactic-transfer
 bk list-data
 bk list-data --details
 bk show-data <package-id>
+bk plan-data-install <package-id>
+bk install-data <package-id>
 ```
 
 Examples:
@@ -37,7 +39,26 @@ Examples:
 ```bash
 bk show-data ssf-sample-corpus
 bk show-data lrl-trans-base-model
+bk plan-data-install ssf-sample-corpus
 ```
+
+`install-data` supports:
+
+- dry-run by default
+- `--execute` for local-file sources
+- `--data-root <path>`
+- `--cache-root <path>`
+- `--data-dir <path>`
+
+Current execution support:
+
+- local file sources
+- archive unpack for `zip`
+- archive unpack for `tar.gz`
+
+Current non-support:
+
+- remote download from `http` or `https`
 
 ## Environment Profiles
 

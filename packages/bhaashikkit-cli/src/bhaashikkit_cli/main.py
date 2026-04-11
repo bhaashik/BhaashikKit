@@ -7,6 +7,7 @@ import typer
 
 from bhaashikkit_core.backends.conda import CondaEnvironmentBackend
 from bhaashikkit_core.backends.uv import UvEnvironmentBackend
+from bhaashikkit_core.services.data_package_service import DataPackageService
 from bhaashikkit_core.services.environment_profile_service import EnvironmentProfileService
 from bhaashikkit_core.services.environment_state_service import EnvironmentStateService
 from bhaashikkit_core.services.install_service import InstallService
@@ -158,6 +159,121 @@ def show_data_package(
         f"tags: {_format_aliases(package.tags)}",
     ]
     typer.echo("\n".join(lines))
+
+
+@app.command("plan-data-install")
+def plan_data_install(
+    package_id: str,
+    data_dir: Path | None = typer.Option(
+        None,
+        "--data-dir",
+        help="Directory containing data registry TOML entries.",
+    ),
+    data_root: Path | None = typer.Option(
+        None,
+        "--data-root",
+        help="Root directory where BhaashikKit should install data packages.",
+    ),
+    cache_root: Path | None = typer.Option(
+        None,
+        "--cache-root",
+        help="Root directory where BhaashikKit should stage source archives.",
+    ),
+) -> None:
+    """Build and print a data-package install plan."""
+    registry_service = _build_registry_service(data_dir=data_dir)
+    registry_service.load_data_packages_from_directory()
+
+    try:
+        package = registry_service.get_data_package(package_id)
+    except KeyError:
+        raise typer.Exit(code=1) from None
+
+    service = DataPackageService(workspace_root=_repo_root())
+    plan = service.create_install_plan(
+        package,
+        data_root=_resolve_data_root(data_root),
+        cache_root=_resolve_cache_root(cache_root),
+    )
+    lines = [
+        f"package_id: {plan.package_id}",
+        f"version: {plan.version}",
+        f"type: {plan.package_type}",
+        f"source_url: {plan.source_url}",
+        f"source_kind: {plan.source_kind}",
+        f"source_path: {plan.source_path or '-'}",
+        f"cache_path: {plan.cache_path}",
+        f"install_path: {plan.install_path}",
+        f"unpack_mode: {plan.unpack_mode or '-'}",
+        f"checksum: {plan.checksum or '-'}",
+        f"supported_for_execute: {plan.supported_for_execute}",
+        f"support_reason: {plan.support_reason or '-'}",
+        f"actions: {_format_aliases(plan.actions)}",
+    ]
+    typer.echo("\n".join(lines))
+
+
+@app.command("install-data")
+def install_data(
+    package_id: str,
+    data_dir: Path | None = typer.Option(
+        None,
+        "--data-dir",
+        help="Directory containing data registry TOML entries.",
+    ),
+    data_root: Path | None = typer.Option(
+        None,
+        "--data-root",
+        help="Root directory where BhaashikKit should install data packages.",
+    ),
+    cache_root: Path | None = typer.Option(
+        None,
+        "--cache-root",
+        help="Root directory where BhaashikKit should stage source archives.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Materialize the package instead of only printing the plan.",
+    ),
+) -> None:
+    """Dry-run or execute a BhaashikKit data-package install."""
+    registry_service = _build_registry_service(data_dir=data_dir)
+    registry_service.load_data_packages_from_directory()
+
+    try:
+        package = registry_service.get_data_package(package_id)
+    except KeyError:
+        raise typer.Exit(code=1) from None
+
+    service = DataPackageService(workspace_root=_repo_root())
+    plan = service.create_install_plan(
+        package,
+        data_root=_resolve_data_root(data_root),
+        cache_root=_resolve_cache_root(cache_root),
+    )
+    if not execute:
+        typer.echo("mode: dry-run")
+        typer.echo(f"package_id: {plan.package_id}")
+        typer.echo(f"source_kind: {plan.source_kind}")
+        typer.echo(f"cache_path: {plan.cache_path}")
+        typer.echo(f"install_path: {plan.install_path}")
+        typer.echo(f"supported_for_execute: {plan.supported_for_execute}")
+        typer.echo("actions:")
+        for action in plan.actions:
+            typer.echo(f"- {action}")
+        return
+
+    result = service.install_package(plan)
+    typer.echo("mode: execute")
+    typer.echo(f"package_id: {result.package_id}")
+    typer.echo(f"ok: {result.ok}")
+    typer.echo(f"cache_path: {result.cache_path or '-'}")
+    typer.echo(f"install_path: {result.install_path or '-'}")
+    typer.echo(f"manifest_path: {result.manifest_path or '-'}")
+    typer.echo(f"message: {result.message}")
+    if not result.ok:
+        raise typer.Exit(code=1)
 
 
 @app.command("list-env-profiles")
@@ -862,6 +978,14 @@ def _repo_root() -> Path:
 
 def _resolve_state_root(state_root: Path | None) -> Path:
     return state_root or _repo_root() / "state"
+
+
+def _resolve_data_root(data_root: Path | None) -> Path:
+    return data_root or _repo_root() / ".bhaashikkit" / "data"
+
+
+def _resolve_cache_root(cache_root: Path | None) -> Path:
+    return cache_root or _repo_root() / ".bhaashikkit" / "cache" / "downloads"
 
 
 def _build_environment_backend(backend_name: str):

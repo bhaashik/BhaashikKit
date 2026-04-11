@@ -43,6 +43,7 @@ status summaries.
 - install plans are generated from project plus profile metadata
 - dry-run install flow exists
 - execute install flow exists
+- dry-run and execute data-package install flow exists for local-file sources
 - step filtering exists:
   - `--verify-only`
   - `--skip-create`
@@ -61,6 +62,13 @@ status summaries.
 - unified status summary exists
 - state isolation via `--state-root` exists
 
+### Data Packages
+
+- data-package install planning exists
+- local-file materialization exists
+- `zip` and `tar.gz` unpack execution exists
+- install manifests are written for materialized data packages
+
 ### Ecosystem Naming Migration
 
 The following sibling projects have already received compatibility-first
@@ -78,9 +86,9 @@ canonical namespace work:
 
 - environment backends are backend-aware for inspection, but execution is still
   command-driven from profile files
-- data packages are modeled in registries, but data download, checksum
-  verification, unpacking, and lifecycle management are not yet implemented as
-  full CLI operations
+- data packages can be materialized from local-file sources, but remote
+  download, richer checksum policy, and lifecycle management are not yet
+  implemented as full CLI operations
 - status is operationally useful, but not yet a full diagnostic or remediation
   layer
 

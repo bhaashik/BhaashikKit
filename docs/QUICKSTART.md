@@ -41,6 +41,19 @@ bk show-data lrl-trans-base-model
 bk show-env-profile align dev-uv
 ```
 
+## Plan A Data Install
+
+```bash
+bk plan-data-install ssf-sample-corpus
+bk install-data ssf-sample-corpus
+```
+
+Important:
+
+- current example registry URLs are placeholders, so execution is only supported
+  for local-file sources right now
+- use `--data-root` and `--cache-root` when testing local package materialization
+
 ## Build An Install Plan
 
 ```bash
@@ -98,7 +111,7 @@ Implemented:
 
 Not implemented yet:
 
-- full data download and extraction execution
+- remote data download execution
 - desktop GUI
 - Django integration
 - richer backend-native environment management

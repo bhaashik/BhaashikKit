@@ -82,8 +82,8 @@ bk show-data <package-id>
 ## Current Limitation
 
 The registries are currently executable metadata for inspection and planning.
-They are not yet fully used for:
+They are now partially used for local data-package materialization, but are not
+yet fully used for:
 
-- data download execution
-- artifact unpacking
+- remote data download execution
 - dependency resolution across projects
