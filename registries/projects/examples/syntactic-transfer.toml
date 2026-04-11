@@ -1,0 +1,58 @@
+schema_version = "0.1"
+project_id = "syntactic-transfer"
+display_name = "Bhaashik Syntactic Transfer"
+description = "Synthetic treebank transfer and refinement workflows based on word alignment."
+maturity = "experimental"
+notebooks = true
+tags = ["treebank", "annotation-transfer", "syntactic-transfer", "synud"]
+
+[repository]
+name = "SyntheticWrdAlignedUDTB"
+path = "../SyntheticWrdAlignedUDTB"
+url = "https://github.com/bhaashik/SyntheticWrdAlignedUDTB"
+
+[package]
+distribution_name = "bhaashik-syntactic-transfer"
+import_name = "bhaashik.synud"
+
+[commands]
+native = [
+  "bhaashik-synud",
+  "bhaashik-transfer-annotations",
+  "synud",
+  "transfer-annotations",
+  "setup-environment",
+  "synud-create-treebank",
+  "synud-match-conllu",
+  "synud-extract-text",
+  "synud-fix-reversed",
+]
+adapter = "bk-syntactic-transfer"
+
+[aliases]
+distribution_names = ["bhaashik-synud"]
+import_names = ["synud", "bhaashik_synud"]
+native_commands = ["synud", "transfer-annotations"]
+
+[python]
+supported_versions = ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]
+
+[data_packages]
+required = []
+optional = []
+
+[ui]
+desktop = false
+web = false
+
+[[profiles]]
+profile_id = "dev-conda"
+backend = "conda"
+python = "3.11"
+optional = false
+
+[[profiles]]
+profile_id = "dev-uv"
+backend = "uv"
+python = "3.11"
+optional = true

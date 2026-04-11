@@ -1,0 +1,48 @@
+schema_version = "0.1"
+project_id = "py-client"
+display_name = "Bhaashik Py Client"
+description = "Desktop GUI client for Bhaashik projects and ecosystem integrations."
+maturity = "active"
+notebooks = false
+tags = ["desktop", "gui", "client", "integration"]
+
+[repository]
+name = "BhaashikPyClient"
+path = "../BhaashikPyClient"
+url = "https://github.com/bhaashik/BhaashikPyClient"
+
+[package]
+distribution_name = "bhaashik-py-client"
+import_name = "bhaashik.py_client"
+
+[commands]
+native = ["bhaashik-py-client"]
+adapter = "bk-py-client"
+
+[aliases]
+distribution_names = []
+import_names = ["bhaashik_py_client"]
+native_commands = []
+
+[python]
+supported_versions = ["3.13"]
+
+[data_packages]
+required = []
+optional = []
+
+[ui]
+desktop = true
+web = false
+
+[[profiles]]
+profile_id = "dev-conda"
+backend = "conda"
+python = "3.13"
+optional = false
+
+[[profiles]]
+profile_id = "runtime-desktop"
+backend = "conda"
+python = "3.13"
+optional = true

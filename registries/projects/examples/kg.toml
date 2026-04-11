@@ -1,0 +1,48 @@
+schema_version = "0.1"
+project_id = "kg"
+display_name = "Bhaashik Knowledge Graph"
+description = "Agentic AI framework for creating Indic knowledge graphs."
+maturity = "experimental"
+notebooks = false
+tags = ["knowledge-graph", "agentic-ai", "rdf", "sparql"]
+
+[repository]
+name = "BhaashikKG"
+path = "../BhaashikKG"
+url = "https://github.com/bhaashik/BhaashikKG"
+
+[package]
+distribution_name = "bhaashik-kg"
+import_name = "bhaashik.kg"
+
+[commands]
+native = ["bhaashik-kg", "bhaashik-kg-gui"]
+adapter = "bk-kg"
+
+[aliases]
+distribution_names = []
+import_names = ["indic_kg_agent", "bhaashik_kg"]
+native_commands = ["bhaashikkg", "bhaashikkg-gui"]
+
+[python]
+supported_versions = ["3.11", "3.12"]
+
+[data_packages]
+required = []
+optional = []
+
+[ui]
+desktop = true
+web = false
+
+[[profiles]]
+profile_id = "dev-conda"
+backend = "conda"
+python = "3.11"
+optional = false
+
+[[profiles]]
+profile_id = "dev-uv"
+backend = "uv"
+python = "3.11"
+optional = true

@@ -41,7 +41,7 @@ The following decisions are fixed for the foundation phase:
 2. The full BhaashikKit stack is not bundled into every project by default.
 3. A thin integration layer may be included by projects that want BhaashikKit-aware
    behavior.
-4. The ecosystem moves toward unified `bhaashik_*` Python namespaces and aligned CLI/data
+4. The ecosystem moves toward unified `bhaashik.<domain>` Python namespaces and aligned CLI/data
    naming.
 5. Conda remains supported and important.
 6. `uv` is adopted as an important Python packaging and sync tool.
@@ -114,8 +114,8 @@ still use `uv` inside a Conda-managed environment where appropriate.
 
 All projects should move toward canonical public import namespaces under:
 
-- `bhaashik_<domain>`
-- `bhaashik_<domain>_<subdomain>`
+- `bhaashik.<domain>`
+- `bhaashik.<domain>.<subdomain>`
 
 Legacy imports should be retained temporarily through compatibility shims where necessary.
 
@@ -504,7 +504,8 @@ The implementation can proceed in parallel across these workstreams:
 4. Produce a project ID and naming audit for the initial project wave.
 5. Define environment profile files for at least one Conda-first project and one
    `uv`-friendly project.
-6. Decide the first adapter targets, preferably `BhaashikSSFPyAPI` and `BhaashikPyAlign`.
+6. Extend the implemented namespace migration from `BhaashikSSFPyAPI` and
+   `BhaashikPyAlign` into the remaining initial-wave projects.
 7. Document UI design tokens and host/plugin boundaries before broad UI implementation.
 
 ## Open Questions To Resolve Soon

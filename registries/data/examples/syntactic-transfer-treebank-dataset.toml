@@ -1,0 +1,16 @@
+schema_version = "0.1"
+package_id = "syntactic-transfer-treebank-dataset"
+display_name = "Syntactic Transfer Treebank Dataset"
+version = "1.0.0"
+package_type = "dataset"
+description = "Source and target treebank data bundles for synthetic transfer workflows."
+size_bytes = 18874368
+checksum = "sha256:replace-with-real-checksum"
+license = "TBD"
+source_urls = ["https://example.org/bhaashik/syntactic-transfer-treebank-dataset-1.0.0.tar.gz"]
+consumers = ["syntactic-transfer"]
+tags = ["dataset", "treebank", "syntactic-transfer"]
+
+[install]
+destination = "datasets/syntactic-transfer-treebank-dataset/1.0.0"
+unpack = "tar.gz"

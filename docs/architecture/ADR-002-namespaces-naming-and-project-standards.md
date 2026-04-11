@@ -44,16 +44,20 @@ The ecosystem will adopt a strict naming standard that distinguishes between:
 
 Public Python packages should converge toward:
 
-- `bhaashik_<domain>`
-- `bhaashik_<domain>_<subdomain>` where needed
+- `bhaashik.<domain>`
+- `bhaashik.<domain>.<subdomain>` where needed
 
 Examples:
 
-- `bhaashik_ssf`
-- `bhaashik_align`
-- `bhaashik_morph`
-- `bhaashik_lrl_trans`
-- `bhaashik_kg`
+- `bhaashik.ssf`
+- `bhaashik.align`
+- `bhaashik.morph`
+- `bhaashik.trans`
+- `bhaashik.kg`
+
+The top-level `bhaashik` package should be the common root everywhere across the ecosystem.
+Nested package naming should remain explicit and descriptive, similar to Java-style package
+hierarchies, while still using valid Python package/module structure.
 
 New code should use the unified namespace directly.
 
@@ -62,6 +66,10 @@ transition.
 
 This refactor should begin immediately for code structure, package metadata, and future
 PyPI publishing targets even if repository names remain unchanged for now.
+
+Where a flat compatibility name is still needed, joined stems are preferred over mixed
+separator variants. For example, use `pyalign` rather than `py-align` or `py_align` in
+new alias names.
 
 ### Distribution/package names
 

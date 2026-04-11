@@ -1,0 +1,48 @@
+schema_version = "0.1"
+project_id = "align"
+display_name = "Bhaashik Align"
+description = "Alignment APIs and tools for words, sentences, and related linguistic units."
+maturity = "active"
+notebooks = true
+tags = ["alignment", "parallel-data", "linguistics"]
+
+[repository]
+name = "BhaashikPyAlign"
+path = "../BhaashikPyAlign"
+url = "https://github.com/bhaashik/BhaashikPyAlign"
+
+[package]
+distribution_name = "bhaashik-align"
+import_name = "bhaashik.align"
+
+[commands]
+native = ["bhaashik-align"]
+adapter = "bk-align"
+
+[aliases]
+distribution_names = ["bhaashik-py-align"]
+import_names = ["bhaashik_pyalign", "bhaashik_py_align", "bhaashik_align"]
+native_commands = []
+
+[python]
+supported_versions = ["3.12", "3.13"]
+
+[data_packages]
+required = []
+optional = []
+
+[ui]
+desktop = false
+web = false
+
+[[profiles]]
+profile_id = "dev-conda"
+backend = "conda"
+python = "3.12"
+optional = false
+
+[[profiles]]
+profile_id = "dev-uv"
+backend = "uv"
+python = "3.12"
+optional = true

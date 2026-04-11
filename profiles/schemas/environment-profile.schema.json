@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BhaashikKit Environment Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "profile_id",
+    "backend",
+    "python",
+    "root_dir"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "backend": {
+      "type": "string",
+      "enum": ["conda", "uv", "venv"]
+    },
+    "python": {
+      "type": "string",
+      "minLength": 1
+    },
+    "root_dir": {
+      "type": "string",
+      "minLength": 1
+    },
+    "environment_name": {
+      "type": "string"
+    },
+    "manager_file": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "platforms": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "resolver": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "channels": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "conda_packages": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "python_packages": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "editable_packages": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "commands": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "create": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "sync": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "verify": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "variables": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  }
+}

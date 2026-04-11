@@ -1,0 +1,48 @@
+schema_version = "0.1"
+project_id = "ssf"
+display_name = "Bhaashik SSF API"
+description = "Python implementation and tooling around Shakti Standard Format processing."
+maturity = "active"
+notebooks = true
+tags = ["api", "linguistics", "annotation"]
+
+[repository]
+name = "BhaashikSSFPyAPI"
+path = "../BhaashikSSFPyAPI"
+url = "https://github.com/bhaashik/BhaashikSSFPyAPI"
+
+[package]
+distribution_name = "bhaashik-ssf"
+import_name = "bhaashik.ssf"
+
+[commands]
+native = ["bhaashik-ssf"]
+adapter = "bk-ssf"
+
+[aliases]
+distribution_names = []
+import_names = ["bhaashik_ssf"]
+native_commands = []
+
+[python]
+supported_versions = ["3.11", "3.12"]
+
+[data_packages]
+required = ["ssf-sample-corpus"]
+optional = ["ssf-course-notebooks"]
+
+[ui]
+desktop = false
+web = false
+
+[[profiles]]
+profile_id = "dev-conda"
+backend = "conda"
+python = "3.11"
+optional = false
+
+[[profiles]]
+profile_id = "dev-uv"
+backend = "uv"
+python = "3.11"
+optional = true

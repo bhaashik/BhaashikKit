@@ -1,0 +1,24 @@
+[project]
+name = "bhaashikkit-cli"
+version = "0.0.1"
+description = "Command-line interface for the BhaashikKit ecosystem manager"
+readme = "../../README.md"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+  "bhaashikkit-core",
+  "rich>=13.9",
+  "typer>=0.15",
+]
+
+[project.scripts]
+bk = "bhaashikkit_cli.main:app"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"

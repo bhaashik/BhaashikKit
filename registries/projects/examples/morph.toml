@@ -1,0 +1,48 @@
+schema_version = "0.1"
+project_id = "morph"
+display_name = "Bhaashik Morph"
+description = "Morphological analysis, generation, and notation conversion toolkit."
+maturity = "active"
+notebooks = false
+tags = ["morphology", "generation", "analysis"]
+
+[repository]
+name = "BhaashikMorphologician"
+path = "../BhaashikMorphologician"
+url = "https://github.com/bhaashik/BhaashikMorphologician"
+
+[package]
+distribution_name = "bhaashik-morph"
+import_name = "bhaashik.morph"
+
+[commands]
+native = ["bhaashik-morph", "bhaashik-morph-ui"]
+adapter = "bk-morph"
+
+[aliases]
+distribution_names = ["bhaashik-morphologician"]
+import_names = ["bhaashik_morph"]
+native_commands = []
+
+[python]
+supported_versions = ["3.11", "3.12"]
+
+[data_packages]
+required = []
+optional = []
+
+[ui]
+desktop = true
+web = false
+
+[[profiles]]
+profile_id = "dev-conda"
+backend = "conda"
+python = "3.11"
+optional = false
+
+[[profiles]]
+profile_id = "dev-uv"
+backend = "uv"
+python = "3.11"
+optional = true

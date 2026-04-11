@@ -1,0 +1,59 @@
+schema_version = "0.1"
+project_id = "lrl-trans"
+display_name = "Bhaashik Low-Resource Translation"
+description = "Translation, NER, transliteration, and packaging flows for low-resource languages."
+maturity = "active"
+notebooks = true
+tags = ["translation", "ner", "transliteration", "low-resource"]
+
+[repository]
+name = "BhaashikLowsResLangTrans"
+path = "../BhaashikLowsResLangTrans"
+url = "https://github.com/bhaashik/BhaashikLowsResLangTrans"
+
+[package]
+distribution_name = "bhaashik-lrl-trans"
+import_name = "bhaashik.trans"
+
+[commands]
+native = [
+  "bhaashik-translate",
+  "bhaashik-batch",
+  "bhaashik-ner",
+  "bhaashik-transliterate",
+  "bhaashik-download",
+  "bhaashik-quality",
+  "bhaashik-verify",
+  "bhaashik-update",
+  "bhaashik-manager",
+  "bhaashik-gui",
+]
+adapter = "bk-lrl-trans"
+
+[aliases]
+distribution_names = ["bhaashik-lowres-lang-trans"]
+import_names = ["bhaashik.lowres_lang_trans", "bhaashik_lrl_trans"]
+native_commands = []
+
+[python]
+supported_versions = ["3.10", "3.11", "3.12"]
+
+[data_packages]
+required = []
+optional = []
+
+[ui]
+desktop = true
+web = false
+
+[[profiles]]
+profile_id = "dev-conda"
+backend = "conda"
+python = "3.10"
+optional = false
+
+[[profiles]]
+profile_id = "dev-uv"
+backend = "uv"
+python = "3.10"
+optional = true

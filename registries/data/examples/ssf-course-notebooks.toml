@@ -1,0 +1,16 @@
+schema_version = "0.1"
+package_id = "ssf-course-notebooks"
+display_name = "SSF Course Notebooks"
+version = "1.0.0"
+package_type = "notebook-support"
+description = "Notebook support assets for introductory and learning-oriented SSF materials."
+size_bytes = 262144
+checksum = "sha256:replace-with-real-checksum"
+license = "TBD"
+source_urls = ["https://example.org/bhaashik/ssf-course-notebooks-1.0.0.zip"]
+consumers = ["ssf"]
+tags = ["notebooks", "learning", "ssf"]
+
+[install]
+destination = "samples/ssf/1.0.0"
+unpack = "zip"
