@@ -7,7 +7,10 @@ description = "Morphological lexicon and rule-support data for Bhaashik Morph."
 size_bytes = 354
 checksum = "sha256:7d84b032112ae9104f0ed8f1c999d7359a77eab83fdd70e027eeeb52664e55f1"
 license = "MIT"
-source_urls = ["https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/morph-lexicon-dataset-1.0.0.tar.gz"]
+source_urls = [
+  "https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/morph-lexicon-dataset-1.0.0.tar.gz",
+  "artifacts/sample-data/morph-lexicon-dataset-1.0.0.tar.gz",
+]
 consumers = ["morph"]
 tags = ["dataset", "morphology", "lexicon"]
 

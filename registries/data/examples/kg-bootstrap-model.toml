@@ -7,7 +7,10 @@ description = "Bootstrap model assets for early knowledge graph generation workf
 size_bytes = 643
 checksum = "sha256:28899782a717e024c5b6e4876fdd799f1144a1bb83eda45262f194a85582ae71"
 license = "MIT"
-source_urls = ["https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/kg-bootstrap-model-1.0.0.zip"]
+source_urls = [
+  "https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/kg-bootstrap-model-1.0.0.zip",
+  "artifacts/sample-data/kg-bootstrap-model-1.0.0.zip",
+]
 consumers = ["kg"]
 tags = ["model", "knowledge-graph", "bootstrap"]
 

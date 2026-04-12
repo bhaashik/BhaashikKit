@@ -7,7 +7,10 @@ description = "Base model package for translation and related low-resource workf
 size_bytes = 863
 checksum = "sha256:ad64a6f658e8770d8312a65ec3a23b8d3ff112f3a3cc61e2c31b32fe00699276"
 license = "MIT"
-source_urls = ["https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/lrl-trans-base-model-1.0.0.zip"]
+source_urls = [
+  "https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/lrl-trans-base-model-1.0.0.zip",
+  "artifacts/sample-data/lrl-trans-base-model-1.0.0.zip",
+]
 consumers = ["lrl-trans"]
 tags = ["model", "translation", "low-resource"]
 

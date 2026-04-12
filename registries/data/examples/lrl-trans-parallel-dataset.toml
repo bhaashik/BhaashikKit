@@ -7,7 +7,10 @@ description = "Parallel and auxiliary data for low-resource translation workflow
 size_bytes = 394
 checksum = "sha256:87a8086786a4cff37311678520ae25ca4e612ece0cbb5404c1e6b716633812df"
 license = "MIT"
-source_urls = ["https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/lrl-trans-parallel-dataset-1.0.0.tar.gz"]
+source_urls = [
+  "https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/lrl-trans-parallel-dataset-1.0.0.tar.gz",
+  "artifacts/sample-data/lrl-trans-parallel-dataset-1.0.0.tar.gz",
+]
 consumers = ["lrl-trans"]
 tags = ["dataset", "translation", "low-resource"]
 

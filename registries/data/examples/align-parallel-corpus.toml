@@ -7,7 +7,10 @@ description = "Parallel corpus bundle for alignment experiments and examples."
 size_bytes = 425
 checksum = "sha256:0ce6cfd3cbfad75f7ea6ed8287998ee7199ddfa84a462691a5c2a54a9e27bc6e"
 license = "MIT"
-source_urls = ["https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/align-parallel-corpus-1.0.0.tar.gz"]
+source_urls = [
+  "https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/align-parallel-corpus-1.0.0.tar.gz",
+  "artifacts/sample-data/align-parallel-corpus-1.0.0.tar.gz",
+]
 consumers = ["align"]
 tags = ["dataset", "alignment", "parallel-corpus"]
 

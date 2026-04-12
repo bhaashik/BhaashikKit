@@ -7,7 +7,10 @@ description = "Notebook support assets for introductory and learning-oriented SS
 size_bytes = 791
 checksum = "sha256:89191d5fdbb84e094d2d14e1c92bd7e9db096179cb25efb76a6828f13112ddb6"
 license = "MIT"
-source_urls = ["https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/ssf-course-notebooks-1.0.0.zip"]
+source_urls = [
+  "https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/ssf-course-notebooks-1.0.0.zip",
+  "artifacts/sample-data/ssf-course-notebooks-1.0.0.zip",
+]
 consumers = ["ssf"]
 tags = ["notebooks", "learning", "ssf"]
 

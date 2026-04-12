@@ -7,7 +7,10 @@ description = "Model assets for refinement and transfer stages in synthetic UD g
 size_bytes = 661
 checksum = "sha256:304fd3685f0bcb25a1e3ba19ee1cd8b8956b3bbe35d9a3bf5fc3a98a5deb8cc7"
 license = "MIT"
-source_urls = ["https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/syntactic-transfer-refinement-model-1.0.0.zip"]
+source_urls = [
+  "https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/syntactic-transfer-refinement-model-1.0.0.zip",
+  "artifacts/sample-data/syntactic-transfer-refinement-model-1.0.0.zip",
+]
 consumers = ["syntactic-transfer"]
 tags = ["model", "treebank", "refinement"]
 

@@ -7,7 +7,10 @@ description = "Starter neural alignment model assets used by Bhaashik Align."
 size_bytes = 821
 checksum = "sha256:b705bff46fe8be0d041f24534b029720ef5552f63f041227cc1862abd9ff1180"
 license = "MIT"
-source_urls = ["https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/align-awesome-model-1.0.0.zip"]
+source_urls = [
+  "https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/align-awesome-model-1.0.0.zip",
+  "artifacts/sample-data/align-awesome-model-1.0.0.zip",
+]
 consumers = ["align"]
 tags = ["model", "alignment", "awesome-align"]
 
