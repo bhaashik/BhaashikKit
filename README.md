@@ -128,3 +128,9 @@ still planned work rather than completed implementation.
 
 The example data registry is now backed by real hosted sample artifacts in this
 repository for end-to-end validation.
+
+For local environments where workflow updates cannot be pushed or GitHub
+workflow permissions are restricted, the same checks can be run through:
+
+- [scripts/data_registry_smoke.sh](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/scripts/data_registry_smoke.sh)
+- [scripts/verify_registry_artifacts.py](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/scripts/verify_registry_artifacts.py)
