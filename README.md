@@ -134,3 +134,10 @@ workflow permissions are restricted, the same checks can be run through:
 
 - [scripts/data_registry_smoke.sh](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/scripts/data_registry_smoke.sh)
 - [scripts/verify_registry_artifacts.py](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/scripts/verify_registry_artifacts.py)
+- [Makefile](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/Makefile)
+
+Quick local entrypoints:
+
+- `make verify-registry-artifacts`
+- `make validate-data-sources`
+- `make smoke-data-registry`
