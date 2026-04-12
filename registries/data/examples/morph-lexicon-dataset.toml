@@ -4,10 +4,10 @@ display_name = "Morph Lexicon Dataset"
 version = "1.0.0"
 package_type = "dataset"
 description = "Morphological lexicon and rule-support data for Bhaashik Morph."
-size_bytes = 3145728
-checksum = "sha256:replace-with-real-checksum"
-license = "TBD"
-source_urls = ["https://example.org/bhaashik/morph-lexicon-dataset-1.0.0.tar.gz"]
+size_bytes = 354
+checksum = "sha256:7d84b032112ae9104f0ed8f1c999d7359a77eab83fdd70e027eeeb52664e55f1"
+license = "MIT"
+source_urls = ["https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/morph-lexicon-dataset-1.0.0.tar.gz"]
 consumers = ["morph"]
 tags = ["dataset", "morphology", "lexicon"]
 

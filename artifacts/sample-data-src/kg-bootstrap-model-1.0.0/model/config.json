@@ -1,0 +1,6 @@
+{
+  "model_id": "kg-bootstrap-model",
+  "version": "1.0.0",
+  "task": "entity-bootstrap",
+  "embedding_size": 48
+}

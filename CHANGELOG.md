@@ -27,6 +27,7 @@ All notable changes to BhaashikKit are recorded here.
   - ordered fallback across multiple declared source URLs
   - strict checksum gating for remote-source execution
   - `bk validate-data-sources` audit command for placeholder URLs and checksum gaps
+  - the example data registry now uses real in-repo hosted sample artifacts end to end
 
 ### Changed
 

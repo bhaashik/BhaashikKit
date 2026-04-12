@@ -4,10 +4,10 @@ display_name = "Morph FST Model"
 version = "1.0.0"
 package_type = "model"
 description = "Finite-state morphology model package for analysis and generation."
-size_bytes = 12582912
-checksum = "sha256:replace-with-real-checksum"
-license = "TBD"
-source_urls = ["https://example.org/bhaashik/morph-fst-model-1.0.0.tar.gz"]
+size_bytes = 305
+checksum = "sha256:b8996aaaf141ae70c0f4aff399ecf9f5c80cde693e1ae18e0e4a83ebd90fe73a"
+license = "MIT"
+source_urls = ["https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/morph-fst-model-1.0.0.tar.gz"]
 consumers = ["morph"]
 tags = ["model", "morphology", "fst"]
 

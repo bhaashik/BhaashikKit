@@ -1,0 +1,4 @@
+lemma	pos	features
+read	VERB	Tense=Pres
+book	NOUN	Number=Sing
+पढ़ना	VERB	VerbForm=Inf

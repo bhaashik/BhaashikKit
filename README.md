@@ -125,3 +125,6 @@ This repository has moved past pure planning. It now has:
 The desktop UI, Django integration, data download/extraction execution, richer
 backend-native environment management, and higher-level packaging workflows are
 still planned work rather than completed implementation.
+
+The example data registry is now backed by real hosted sample artifacts in this
+repository for end-to-end validation.

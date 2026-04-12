@@ -1,0 +1,6 @@
+{
+  "model_id": "align-awesome-model",
+  "version": "1.0.0",
+  "architecture": "sample-aligner",
+  "embedding_size": 64
+}

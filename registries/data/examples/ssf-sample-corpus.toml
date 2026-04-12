@@ -4,10 +4,10 @@ display_name = "SSF Sample Corpus"
 version = "1.0.0"
 package_type = "dataset"
 description = "Starter SSF corpus bundle for examples, tests, and notebooks."
-size_bytes = 1048576
-checksum = "sha256:replace-with-real-checksum"
-license = "TBD"
-source_urls = ["https://example.org/bhaashik/ssf-sample-corpus-1.0.0.zip"]
+size_bytes = 643
+checksum = "sha256:ad8903a31c69541e03cce6603405515fa9159b3138314f7ab43af78e7e68f395"
+license = "MIT"
+source_urls = ["https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/ssf-sample-corpus-1.0.0.zip"]
 consumers = ["ssf"]
 tags = ["dataset", "sample", "ssf"]
 

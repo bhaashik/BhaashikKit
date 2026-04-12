@@ -4,10 +4,10 @@ display_name = "Syntactic Transfer Treebank Dataset"
 version = "1.0.0"
 package_type = "dataset"
 description = "Source and target treebank data bundles for synthetic transfer workflows."
-size_bytes = 18874368
-checksum = "sha256:replace-with-real-checksum"
-license = "TBD"
-source_urls = ["https://example.org/bhaashik/syntactic-transfer-treebank-dataset-1.0.0.tar.gz"]
+size_bytes = 509
+checksum = "sha256:72925e412e785295e61074f86982177a6bee69134da06f8e61addbd2f84a8e10"
+license = "MIT"
+source_urls = ["https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/syntactic-transfer-treebank-dataset-1.0.0.tar.gz"]
 consumers = ["syntactic-transfer"]
 tags = ["dataset", "treebank", "syntactic-transfer"]
 

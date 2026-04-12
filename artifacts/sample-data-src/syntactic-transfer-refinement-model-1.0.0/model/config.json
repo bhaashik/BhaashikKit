@@ -1,0 +1,6 @@
+{
+  "model_id": "syntactic-transfer-refinement-model",
+  "version": "1.0.0",
+  "task": "treebank-refinement",
+  "hidden_size": 96
+}

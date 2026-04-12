@@ -1,0 +1,5 @@
+# sent_id = 1
+# text = Rama reads books.
+1	Rama	Rama	PROPN	NNP	_	2	nsubj	_	_
+2	reads	read	VERB	VBZ	_	0	root	_	_
+3	books	book	NOUN	NNS	_	2	obj	_	_

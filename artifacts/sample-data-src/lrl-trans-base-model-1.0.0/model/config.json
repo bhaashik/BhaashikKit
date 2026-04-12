@@ -1,0 +1,6 @@
+{
+  "model_id": "lrl-trans-base-model",
+  "version": "1.0.0",
+  "architecture": "sample-transformer",
+  "hidden_size": 64
+}

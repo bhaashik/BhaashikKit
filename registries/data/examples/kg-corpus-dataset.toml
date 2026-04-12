@@ -4,10 +4,10 @@ display_name = "Knowledge Graph Corpus Dataset"
 version = "1.0.0"
 package_type = "dataset"
 description = "Text and structured source material used to derive Bhaashik KG assets."
-size_bytes = 9437184
-checksum = "sha256:replace-with-real-checksum"
-license = "TBD"
-source_urls = ["https://example.org/bhaashik/kg-corpus-dataset-1.0.0.tar.gz"]
+size_bytes = 398
+checksum = "sha256:33ab609ff324e831fec2e1d230097166d59a8e4ddb9acffffe22fbfe66c759bd"
+license = "MIT"
+source_urls = ["https://raw.githubusercontent.com/bhaashik/BhaashikKit/main/artifacts/sample-data/kg-corpus-dataset-1.0.0.tar.gz"]
 consumers = ["kg"]
 tags = ["dataset", "knowledge-graph", "corpus"]
 

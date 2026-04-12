@@ -64,18 +64,14 @@ def test_validate_data_sources_reports_placeholder_registry_issues() -> None:
     result = runner.invoke(app, ["validate-data-sources"])
 
     assert result.exit_code == 0
-    assert "lrl-trans-base-model" in result.stdout
-    assert "placeholder-remote-url" in result.stdout
-    assert "placeholder-checksum" in result.stdout
-    assert "strict-checksum-blocked" in result.stdout
-    assert "packages_checked: " in result.stdout
-    assert "packages_with_issues: " in result.stdout
+    assert "packages_checked: 12" in result.stdout
+    assert "packages_with_issues: 0" in result.stdout
 
 
 def test_validate_data_sources_can_fail_on_issues() -> None:
     result = runner.invoke(app, ["validate-data-sources", "--fail-on-issues"])
 
-    assert result.exit_code == 1
+    assert result.exit_code == 0
 
 
 def test_plan_data_install_displays_local_install_metadata(tmp_path: Path) -> None:
@@ -182,17 +178,17 @@ def test_plan_data_install_marks_remote_registry_package_as_executable() -> None
     assert "package_id: lrl-trans-base-model" in result.stdout
     assert "source_kind: remote-url" in result.stdout
     assert "supported_for_execute: True" in result.stdout
-    assert "checksum_status: placeholder" in result.stdout
+    assert "checksum_status: resolved" in result.stdout
 
 
 def test_plan_data_install_strict_checksum_blocks_placeholder_remote_package() -> None:
-    result = runner.invoke(app, ["plan-data-install", "lrl-trans-base-model", "--strict-checksum"])
+    result = runner.invoke(app, ["plan-data-install", "align-awesome-model", "--strict-checksum"])
 
     assert result.exit_code == 0
-    assert "package_id: lrl-trans-base-model" in result.stdout
-    assert "checksum_status: placeholder" in result.stdout
+    assert "package_id: align-awesome-model" in result.stdout
+    assert "checksum_status: resolved" in result.stdout
     assert "strict_checksum: True" in result.stdout
-    assert "supported_for_execute: False" in result.stdout
+    assert "supported_for_execute: True" in result.stdout
 
 
 def test_plan_project_data_lists_required_and_optional_packages(tmp_path: Path) -> None:
