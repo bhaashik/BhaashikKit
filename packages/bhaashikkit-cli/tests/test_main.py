@@ -17,6 +17,8 @@ def test_list_projects_details_shows_alias_metadata() -> None:
     assert "align" in result.stdout
     assert "bhaashik.align" in result.stdout
     assert "bhaashik_pyalign" in result.stdout
+    assert "lowres-data" in result.stdout
+    assert "bhaashik.lowres_data" in result.stdout
 
 
 def test_show_project_displays_aliases_and_profiles() -> None:

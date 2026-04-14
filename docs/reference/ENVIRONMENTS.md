@@ -24,7 +24,10 @@ projects to keep their own packaging conventions.
 Current example profiles:
 
 - [profiles/projects/ssf/dev-conda.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/ssf/dev-conda.toml)
+- [profiles/projects/ssf/dev-uv.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/ssf/dev-uv.toml)
+- [profiles/projects/align/dev-conda.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/align/dev-conda.toml)
 - [profiles/projects/align/dev-uv.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/align/dev-uv.toml)
+- [profiles/projects/lowres-data/dev-conda.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/lowres-data/dev-conda.toml)
 
 ## Current Fields
 

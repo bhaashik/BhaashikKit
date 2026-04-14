@@ -48,6 +48,7 @@ Current project registry coverage includes the initial wave:
 
 - `align`
 - `kg`
+- `lowres-data`
 - `lrl-trans`
 - `morph`
 - `py-client`

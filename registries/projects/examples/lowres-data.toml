@@ -1,0 +1,57 @@
+schema_version = "0.1"
+project_id = "lowres-data"
+display_name = "Bhaashik Low-Resource Data Collection"
+description = "Dataset and model acquisition workflows for low-resource Indic language pipelines."
+maturity = "active"
+notebooks = true
+tags = ["datasets", "models", "downloads", "low-resource", "translation"]
+
+[repository]
+name = "NLPLowResLangDataCollection"
+path = "../NLPLowResLangDataCollection"
+url = "https://github.com/bhaashik/NLPLowResLangDataCollection"
+
+[package]
+distribution_name = "bhaashik-lowres-data"
+import_name = "bhaashik.lowres_data"
+
+[commands]
+native = [
+  "bhaashik-lowres-data",
+  "bhaashik-download-all",
+  "bhaashik-verify-downloads",
+  "bhaashik-monitor-downloads",
+]
+adapter = "bk-lowres-data"
+
+[aliases]
+distribution_names = ["nlp-low-resource-language-data-collection"]
+import_names = ["low_res_ocr"]
+native_commands = [
+  "download-all",
+  "verify-downloads",
+  "monitor-downloads",
+]
+
+[python]
+supported_versions = ["3.10"]
+
+[data_packages]
+required = []
+optional = []
+
+[ui]
+desktop = false
+web = false
+
+[[profiles]]
+profile_id = "dev-conda"
+backend = "conda"
+python = "3.10"
+optional = false
+
+[[profiles]]
+profile_id = "dev-uv"
+backend = "uv"
+python = "3.10"
+optional = true

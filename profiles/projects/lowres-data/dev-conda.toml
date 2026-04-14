@@ -1,0 +1,53 @@
+schema_version = "0.1"
+project_id = "lowres-data"
+profile_id = "dev-conda"
+backend = "conda"
+python = "3.10"
+root_dir = ".bhaashikkit/envs/lowres-data/dev-conda"
+environment_name = "NLPLResourceDownload"
+manager_file = "../NLPLowResLangDataCollection/environment.yml"
+description = "Conda-first development profile for NLPLowResLangDataCollection, preserving the documented Python 3.10 environment contract."
+platforms = ["linux-64", "osx-64", "win-64"]
+tags = ["dev", "conda", "datasets", "downloads", "low-resource"]
+
+[resolver]
+channels = ["conda-forge", "defaults"]
+conda_packages = [
+  "python=3.10",
+  "pip",
+  "numpy",
+  "pandas",
+  "pyyaml",
+  "tqdm",
+  "requests",
+  "git-lfs",
+]
+python_packages = [
+  "transformers",
+  "datasets",
+  "huggingface-hub",
+  "accelerate",
+  "sentencepiece",
+  "protobuf",
+  "aiohttp",
+  "python-dotenv",
+  "colorama",
+  "rich",
+  "hf-transfer",
+]
+
+[commands]
+create = [
+  "conda create -n NLPLResourceDownload python=3.10 -y",
+]
+sync = [
+  "conda install -n NLPLResourceDownload -c conda-forge -y numpy pandas pyyaml tqdm requests git-lfs",
+  "conda run -n NLPLResourceDownload pip install transformers datasets huggingface-hub accelerate sentencepiece protobuf aiohttp python-dotenv colorama rich hf-transfer",
+]
+verify = [
+  "conda run -n NLPLResourceDownload python -c \"import yaml; import requests; print('lowres-data-ok')\"",
+]
+
+[variables]
+BHAASHIK_DATA_ROOT = "{workspace_root}/data/lowres-data"
+HF_HOME = "{workspace_root}/data/lowres-data/cache/huggingface"

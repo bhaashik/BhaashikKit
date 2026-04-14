@@ -1,0 +1,49 @@
+schema_version = "0.1"
+project_id = "align"
+profile_id = "dev-conda"
+backend = "conda"
+python = "3.12"
+root_dir = ".bhaashikkit/envs/align/dev-conda"
+environment_name = "bhaashik_pyalign"
+manager_file = "../BhaashikPyAlign/environment.yml"
+description = "Conda-first development profile for BhaashikPyAlign, preserving the current project environment manifest and Python 3.12 baseline."
+platforms = ["linux-64", "osx-64", "win-64"]
+tags = ["dev", "conda", "align", "pure-python"]
+
+[resolver]
+channels = ["defaults", "conda-forge"]
+conda_packages = [
+  "python=3.12",
+  "pip>=24.0",
+]
+python_packages = [
+  "sortedcontainers>=2.4.0",
+  "pytest>=7.4.0",
+  "pytest-cov>=4.1.0",
+  "awesome-align>=0.1.7",
+  "transformers>=4.30.0",
+  "torch>=2.0.0",
+  "indic-nlp-library>=0.92",
+  "black>=23.0.0",
+  "pylint>=2.17.0",
+  "mypy>=1.4.0",
+  "sphinx>=7.0.0",
+  "sphinx-rtd-theme>=2.0.0",
+  "sphinx-argparse>=0.4.0",
+  "-e ../BhaashikPyAlign",
+]
+
+[commands]
+create = [
+  "conda env create -f ../BhaashikPyAlign/environment.yml",
+]
+sync = [
+  "conda env update -f ../BhaashikPyAlign/environment.yml --prune",
+]
+verify = [
+  "python -c \"import bhaashik.align; print(bhaashik.align.__version__)\"",
+  "pytest -q tests/test_bhaashik_align_alias.py",
+]
+
+[variables]
+PYTHONPATH = "{env_root}/lib/python3.12/site-packages"
