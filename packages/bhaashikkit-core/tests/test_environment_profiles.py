@@ -64,3 +64,29 @@ def test_environment_profile_service_preserves_profile_metadata() -> None:
     assert lowres_uv_profile.environment_name == "bhaashik-lowres-data"
     assert lowres_uv_profile.manager_file == Path("../NLPLowResLangDataCollection/pyproject.toml")
     assert "../NLPLowResLangDataCollection" in lowres_uv_profile.resolver.editable_packages
+
+
+def test_project_registry_preserves_layout_and_data_metadata() -> None:
+    from bhaashikkit_core.services.registry_service import RegistryService
+
+    service = RegistryService()
+    service.set_registry_paths(
+        project_registry_path=Path("registries/projects/examples"),
+        project_schema_path=Path("registries/projects/schemas/project.schema.json"),
+    )
+    service.load_projects_from_directory()
+
+    align_project = service.get_project("align")
+    lowres_project = service.get_project("lowres-data")
+    ssf_project = service.get_project("ssf")
+
+    assert align_project.required_data_package_ids == ["align-parallel-corpus"]
+    assert align_project.optional_data_package_ids == ["align-awesome-model"]
+    assert align_project.layout.notebook_paths == ["notebooks"]
+    assert align_project.layout.example_paths == ["examples"]
+    assert align_project.layout.managed_data_paths == ["tmp"]
+
+    assert lowres_project.layout.config_paths == ["config"]
+    assert lowres_project.layout.managed_data_paths == ["data", "downloads", "cache"]
+
+    assert "src/bhaashik_ssf/props" in ssf_project.layout.resource_paths

@@ -5,7 +5,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 from bhaashikkit_core.domain.data_package import DataPackage
-from bhaashikkit_core.domain.project import ProjectAliases, ProjectProfile, ProjectSpec
+from bhaashikkit_core.domain.project import ProjectAliases, ProjectLayout, ProjectProfile, ProjectSpec
 
 
 class RepositoryConfig(BaseModel):
@@ -44,6 +44,14 @@ class UiConfig(BaseModel):
     web: bool = False
 
 
+class ProjectLayoutConfig(BaseModel):
+    config_paths: list[str] = Field(default_factory=list)
+    resource_paths: list[str] = Field(default_factory=list)
+    notebook_paths: list[str] = Field(default_factory=list)
+    example_paths: list[str] = Field(default_factory=list)
+    managed_data_paths: list[str] = Field(default_factory=list)
+
+
 class ProjectRegistryEntry(BaseModel):
     schema_version: str = Field(min_length=1)
     project_id: str = Field(min_length=1)
@@ -58,6 +66,7 @@ class ProjectRegistryEntry(BaseModel):
     profiles: list[ProjectProfile] = Field(default_factory=list)
     data_packages: ProjectDataPackagesConfig = Field(default_factory=ProjectDataPackagesConfig)
     ui: UiConfig = Field(default_factory=UiConfig)
+    layout: ProjectLayoutConfig = Field(default_factory=ProjectLayoutConfig)
     notebooks: bool = False
     tags: list[str] = Field(default_factory=list)
 
@@ -79,6 +88,13 @@ class ProjectRegistryEntry(BaseModel):
                 distribution_names=list(self.aliases.distribution_names),
                 import_names=list(self.aliases.import_names),
                 native_commands=list(self.aliases.native_commands),
+            ),
+            layout=ProjectLayout(
+                config_paths=list(self.layout.config_paths),
+                resource_paths=list(self.layout.resource_paths),
+                notebook_paths=list(self.layout.notebook_paths),
+                example_paths=list(self.layout.example_paths),
+                managed_data_paths=list(self.layout.managed_data_paths),
             ),
             profiles=list(self.profiles),
             required_data_package_ids=list(self.data_packages.required),

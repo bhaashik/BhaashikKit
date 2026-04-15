@@ -31,6 +31,31 @@ def test_show_project_displays_aliases_and_profiles() -> None:
     assert "alias_native_commands: synud, transfer-annotations" in result.stdout
 
 
+def test_show_project_displays_layout_and_data_metadata() -> None:
+    result = runner.invoke(app, ["show-project", "align"])
+
+    assert result.exit_code == 0
+    assert "config_paths: -" in result.stdout
+    assert "notebook_paths: notebooks" in result.stdout
+    assert "example_paths: examples" in result.stdout
+    assert "managed_data_paths: tmp" in result.stdout
+    assert "required_data: align-parallel-corpus" in result.stdout
+    assert "optional_data: align-awesome-model" in result.stdout
+
+
+def test_show_project_displays_current_native_command_surface() -> None:
+    result = runner.invoke(app, ["show-project", "ssf"])
+
+    assert result.exit_code == 0
+    assert "native_commands: bhaashik-ssf, bhaashik-ssf-query, bhaashik-ssf-setup" in result.stdout
+
+    result = runner.invoke(app, ["show-project", "lowres-data"])
+
+    assert result.exit_code == 0
+    assert "bhaashik-download-samanantar" in result.stdout
+    assert "bhaashik-download-nllb" in result.stdout
+
+
 def test_show_project_fails_for_unknown_project() -> None:
     result = runner.invoke(app, ["show-project", "missing-project"])
 

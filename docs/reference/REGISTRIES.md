@@ -13,6 +13,7 @@ Project entries describe:
 - canonical package/import naming
 - CLI metadata
 - preferred environment profiles
+- config/resource/notebook/example/data layout metadata
 - supported Python versions
 - UI/notebook flags
 - related data package IDs
@@ -70,6 +71,21 @@ Project registry entries preserve:
 
 This is important because the ecosystem is in active naming migration toward
 the shared `bhaashik.<domain>` namespace direction.
+
+## Layout Metadata
+
+Project entries can also preserve concrete repository layout hints for later
+automation:
+
+- `config_paths`
+- `resource_paths`
+- `notebook_paths`
+- `example_paths`
+- `managed_data_paths`
+
+These are currently used as inspection metadata, but they are intended to drive
+future BhaashikKit tasks such as config discovery, notebook indexing, and
+project-specific data-root setup.
 
 ## Current CLI Support
 

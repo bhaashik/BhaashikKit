@@ -18,6 +18,14 @@ class ProjectAliases(BaseModel):
     native_commands: list[str] = Field(default_factory=list)
 
 
+class ProjectLayout(BaseModel):
+    config_paths: list[str] = Field(default_factory=list)
+    resource_paths: list[str] = Field(default_factory=list)
+    notebook_paths: list[str] = Field(default_factory=list)
+    example_paths: list[str] = Field(default_factory=list)
+    managed_data_paths: list[str] = Field(default_factory=list)
+
+
 class ProjectSpec(BaseModel):
     project_id: str = Field(min_length=1)
     display_name: str = Field(min_length=1)
@@ -32,6 +40,7 @@ class ProjectSpec(BaseModel):
     supported_python_versions: list[str] = Field(default_factory=list)
     native_commands: list[str] = Field(default_factory=list)
     aliases: ProjectAliases = Field(default_factory=ProjectAliases)
+    layout: ProjectLayout = Field(default_factory=ProjectLayout)
     profiles: list[ProjectProfile] = Field(default_factory=list)
     required_data_package_ids: list[str] = Field(default_factory=list)
     optional_data_package_ids: list[str] = Field(default_factory=list)

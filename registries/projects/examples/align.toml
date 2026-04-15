@@ -16,7 +16,7 @@ distribution_name = "bhaashik-align"
 import_name = "bhaashik.align"
 
 [commands]
-native = ["bhaashik-align"]
+native = ["bhaashik-align", "bhaashik-pyalign", "bhaashik-py-align"]
 adapter = "bk-align"
 
 [aliases]
@@ -28,8 +28,15 @@ native_commands = []
 supported_versions = ["3.12", "3.13"]
 
 [data_packages]
-required = []
-optional = []
+required = ["align-parallel-corpus"]
+optional = ["align-awesome-model"]
+
+[layout]
+config_paths = []
+resource_paths = ["examples"]
+notebook_paths = ["notebooks"]
+example_paths = ["examples"]
+managed_data_paths = ["tmp"]
 
 [ui]
 desktop = false

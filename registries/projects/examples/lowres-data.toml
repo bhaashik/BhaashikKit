@@ -19,6 +19,9 @@ import_name = "bhaashik.lowres_data"
 native = [
   "bhaashik-lowres-data",
   "bhaashik-download-all",
+  "bhaashik-download-samanantar",
+  "bhaashik-download-nllb",
+  "bhaashik-download-llms",
   "bhaashik-verify-downloads",
   "bhaashik-monitor-downloads",
 ]
@@ -39,6 +42,13 @@ supported_versions = ["3.10"]
 [data_packages]
 required = []
 optional = []
+
+[layout]
+config_paths = ["config"]
+resource_paths = ["config"]
+notebook_paths = []
+example_paths = []
+managed_data_paths = ["data", "downloads", "cache"]
 
 [ui]
 desktop = false

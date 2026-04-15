@@ -16,7 +16,13 @@ distribution_name = "bhaashik-ssf"
 import_name = "bhaashik.ssf"
 
 [commands]
-native = ["bhaashik-ssf"]
+native = [
+  "bhaashik-ssf",
+  "bhaashik-ssf-query",
+  "bhaashik-ssf-setup",
+  "bhaashik-ssf-convert-cpg-to-ud",
+  "bhaashik-ssf-verify-hdtb",
+]
 adapter = "bk-ssf"
 
 [aliases]
@@ -30,6 +36,13 @@ supported_versions = ["3.11", "3.12"]
 [data_packages]
 required = ["ssf-sample-corpus"]
 optional = ["ssf-course-notebooks"]
+
+[layout]
+config_paths = ["src/bhaashik_ssf/config", "src/bhaashik_ssf/props"]
+resource_paths = ["src/bhaashik_ssf/props", "src/bhaashik_ssf/examples", "src/bhaashik_ssf/scripts"]
+notebook_paths = []
+example_paths = ["src/bhaashik_ssf/examples"]
+managed_data_paths = ["input", "output"]
 
 [ui]
 desktop = false
