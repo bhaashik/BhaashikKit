@@ -19,6 +19,7 @@ def test_environment_profile_service_loads_conda_and_uv_profiles() -> None:
     assert ("align", "dev-conda") in loaded_ids
     assert ("align", "dev-uv") in loaded_ids
     assert ("lowres-data", "dev-conda") in loaded_ids
+    assert ("lowres-data", "dev-uv") in loaded_ids
 
 
 def test_environment_profile_service_preserves_profile_metadata() -> None:
@@ -33,6 +34,7 @@ def test_environment_profile_service_preserves_profile_metadata() -> None:
     align_conda_profile = service.get_profile("align", "dev-conda")
     align_profile = service.get_profile("align", "dev-uv")
     lowres_profile = service.get_profile("lowres-data", "dev-conda")
+    lowres_uv_profile = service.get_profile("lowres-data", "dev-uv")
 
     assert ssf_profile.backend == "conda"
     assert ssf_profile.manager_file == Path("../BhaashikSSFPyAPI/environment.yml")
@@ -49,6 +51,7 @@ def test_environment_profile_service_preserves_profile_metadata() -> None:
     assert any(command.startswith("uv sync") for command in align_profile.commands.sync)
 
     assert align_conda_profile.backend == "conda"
+    assert align_conda_profile.environment_name == "bhaashik-pyalign"
     assert align_conda_profile.manager_file == Path("../BhaashikPyAlign/environment.yml")
     assert "-e ../BhaashikPyAlign" in align_conda_profile.resolver.python_packages
 
@@ -56,3 +59,8 @@ def test_environment_profile_service_preserves_profile_metadata() -> None:
     assert lowres_profile.environment_name == "NLPLResourceDownload"
     assert lowres_profile.manager_file == Path("../NLPLowResLangDataCollection/environment.yml")
     assert "python=3.10" in lowres_profile.resolver.conda_packages
+
+    assert lowres_uv_profile.backend == "uv"
+    assert lowres_uv_profile.environment_name == "bhaashik-lowres-data"
+    assert lowres_uv_profile.manager_file == Path("../NLPLowResLangDataCollection/pyproject.toml")
+    assert "../NLPLowResLangDataCollection" in lowres_uv_profile.resolver.editable_packages

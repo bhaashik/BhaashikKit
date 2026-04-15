@@ -1,0 +1,35 @@
+schema_version = "0.1"
+project_id = "lowres-data"
+profile_id = "dev-uv"
+backend = "uv"
+python = "3.10"
+root_dir = ".bhaashikkit/envs/lowres-data/dev-uv"
+environment_name = "bhaashik-lowres-data"
+manager_file = "../NLPLowResLangDataCollection/pyproject.toml"
+description = "uv-oriented development profile for NLPLowResLangDataCollection, preserving the canonical bhaashik.lowres_data package and CLI surface while preferring uv for Python dependency synchronization."
+platforms = ["linux-64", "osx-64", "win-64"]
+tags = ["dev", "uv", "datasets", "downloads", "low-resource"]
+
+[resolver]
+python_packages = [
+  "pytest>=8.0.0",
+  "ruff>=0.6.0",
+]
+editable_packages = ["../NLPLowResLangDataCollection"]
+
+[commands]
+create = [
+  "uv venv --python 3.10 {env_root}",
+]
+sync = [
+  "uv sync --project ../NLPLowResLangDataCollection --extra dev",
+]
+verify = [
+  "uv run --project ../NLPLowResLangDataCollection python -c \"import bhaashik.lowres_data; print(bhaashik.lowres_data.__version__)\"",
+  "uv run --project ../NLPLowResLangDataCollection pytest -q tests/test_bhaashik_lowres_data_namespace.py",
+]
+
+[variables]
+UV_PROJECT_ENVIRONMENT = "{env_root}"
+BHAASHIK_DATA_ROOT = "{workspace_root}/data/lowres-data"
+HF_HOME = "{workspace_root}/data/lowres-data/cache/huggingface"

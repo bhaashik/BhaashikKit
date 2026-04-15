@@ -12,6 +12,7 @@ Project entries describe:
 - repository identity
 - canonical package/import naming
 - CLI metadata
+- preferred environment profiles
 - supported Python versions
 - UI/notebook flags
 - related data package IDs

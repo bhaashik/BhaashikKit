@@ -28,6 +28,7 @@ Current example profiles:
 - [profiles/projects/align/dev-conda.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/align/dev-conda.toml)
 - [profiles/projects/align/dev-uv.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/align/dev-uv.toml)
 - [profiles/projects/lowres-data/dev-conda.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/lowres-data/dev-conda.toml)
+- [profiles/projects/lowres-data/dev-uv.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/lowres-data/dev-uv.toml)
 
 ## Current Fields
 
