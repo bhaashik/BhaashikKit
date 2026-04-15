@@ -103,6 +103,38 @@ def show_project(
     typer.echo("\n".join(lines))
 
 
+@app.command("doctor-project")
+def doctor_project(
+    project_id: str,
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Inspect the configured layout paths for a single Bhaashik project."""
+    service = _build_registry_service(projects_dir=projects_dir)
+    service.load_projects_from_directory()
+
+    try:
+        project = service.get_project(project_id)
+    except KeyError:
+        raise typer.Exit(code=1) from None
+
+    repo_root = _resolve_repo_path(project.repository_path)
+    lines = [
+        f"project_id: {project.project_id}",
+        f"repository_path: {repo_root}",
+        f"repository_exists: {repo_root.exists()}",
+    ]
+    for label, relative_path, kind in _iter_project_layout_checks(project):
+        if relative_path is None:
+            lines.append(f"{label}: -")
+            continue
+        lines.append(f"{label}: {relative_path} [{kind}]")
+    typer.echo("\n".join(lines))
+
+
 @app.command("list-data")
 def list_data_packages(
     data_dir: Path | None = typer.Option(
@@ -129,6 +161,24 @@ def list_data_packages(
             continue
 
         typer.echo(f"{package.package_id}\t{package.package_type}\t{package.version}")
+
+
+def _iter_project_layout_checks(project):
+    for label, paths in (
+        ("config_paths", project.layout.config_paths),
+        ("resource_paths", project.layout.resource_paths),
+        ("notebook_paths", project.layout.notebook_paths),
+        ("example_paths", project.layout.example_paths),
+        ("managed_data_paths", project.layout.managed_data_paths),
+    ):
+        if not paths:
+            yield label, None, "-"
+            continue
+
+        for relative_path in paths:
+            absolute_path = _resolve_repo_path(project.repository_path) / relative_path
+            kind = "dir" if absolute_path.is_dir() else "file" if absolute_path.is_file() else "missing"
+            yield label, relative_path, kind
 
 
 @app.command("show-data")
@@ -906,6 +956,11 @@ def list_install_runs(
 def show_status(
     project_id: str,
     profile_id: str = typer.Option(..., "--profile", help="Environment profile to inspect."),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
     profiles_dir: Path | None = typer.Option(
         None,
         "--profiles-dir",
@@ -924,6 +979,13 @@ def show_status(
     ),
 ) -> None:
     """Show a combined operational status view for a project/profile pair."""
+    registry_service = _build_registry_service(projects_dir=projects_dir)
+    registry_service.load_projects_from_directory()
+    try:
+        project = registry_service.get_project(project_id)
+    except KeyError:
+        raise typer.Exit(code=1) from None
+
     env_service = _build_environment_profile_service()
     env_service.load_profiles_from_directory(
         directory=profiles_dir or _repo_root() / "profiles" / "projects",
@@ -951,6 +1013,10 @@ def show_status(
     run_service = InstallRunStateService(state_root=resolved_state_root)
     recent_run_paths = sorted(run_service.list_runs(project_id), reverse=True)[:run_limit]
     recent_runs = [run_service.load_run(project_id, path.stem) for path in recent_run_paths]
+    layout_checks = list(_iter_project_layout_checks(project))
+    layout_paths_checked = sum(1 for _, path, _ in layout_checks if path is not None)
+    layout_missing_count = sum(1 for _, path, kind in layout_checks if path is not None and kind == "missing")
+    repository_exists = _resolve_repo_path(project.repository_path).exists()
     health = _format_status_health(
         live_exists=bool(live_details.get("exists", False)),
         snapshot=snapshot,
@@ -963,6 +1029,11 @@ def show_status(
         f"profile_id: {profile_id}",
         f"backend: {profile.backend}",
         f"health: {health}",
+        f"repository_exists: {repository_exists}",
+        f"layout_paths_checked: {layout_paths_checked}",
+        f"layout_missing_count: {layout_missing_count}",
+        f"required_data: {_format_aliases(project.required_data_package_ids)}",
+        f"optional_data: {_format_aliases(project.optional_data_package_ids)}",
         f"live_exists: {live_details.get('exists', '-')}",
         f"live_root_dir: {live_details.get('root_dir', '-')}",
         f"live_python_executable: {live_details.get('python_executable', '-')}",
@@ -1189,6 +1260,12 @@ def _build_environment_profile_service() -> EnvironmentProfileService:
 
 def _repo_root() -> Path:
     return Path(__file__).resolve().parents[4]
+
+
+def _resolve_repo_path(path: Path) -> Path:
+    if path.is_absolute():
+        return path
+    return (_repo_root() / path).resolve()
 
 
 def _resolve_state_root(state_root: Path | None) -> Path:

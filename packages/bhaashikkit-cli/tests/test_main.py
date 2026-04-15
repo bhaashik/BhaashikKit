@@ -56,6 +56,32 @@ def test_show_project_displays_current_native_command_surface() -> None:
     assert "bhaashik-download-nllb" in result.stdout
 
 
+def test_doctor_project_reports_layout_paths() -> None:
+    result = runner.invoke(app, ["doctor-project", "ssf"])
+
+    assert result.exit_code == 0
+    assert "project_id: ssf" in result.stdout
+    assert "config_paths: src/bhaashik_ssf/config [dir]" in result.stdout
+    assert "resource_paths: src/bhaashik_ssf/props [dir]" in result.stdout
+
+    result = runner.invoke(app, ["doctor-project", "align"])
+
+    assert result.exit_code == 0
+    assert "notebook_paths: notebooks [dir]" in result.stdout
+    assert "managed_data_paths: tmp [dir]" in result.stdout
+
+    result = runner.invoke(app, ["doctor-project", "lowres-data"])
+
+    assert result.exit_code == 0
+    assert "config_paths: config [dir]" in result.stdout
+
+
+def test_doctor_project_fails_for_unknown_project() -> None:
+    result = runner.invoke(app, ["doctor-project", "missing-project"])
+
+    assert result.exit_code == 1
+
+
 def test_show_project_fails_for_unknown_project() -> None:
     result = runner.invoke(app, ["show-project", "missing-project"])
 
@@ -798,6 +824,11 @@ def test_status_reports_combined_live_snapshot_and_run_state(tmp_path: Path) -> 
     assert "project_id: align" in status_result.stdout
     assert "profile_id: dev-uv" in status_result.stdout
     assert "health: ok" in status_result.stdout
+    assert "repository_exists: True" in status_result.stdout
+    assert "layout_paths_checked: 4" in status_result.stdout
+    assert "layout_missing_count: 0" in status_result.stdout
+    assert "required_data: align-parallel-corpus" in status_result.stdout
+    assert "optional_data: align-awesome-model" in status_result.stdout
     assert "live_exists: True" in status_result.stdout
     assert "recent_runs_count: 1" in status_result.stdout
     assert "recent_runs: " in status_result.stdout
