@@ -1,0 +1,36 @@
+schema_version = "0.1"
+project_id = "lrl-trans"
+profile_id = "dev-uv"
+backend = "uv"
+python = "3.10"
+root_dir = ".bhaashikkit/envs/lrl-trans/dev-uv"
+environment_name = "bhaashik-lrl-trans"
+manager_file = "../BhaashikLowsResLangTrans/pyproject.toml"
+description = "uv-oriented development profile for BhaashikLowsResLangTrans using the canonical bhaashik.trans / bhaashik.lowres_lang_trans package and CLI surface."
+platforms = ["linux-64", "osx-64", "win-64"]
+tags = ["dev", "uv", "translation", "ner", "transliteration", "low-resource"]
+
+[resolver]
+python_packages = [
+  "pytest>=7.4.3",
+  "ruff>=0.6.0",
+  "twine>=5.0.0",
+]
+editable_packages = ["../BhaashikLowsResLangTrans"]
+
+[commands]
+create = [
+  "uv venv --python 3.10 {env_root}",
+]
+sync = [
+  "uv sync --project ../BhaashikLowsResLangTrans --extra dev --extra transliteration",
+]
+verify = [
+  "uv run --project ../BhaashikLowsResLangTrans python -c \"import bhaashik.lowres_lang_trans; print(bhaashik.lowres_lang_trans.__version__)\"",
+  "uv run --project ../BhaashikLowsResLangTrans python -m pytest tests/unit/ -q --tb=no",
+]
+
+[variables]
+UV_PROJECT_ENVIRONMENT = "{env_root}"
+BHAASHIK_ROOT = "{workspace_root}/../BhaashikLowsResLangTrans"
+HF_HOME = "{workspace_root}/data/lrl-trans/cache/huggingface"
