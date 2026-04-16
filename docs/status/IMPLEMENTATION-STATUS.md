@@ -34,6 +34,8 @@ status summaries.
   audit and upstream `.dix` comparison
 - `bk-morph` now exposes higher-level workflow helpers for Bhojpuri parity
   runs and desktop release packaging
+- `bk-morph` now exposes a runtime smoke workflow over analyze/generate
+  monodix commands
 - `bk-py-client` now exposes workspace asset discovery for frontend, packaging,
   integration, and Django-adjacent repository structure
 - `bk-py-client` now exposes project-focused execution helpers for frontend
@@ -42,6 +44,8 @@ status summaries.
   in-repo integration diagnostics
 - `bk-py-client` now exposes desktop launch and target-aware release workflow
   orchestration helpers
+- `bk-py-client` now exposes desktop readiness reporting for launch and release
+  preflight checks
 - adapter CLIs now expose project assimilation checklist summaries
 - adapter checklists now emit remediation hints when checks fail
 - `bk adapter-audit` now summarizes assimilation status across all projects

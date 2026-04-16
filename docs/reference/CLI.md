@@ -45,6 +45,7 @@ bk-morph audit-hindi-notation
 bk-morph compare-upstream-dix /tmp/built.dix --upstream-name bhojpuri-monodix.dix
 bk-morph parity-workflow --output output/test-bhojpuri.dix --lt-comp
 bk-morph package-desktop-release
+bk-morph runtime-smoke --pyfoma
 bk-morph checklist
 bk-morph show-profile dev-uv
 bk-morph install --profile dev-uv
@@ -55,6 +56,7 @@ bk-py-client package-windows
 bk-py-client integration-diagnostics
 bk-py-client launch-shell
 bk-py-client release-workflow --target windows
+bk-py-client desktop-readiness
 bk-py-client checklist
 bk-py-client status --profile runtime-desktop
 bk-py-client create-env --profile dev-conda
@@ -86,6 +88,10 @@ parity path:
 `bk-morph package-desktop-release` renders or executes the documented desktop
 bundle plus release-packaging flow from the Morph repository.
 
+`bk-morph runtime-smoke` renders or executes a small monodix runtime workflow
+that runs both `analyze-monodix` and `generate-monodix` against the selected
+dictionary, with optional `--pyfoma`.
+
 `bk-py-client workspace-assets` surfaces the desktop-client repository assets
 that matter to BhaashikKit-driven operations:
 
@@ -107,6 +113,10 @@ integration health diagnostics using `PYTHONPATH=src`.
 `bk-py-client launch-shell` renders or executes the documented desktop-shell
 launch path, and `bk-py-client release-workflow` renders or executes the
 frontend-build-plus-packaging flow for either `linux` or `windows`.
+
+`bk-py-client desktop-readiness` reports whether the current checkout has the
+basic repository assets, sibling repos, and local tools expected for desktop
+launch and packaging work.
 
 `checklist` on each adapter reports a compact assimilation status view over
 repository presence, adapter declaration, native commands, profile alignment,

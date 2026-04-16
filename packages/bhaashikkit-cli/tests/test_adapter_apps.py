@@ -123,6 +123,19 @@ def test_morph_adapter_package_desktop_release_dry_run() -> None:
     assert "mode: dry-run" in result.stdout
 
 
+def test_morph_adapter_runtime_smoke_dry_run() -> None:
+    result = runner.invoke(morph_app, ["runtime-smoke", "--pyfoma"])
+
+    assert result.exit_code == 0
+    assert "workflow_steps: 2" in result.stdout
+    assert "step_1_label: analyze-monodix" in result.stdout
+    assert "analyze-monodix input/hindi/apertium-hin.hin.dix 'भारत' --pyfoma" in result.stdout
+    assert "step_2_label: generate-monodix" in result.stdout
+    assert "generate-monodix input/hindi/apertium-hin.hin.dix 'भारत' --tags 'np|top|sg' --pyfoma" in result.stdout
+    assert "step_1_env: PYTHONPATH=src" in result.stdout
+    assert "mode: dry-run" in result.stdout
+
+
 def test_morph_adapter_checklist_reports_ok_status() -> None:
     result = runner.invoke(morph_app, ["checklist"])
 
@@ -208,6 +221,23 @@ def test_py_client_adapter_release_workflow_dry_run() -> None:
     assert "step_2_label: package-windows" in result.stdout
     assert "pwsh -File src/scripts/package-windows.ps1" in result.stdout
     assert "mode: dry-run" in result.stdout
+
+
+def test_py_client_adapter_desktop_readiness_reports_repo_and_tool_state() -> None:
+    result = runner.invoke(py_client_app, ["desktop-readiness"])
+
+    assert result.exit_code == 0
+    assert "project_id: py-client" in result.stdout
+    assert "launch_entry_exists: True" in result.stdout
+    assert "frontend_dir_exists: True" in result.stdout
+    assert "fonts_dir_exists: True" in result.stdout
+    assert "resources_dir_exists: True" in result.stdout
+    assert "props_overrides_dir_exists: True" in result.stdout
+    assert "release_packaging_doc_exists: True" in result.stdout
+    assert "sibling_ssf_repo_exists: True" in result.stdout
+    assert "sibling_pyalign_repo_exists: True" in result.stdout
+    assert "tool_python: True" in result.stdout
+    assert "launch_ready: True" in result.stdout
 
 
 def test_py_client_adapter_checklist_reports_ok_status() -> None:

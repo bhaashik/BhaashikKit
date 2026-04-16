@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import shlex
+import shutil
 from pathlib import Path
 
 import typer
@@ -656,6 +657,76 @@ def morph_package_desktop_release(
     _run_project_workflow(repo_root=repo_root, steps=steps, execute=execute)
 
 
+@morph_app.command("runtime-smoke")
+def morph_runtime_smoke(
+    dix: Path = typer.Option(
+        Path("input/hindi/apertium-hin.hin.dix"),
+        "--dix",
+        help="Monodix file to use for the runtime smoke workflow.",
+    ),
+    surface: str = typer.Option(
+        "भारत",
+        "--surface",
+        help="Surface form to analyze.",
+    ),
+    lemma: str = typer.Option(
+        "भारत",
+        "--lemma",
+        help="Lemma to generate from.",
+    ),
+    tags: str = typer.Option(
+        "np|top|sg",
+        "--tags",
+        help="Tag bundle to use for generation.",
+    ),
+    pyfoma: bool = typer.Option(
+        False,
+        "--pyfoma",
+        help="Use the optional PyFoma runtime path for both steps.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the runtime smoke workflow instead of only printing it.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute a small analyze-plus-generate runtime workflow against a monodix."""
+    project = _load_project("morph", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    analyze_argv = [
+        "python",
+        "-m",
+        "bhaashik_morph.cli.main",
+        "analyze-monodix",
+        str(dix),
+        surface,
+    ]
+    generate_argv = [
+        "python",
+        "-m",
+        "bhaashik_morph.cli.main",
+        "generate-monodix",
+        str(dix),
+        lemma,
+        "--tags",
+        tags,
+    ]
+    if pyfoma:
+        analyze_argv.append("--pyfoma")
+        generate_argv.append("--pyfoma")
+
+    steps = [
+        ("analyze-monodix", analyze_argv, {"PYTHONPATH": "src"}),
+        ("generate-monodix", generate_argv, {"PYTHONPATH": "src"}),
+    ]
+    _run_project_workflow(repo_root=repo_root, steps=steps, execute=execute)
+
+
 @py_client_app.command("workspace-assets")
 def py_client_workspace_assets(
     projects_dir: Path | None = typer.Option(
@@ -865,3 +936,72 @@ def py_client_release_workflow(
         packaging_step,
     ]
     _run_project_workflow(repo_root=repo_root, steps=steps, execute=execute)
+
+
+@py_client_app.command("desktop-readiness")
+def py_client_desktop_readiness(
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Report whether the current checkout looks ready for launch and desktop packaging work."""
+    project = _load_project("py-client", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+
+    frontend_dir = repo_root / "src" / "frontend"
+    frontend_node_modules = frontend_dir / "node_modules"
+    frontend_dist = frontend_dir / "dist"
+    main_module = repo_root / "src" / "bhaashik_py_client" / "__main__.py"
+    fonts_dir = repo_root / "src" / "fonts"
+    resources_dir = repo_root / "src" / "resources"
+    props_overrides_dir = repo_root / "src" / "props_overrides"
+    release_doc = repo_root / "docs" / "release" / "packaging.md"
+    ssf_repo = (repo_root.parent / "BhaashikSSFPyAPI").resolve()
+    pyalign_repo = (repo_root.parent / "BhaashikPyAlign").resolve()
+
+    lines = [
+        f"project_id: {project.project_id}",
+        f"repository_path: {repo_root}",
+        f"launch_entry_exists: {main_module.exists()}",
+        f"frontend_dir_exists: {frontend_dir.exists()}",
+        f"frontend_node_modules_exists: {frontend_node_modules.exists()}",
+        f"frontend_dist_exists: {frontend_dist.exists()}",
+        f"fonts_dir_exists: {fonts_dir.exists()}",
+        f"resources_dir_exists: {resources_dir.exists()}",
+        f"props_overrides_dir_exists: {props_overrides_dir.exists()}",
+        f"release_packaging_doc_exists: {release_doc.exists()}",
+        f"sibling_ssf_repo_exists: {ssf_repo.exists()}",
+        f"sibling_pyalign_repo_exists: {pyalign_repo.exists()}",
+        f"tool_python: {shutil.which('python') is not None}",
+        f"tool_pnpm: {shutil.which('pnpm') is not None}",
+        f"tool_pyside6_deploy: {shutil.which('pyside6-deploy') is not None}",
+        f"tool_pyinstaller: {shutil.which('pyinstaller') is not None}",
+    ]
+
+    launch_ready = all(
+        [
+            main_module.exists(),
+            fonts_dir.exists(),
+            resources_dir.exists(),
+            props_overrides_dir.exists(),
+            ssf_repo.exists(),
+        ]
+    )
+    release_ready = all(
+        [
+            frontend_dir.exists(),
+            release_doc.exists(),
+            shutil.which("python") is not None,
+            shutil.which("pnpm") is not None,
+            shutil.which("pyside6-deploy") is not None or shutil.which("pyinstaller") is not None,
+        ]
+    )
+    lines.extend(
+        [
+            f"launch_ready: {launch_ready}",
+            f"release_ready: {release_ready}",
+        ]
+    )
+    typer.echo("\n".join(lines))

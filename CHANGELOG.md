@@ -17,6 +17,7 @@ All notable changes to BhaashikKit are recorded here.
   as deeper Morph workflow helpers
 - `bk-morph parity-workflow` and `bk-morph package-desktop-release`
   as higher-level Morph orchestration helpers
+- `bk-morph runtime-smoke` as a runtime-facing analyze/generate workflow helper
 - `bk-py-client workspace-assets` to surface the desktop client's frontend,
   packaging, integration, and Django-adjacent repository assets
 - `bk-py-client frontend-build` and `bk-py-client package-linux` as
@@ -25,6 +26,7 @@ All notable changes to BhaashikKit are recorded here.
   as deeper PyClient workflow helpers
 - `bk-py-client launch-shell` and `bk-py-client release-workflow`
   as higher-level PyClient desktop orchestration helpers
+- `bk-py-client desktop-readiness` as a launch and packaging preflight summary
 - `checklist` on project adapter CLIs to summarize assimilation completeness
 - remediation hints on adapter `checklist` output when checks fail
 - `bk adapter-audit` to summarize adapter assimilation status across the registry
