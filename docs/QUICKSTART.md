@@ -45,6 +45,7 @@ bk-morph build-template-monodix
 bk-morph audit-hindi-notation
 bk-morph parity-workflow
 bk-morph runtime-smoke
+bk-morph desktop-readiness
 bk-morph checklist
 bk-morph install --profile dev-uv
 bk-py-client workspace-assets
@@ -52,6 +53,8 @@ bk-py-client frontend-build
 bk-py-client integration-diagnostics
 bk-py-client launch-shell
 bk-py-client desktop-readiness
+bk-py-client launch-readiness
+bk-py-client release-readiness
 bk-py-client checklist
 bk-py-client status --profile runtime-desktop
 ```

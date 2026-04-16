@@ -46,6 +46,7 @@ bk-morph compare-upstream-dix /tmp/built.dix --upstream-name bhojpuri-monodix.di
 bk-morph parity-workflow --output output/test-bhojpuri.dix --lt-comp
 bk-morph package-desktop-release
 bk-morph runtime-smoke --pyfoma
+bk-morph desktop-readiness
 bk-morph checklist
 bk-morph show-profile dev-uv
 bk-morph install --profile dev-uv
@@ -57,6 +58,8 @@ bk-py-client integration-diagnostics
 bk-py-client launch-shell
 bk-py-client release-workflow --target windows
 bk-py-client desktop-readiness
+bk-py-client launch-readiness
+bk-py-client release-readiness
 bk-py-client checklist
 bk-py-client status --profile runtime-desktop
 bk-py-client create-env --profile dev-conda
@@ -92,6 +95,11 @@ bundle plus release-packaging flow from the Morph repository.
 that runs both `analyze-monodix` and `generate-monodix` against the selected
 dictionary, with optional `--pyfoma`.
 
+`bk-morph desktop-readiness` reports whether the current checkout has the UI
+entrypoint, linguistic assets, packaging metadata, and local tools expected for
+desktop launch and release work. It also prints remediation hints when key
+pieces are missing.
+
 `bk-py-client workspace-assets` surfaces the desktop-client repository assets
 that matter to BhaashikKit-driven operations:
 
@@ -117,6 +125,11 @@ frontend-build-plus-packaging flow for either `linux` or `windows`.
 `bk-py-client desktop-readiness` reports whether the current checkout has the
 basic repository assets, sibling repos, and local tools expected for desktop
 launch and packaging work.
+
+`bk-py-client launch-readiness` narrows that report to desktop runtime launch
+checks, while `bk-py-client release-readiness` narrows it to frontend and
+packaging prerequisites. Both emit remediation hints when important pieces are
+missing.
 
 `checklist` on each adapter reports a compact assimilation status view over
 repository presence, adapter declaration, native commands, profile alignment,

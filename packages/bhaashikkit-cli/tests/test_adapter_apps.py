@@ -136,6 +136,21 @@ def test_morph_adapter_runtime_smoke_dry_run() -> None:
     assert "mode: dry-run" in result.stdout
 
 
+def test_morph_adapter_desktop_readiness_reports_assets_and_hints() -> None:
+    result = runner.invoke(morph_app, ["desktop-readiness"])
+
+    assert result.exit_code == 0
+    assert "project_id: morph" in result.stdout
+    assert "ui_entry_exists: True" in result.stdout
+    assert "hindi_reference_exists: True" in result.stdout
+    assert "desktop_file_exists: True" in result.stdout
+    assert "appdata_file_exists: True" in result.stdout
+    assert "tool_python: True" in result.stdout
+    assert "launch_ready: True" in result.stdout
+    assert "release_ready:" in result.stdout
+    assert "hint_count:" in result.stdout
+
+
 def test_morph_adapter_checklist_reports_ok_status() -> None:
     result = runner.invoke(morph_app, ["checklist"])
 
@@ -238,6 +253,33 @@ def test_py_client_adapter_desktop_readiness_reports_repo_and_tool_state() -> No
     assert "sibling_pyalign_repo_exists: True" in result.stdout
     assert "tool_python: True" in result.stdout
     assert "launch_ready: True" in result.stdout
+    assert "release_ready:" in result.stdout
+    assert "hint_count:" in result.stdout
+
+
+def test_py_client_adapter_launch_readiness_reports_targeted_checks() -> None:
+    result = runner.invoke(py_client_app, ["launch-readiness"])
+
+    assert result.exit_code == 0
+    assert "project_id: py-client" in result.stdout
+    assert "launch_entry_exists: True" in result.stdout
+    assert "sibling_ssf_repo_exists: True" in result.stdout
+    assert "launch_ready: True" in result.stdout
+    assert "release_ready:" not in result.stdout
+    assert "hint_count:" in result.stdout
+
+
+def test_py_client_adapter_release_readiness_reports_targeted_checks() -> None:
+    result = runner.invoke(py_client_app, ["release-readiness"])
+
+    assert result.exit_code == 0
+    assert "project_id: py-client" in result.stdout
+    assert "frontend_dir_exists: True" in result.stdout
+    assert "release_packaging_doc_exists: True" in result.stdout
+    assert "tool_pnpm:" in result.stdout
+    assert "release_ready:" in result.stdout
+    assert "launch_ready:" not in result.stdout
+    assert "hint_count:" in result.stdout
 
 
 def test_py_client_adapter_checklist_reports_ok_status() -> None:

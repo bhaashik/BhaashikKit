@@ -92,6 +92,27 @@ def _run_project_workflow(
     typer.echo("mode: execute")
 
 
+def _render_readiness_report(
+    *,
+    project_id: str,
+    repo_root: Path,
+    checks: list[tuple[str, bool, str]],
+    ready_labels: list[tuple[str, bool]],
+    hints: list[str],
+) -> None:
+    lines = [
+        f"project_id: {project_id}",
+        f"repository_path: {repo_root}",
+    ]
+    lines.extend(f"{label}: {ok} ({detail})" for label, ok, detail in checks)
+    lines.extend(f"{label}: {ready}" for label, ready in ready_labels)
+    lines.append(f"hint_count: {len(hints)}")
+    if hints:
+        lines.append("hints:")
+        lines.extend(f"- {hint}" for hint in hints)
+    typer.echo("\n".join(lines))
+
+
 def _load_project(project_id: str, projects_dir: Path | None = None):
     registry_service = _build_registry_service(projects_dir=projects_dir)
     registry_service.load_projects_from_directory()
@@ -727,6 +748,71 @@ def morph_runtime_smoke(
     _run_project_workflow(repo_root=repo_root, steps=steps, execute=execute)
 
 
+@morph_app.command("desktop-readiness")
+def morph_desktop_readiness(
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Report whether the current Morph checkout looks ready for desktop launch and packaging."""
+    project = _load_project("morph", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+
+    ui_entry = repo_root / "src" / "bhaashik_morph" / "ui" / "app.py"
+    hindi_reference = repo_root / "input" / "hindi" / "apertium-hin.hin.dix"
+    mappings_dir = repo_root / "mappings"
+    reports_dir = repo_root / "reports"
+    icon_file = repo_root / "assets" / "icon.svg"
+    desktop_file = repo_root / "packaging" / "linux" / "bhaashik-morphologician.desktop"
+    appdata_file = repo_root / "packaging" / "linux" / "org.bhaashik.Morphologician.appdata.xml"
+    dist_dir = repo_root / "dist"
+    release_dir = repo_root / "release" / "linux" / "BhaashikMorphologician"
+    python_tool = shutil.which("python")
+    pyinstaller_tool = shutil.which("pyinstaller")
+
+    checks = [
+        ("ui_entry_exists", ui_entry.exists(), str(ui_entry)),
+        ("hindi_reference_exists", hindi_reference.exists(), str(hindi_reference)),
+        ("mappings_dir_exists", mappings_dir.exists(), str(mappings_dir)),
+        ("reports_dir_exists", reports_dir.exists(), str(reports_dir)),
+        ("icon_file_exists", icon_file.exists(), str(icon_file)),
+        ("desktop_file_exists", desktop_file.exists(), str(desktop_file)),
+        ("appdata_file_exists", appdata_file.exists(), str(appdata_file)),
+        ("dist_dir_exists", dist_dir.exists(), str(dist_dir)),
+        ("release_dir_exists", release_dir.exists(), str(release_dir)),
+        ("tool_python", python_tool is not None, python_tool or "not found on PATH"),
+        ("tool_pyinstaller", pyinstaller_tool is not None, pyinstaller_tool or "not found on PATH"),
+    ]
+    launch_ready = all([ui_entry.exists(), hindi_reference.exists(), mappings_dir.exists()])
+    release_ready = all(
+        [
+            icon_file.exists(),
+            desktop_file.exists(),
+            appdata_file.exists(),
+            python_tool is not None,
+            pyinstaller_tool is not None,
+        ]
+    )
+    hints: list[str] = []
+    if not ui_entry.exists():
+        hints.append("Restore src/bhaashik_morph/ui/app.py before attempting desktop launch.")
+    if not hindi_reference.exists():
+        hints.append("Restore input/hindi/apertium-hin.hin.dix before running the desktop client.")
+    if not (python_tool and pyinstaller_tool):
+        hints.append("Install desktop build tooling so python and pyinstaller are available on PATH.")
+    if not icon_file.exists() or not desktop_file.exists() or not appdata_file.exists():
+        hints.append("Restore the Linux packaging metadata under assets/ and packaging/linux/ before release assembly.")
+    _render_readiness_report(
+        project_id=project.project_id,
+        repo_root=repo_root,
+        checks=checks,
+        ready_labels=[("launch_ready", launch_ready), ("release_ready", release_ready)],
+        hints=hints,
+    )
+
+
 @py_client_app.command("workspace-assets")
 def py_client_workspace_assets(
     projects_dir: Path | None = typer.Option(
@@ -947,6 +1033,34 @@ def py_client_desktop_readiness(
     ),
 ) -> None:
     """Report whether the current checkout looks ready for launch and desktop packaging work."""
+    _py_client_desktop_readiness(projects_dir=projects_dir, mode="all")
+
+
+@py_client_app.command("launch-readiness")
+def py_client_launch_readiness(
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Report whether the current checkout looks ready for local desktop launch."""
+    _py_client_desktop_readiness(projects_dir=projects_dir, mode="launch")
+
+
+@py_client_app.command("release-readiness")
+def py_client_release_readiness(
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Report whether the current checkout looks ready for desktop packaging work."""
+    _py_client_desktop_readiness(projects_dir=projects_dir, mode="release")
+
+
+def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str) -> None:
     project = _load_project("py-client", projects_dir=projects_dir)
     repo_root = _resolve_repo_path(project.repository_path)
 
@@ -961,25 +1075,31 @@ def py_client_desktop_readiness(
     ssf_repo = (repo_root.parent / "BhaashikSSFPyAPI").resolve()
     pyalign_repo = (repo_root.parent / "BhaashikPyAlign").resolve()
 
-    lines = [
-        f"project_id: {project.project_id}",
-        f"repository_path: {repo_root}",
-        f"launch_entry_exists: {main_module.exists()}",
-        f"frontend_dir_exists: {frontend_dir.exists()}",
-        f"frontend_node_modules_exists: {frontend_node_modules.exists()}",
-        f"frontend_dist_exists: {frontend_dist.exists()}",
-        f"fonts_dir_exists: {fonts_dir.exists()}",
-        f"resources_dir_exists: {resources_dir.exists()}",
-        f"props_overrides_dir_exists: {props_overrides_dir.exists()}",
-        f"release_packaging_doc_exists: {release_doc.exists()}",
-        f"sibling_ssf_repo_exists: {ssf_repo.exists()}",
-        f"sibling_pyalign_repo_exists: {pyalign_repo.exists()}",
-        f"tool_python: {shutil.which('python') is not None}",
-        f"tool_pnpm: {shutil.which('pnpm') is not None}",
-        f"tool_pyside6_deploy: {shutil.which('pyside6-deploy') is not None}",
-        f"tool_pyinstaller: {shutil.which('pyinstaller') is not None}",
-    ]
+    python_tool = shutil.which("python")
+    pnpm_tool = shutil.which("pnpm")
+    pyside6_deploy_tool = shutil.which("pyside6-deploy")
+    pyinstaller_tool = shutil.which("pyinstaller")
 
+    checks = [
+        ("launch_entry_exists", main_module.exists(), str(main_module)),
+        ("frontend_dir_exists", frontend_dir.exists(), str(frontend_dir)),
+        ("frontend_node_modules_exists", frontend_node_modules.exists(), str(frontend_node_modules)),
+        ("frontend_dist_exists", frontend_dist.exists(), str(frontend_dist)),
+        ("fonts_dir_exists", fonts_dir.exists(), str(fonts_dir)),
+        ("resources_dir_exists", resources_dir.exists(), str(resources_dir)),
+        ("props_overrides_dir_exists", props_overrides_dir.exists(), str(props_overrides_dir)),
+        ("release_packaging_doc_exists", release_doc.exists(), str(release_doc)),
+        ("sibling_ssf_repo_exists", ssf_repo.exists(), str(ssf_repo)),
+        ("sibling_pyalign_repo_exists", pyalign_repo.exists(), str(pyalign_repo)),
+        ("tool_python", python_tool is not None, python_tool or "not found on PATH"),
+        ("tool_pnpm", pnpm_tool is not None, pnpm_tool or "not found on PATH"),
+        (
+            "tool_pyside6_deploy",
+            pyside6_deploy_tool is not None,
+            pyside6_deploy_tool or "not found on PATH",
+        ),
+        ("tool_pyinstaller", pyinstaller_tool is not None, pyinstaller_tool or "not found on PATH"),
+    ]
     launch_ready = all(
         [
             main_module.exists(),
@@ -993,15 +1113,55 @@ def py_client_desktop_readiness(
         [
             frontend_dir.exists(),
             release_doc.exists(),
-            shutil.which("python") is not None,
-            shutil.which("pnpm") is not None,
-            shutil.which("pyside6-deploy") is not None or shutil.which("pyinstaller") is not None,
+            python_tool is not None,
+            pnpm_tool is not None,
+            pyside6_deploy_tool is not None or pyinstaller_tool is not None,
         ]
     )
-    lines.extend(
-        [
-            f"launch_ready: {launch_ready}",
-            f"release_ready: {release_ready}",
-        ]
+    hints: list[str] = []
+    if not main_module.exists():
+        hints.append("Restore src/bhaashik_py_client/__main__.py before attempting desktop launch.")
+    if not ssf_repo.exists():
+        hints.append("Check out the sibling BhaashikSSFPyAPI repository for the default launch path.")
+    if not pnpm_tool:
+        hints.append("Install pnpm or enable it on PATH before running frontend and release workflows.")
+    if not (pyside6_deploy_tool or pyinstaller_tool):
+        hints.append("Install pyside6-deploy or pyinstaller before running desktop packaging.")
+    if not release_doc.exists():
+        hints.append("Restore docs/release/packaging.md so the desktop release path remains documented.")
+
+    filtered_checks = checks
+    filtered_ready_labels = [("launch_ready", launch_ready), ("release_ready", release_ready)]
+    if mode == "launch":
+        allowed = {
+            "launch_entry_exists",
+            "fonts_dir_exists",
+            "resources_dir_exists",
+            "props_overrides_dir_exists",
+            "sibling_ssf_repo_exists",
+            "sibling_pyalign_repo_exists",
+            "tool_python",
+        }
+        filtered_checks = [check for check in checks if check[0] in allowed]
+        filtered_ready_labels = [("launch_ready", launch_ready)]
+    elif mode == "release":
+        allowed = {
+            "frontend_dir_exists",
+            "frontend_node_modules_exists",
+            "frontend_dist_exists",
+            "release_packaging_doc_exists",
+            "tool_python",
+            "tool_pnpm",
+            "tool_pyside6_deploy",
+            "tool_pyinstaller",
+        }
+        filtered_checks = [check for check in checks if check[0] in allowed]
+        filtered_ready_labels = [("release_ready", release_ready)]
+
+    _render_readiness_report(
+        project_id=project.project_id,
+        repo_root=repo_root,
+        checks=filtered_checks,
+        ready_labels=filtered_ready_labels,
+        hints=hints,
     )
-    typer.echo("\n".join(lines))
