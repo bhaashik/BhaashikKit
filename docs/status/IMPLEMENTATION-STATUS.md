@@ -28,6 +28,8 @@ status summaries.
   - `bk-py-client`
 - `bk-morph` now exposes offline monodix asset and upstream Apertium output
   discovery for the Morph/Apertium workflow boundary
+- `bk-py-client` now exposes workspace asset discovery for frontend, packaging,
+  integration, and Django-adjacent repository structure
 
 ### Registries
 

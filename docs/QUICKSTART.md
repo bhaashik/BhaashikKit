@@ -41,6 +41,7 @@ projects:
 bk-morph show
 bk-morph monodix-assets
 bk-morph install --profile dev-uv
+bk-py-client workspace-assets
 bk-py-client status --profile runtime-desktop
 ```
 

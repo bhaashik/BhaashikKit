@@ -304,3 +304,52 @@ def morph_monodix_assets(
         f"upstream_apertium_outputs: {', '.join(upstream_outputs) if upstream_outputs else '-'}",
     ]
     typer.echo("\n".join(lines))
+
+
+@py_client_app.command("workspace-assets")
+def py_client_workspace_assets(
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Show the key frontend, packaging, and integration assets for BhaashikPyClient."""
+    registry_service = _build_registry_service(projects_dir=projects_dir)
+    registry_service.load_projects_from_directory()
+    project = registry_service.get_project("py-client")
+    repo_root = _resolve_repo_path(project.repository_path)
+
+    frontend_dir = repo_root / "src" / "frontend"
+    frontend_package_json = frontend_dir / "package.json"
+    frontend_lockfile = frontend_dir / "pnpm-lock.yaml"
+    linux_packaging = repo_root / "src" / "scripts" / "package-linux.sh"
+    windows_packaging = repo_root / "src" / "scripts" / "package-windows.ps1"
+    release_doc = repo_root / "docs" / "release" / "packaging.md"
+    integration_matrix = repo_root / "docs" / "architecture" / "integration-matrix.md"
+    props_overrides = repo_root / "src" / "props_overrides" / "annotation-inventories.toml"
+    django_dir = repo_root / "Django"
+
+    lines = [
+        f"project_id: {project.project_id}",
+        f"repository_path: {repo_root}",
+        f"frontend_dir: {frontend_dir}",
+        f"frontend_dir_exists: {frontend_dir.exists()}",
+        f"frontend_package_json: {frontend_package_json}",
+        f"frontend_package_json_exists: {frontend_package_json.exists()}",
+        f"frontend_lockfile: {frontend_lockfile}",
+        f"frontend_lockfile_exists: {frontend_lockfile.exists()}",
+        f"linux_packaging_script: {linux_packaging}",
+        f"linux_packaging_script_exists: {linux_packaging.exists()}",
+        f"windows_packaging_script: {windows_packaging}",
+        f"windows_packaging_script_exists: {windows_packaging.exists()}",
+        f"release_packaging_doc: {release_doc}",
+        f"release_packaging_doc_exists: {release_doc.exists()}",
+        f"integration_matrix: {integration_matrix}",
+        f"integration_matrix_exists: {integration_matrix.exists()}",
+        f"annotation_override_inventory: {props_overrides}",
+        f"annotation_override_inventory_exists: {props_overrides.exists()}",
+        f"django_dir: {django_dir}",
+        f"django_dir_exists: {django_dir.exists()}",
+    ]
+    typer.echo("\n".join(lines))

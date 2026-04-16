@@ -40,6 +40,7 @@ bk-morph doctor
 bk-morph monodix-assets
 bk-morph show-profile dev-uv
 bk-morph install --profile dev-uv
+bk-py-client workspace-assets
 bk-py-client status --profile runtime-desktop
 bk-py-client create-env --profile dev-conda
 ```
@@ -51,6 +52,16 @@ offline Apertium pipeline. It surfaces:
 - the current Python build template
 - parity/comparison reports
 - upstream `.dix` outputs from the sibling `ApertiumDataCreator` checkout when present
+
+`bk-py-client workspace-assets` surfaces the desktop-client repository assets
+that matter to BhaashikKit-driven operations:
+
+- frontend workspace and lockfile
+- packaging scripts
+- release packaging documentation
+- integration-matrix documentation
+- annotation override inventory
+- Django-side repository presence
 
 ## Data Packages
 

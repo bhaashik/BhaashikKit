@@ -55,6 +55,19 @@ def test_py_client_adapter_status_routes_to_project_status() -> None:
     assert "backend: conda" in result.stdout
 
 
+def test_py_client_adapter_workspace_assets_surfaces_repo_specific_artifacts() -> None:
+    result = runner.invoke(py_client_app, ["workspace-assets"])
+
+    assert result.exit_code == 0
+    assert "project_id: py-client" in result.stdout
+    assert "frontend_dir_exists: True" in result.stdout
+    assert "frontend_package_json_exists: True" in result.stdout
+    assert "linux_packaging_script_exists: True" in result.stdout
+    assert "release_packaging_doc_exists: True" in result.stdout
+    assert "integration_matrix_exists: True" in result.stdout
+    assert "django_dir_exists: True" in result.stdout
+
+
 def test_py_client_adapter_install_dry_run_routes_to_shared_install_flow() -> None:
     result = runner.invoke(py_client_app, ["install", "--profile", "dev-conda"])
 

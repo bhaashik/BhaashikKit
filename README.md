@@ -113,6 +113,10 @@ primarily as an upstream offline artifact producer rather than as a fully
 managed runtime. The adapter can surface the key monodix inputs and upstream
 reference outputs through `bk-morph monodix-assets`.
 
+For `bk-py-client`, BhaashikKit can now surface the key desktop-client workspace
+assets through `bk-py-client workspace-assets`, including frontend, packaging,
+integration, and Django-adjacent repository structure.
+
 ## Current Environment Strategy
 
 The environment model is deliberately multi-backend:
