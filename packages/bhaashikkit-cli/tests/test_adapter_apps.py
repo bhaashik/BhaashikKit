@@ -69,6 +69,7 @@ def test_morph_adapter_checklist_reports_ok_status() -> None:
     assert "project_id: morph" in result.stdout
     assert "health: ok" in result.stdout
     assert "- profile_registry_alignment: True" in result.stdout
+    assert "- ui_metadata_present: True (desktop=True, web=False)" in result.stdout
     assert "hint_count: 0" in result.stdout
 
 
@@ -117,6 +118,7 @@ def test_py_client_adapter_checklist_reports_ok_status() -> None:
     assert "project_id: py-client" in result.stdout
     assert "health: ok" in result.stdout
     assert "- profile_registry_alignment: True" in result.stdout
+    assert "- ui_metadata_present: True (desktop=True, web=False)" in result.stdout
     assert "hint_count: 0" in result.stdout
 
 

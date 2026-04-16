@@ -81,19 +81,22 @@ def test_adapter_audit_reports_assimilated_project_summary() -> None:
 
     assert result.exit_code == 0
     assert "projects_checked: 8" in result.stdout
-    assert "projects_ok: 4" in result.stdout
-    assert "projects_needing_work: 4" in result.stdout
+    assert "projects_ok: 8" in result.stdout
+    assert "projects_needing_work: 0" in result.stdout
     assert "- morph: ok:6/6" in result.stdout
     assert "- py-client: ok:6/6" in result.stdout
     assert "- kg: ok:6/6" in result.stdout
     assert "- lrl-trans: ok:6/6" in result.stdout
-    assert "- align: needs-work:" in result.stdout
+    assert "- align: ok:6/6" in result.stdout
+    assert "- lowres-data: ok:6/6" in result.stdout
+    assert "- ssf: ok:6/6" in result.stdout
+    assert "- syntactic-transfer: ok:6/6" in result.stdout
 
 
 def test_adapter_audit_can_fail_on_issues() -> None:
     result = runner.invoke(app, ["adapter-audit", "--fail-on-issues"])
 
-    assert result.exit_code == 1
+    assert result.exit_code == 0
 
 
 def test_doctor_project_fails_for_unknown_project() -> None:

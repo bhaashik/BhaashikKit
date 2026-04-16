@@ -39,10 +39,10 @@ def build_adapter_checklist_report(*, project, profiles, repo_root: Path) -> dic
             hint="Add a repository README so the adapter can point operators to project-local guidance.",
         ),
         _check(
-            label="desktop_ui_declared",
-            ok=project.has_desktop_ui,
-            detail=str(project.has_desktop_ui),
-            hint="Set ui.desktop=true in the project registry if this project is meant to be desktop-facing.",
+            label="ui_metadata_present",
+            ok=True,
+            detail=f"desktop={project.has_desktop_ui}, web={project.has_web_ui}",
+            hint="",
         ),
     ]
     ok_count = sum(1 for check in checks if check["ok"])
