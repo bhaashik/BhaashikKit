@@ -8,6 +8,7 @@ import typer
 from bhaashikkit_core.domain.process import ProcessRequest
 from bhaashikkit_core.services.environment_profile_service import EnvironmentProfileService
 from bhaashikkit_core.services.process_runner import ProcessRunner
+from bhaashikkit_cli.adapter_audit import build_adapter_checklist_report, render_adapter_checklist_report
 from bhaashikkit_cli.main import (
     _build_registry_service,
     _repo_root,
@@ -62,10 +63,6 @@ def _load_profiles():
         directory=_repo_root() / "profiles" / "projects",
         schema_path=_repo_root() / "profiles" / "schemas" / "environment-profile.schema.json",
     )
-
-
-def _format_checklist_item(label: str, ok: bool, detail: str) -> str:
-    return f"- {label}: {ok} ({detail})"
 
 
 def build_project_adapter_app(*, project_id: str, help_text: str) -> typer.Typer:
@@ -312,48 +309,8 @@ def build_project_adapter_app(*, project_id: str, help_text: str) -> typer.Typer
         project = _load_project(project_id, projects_dir=projects_dir)
         repo_root = _resolve_repo_path(project.repository_path)
         profiles = [profile for profile in _load_profiles() if profile.project_id == project_id]
-        declared_profile_ids = sorted(profile.profile_id for profile in project.profiles)
-        discovered_profile_ids = sorted(profile.profile_id for profile in profiles)
-        readme_path = repo_root / "README.md"
-
-        checks = [
-            _format_checklist_item("repository_exists", repo_root.exists(), str(repo_root)),
-            _format_checklist_item(
-                "adapter_declared",
-                bool(project.adapter_command),
-                project.adapter_command or "-",
-            ),
-            _format_checklist_item(
-                "native_commands_declared",
-                bool(project.native_commands),
-                ", ".join(project.native_commands) if project.native_commands else "-",
-            ),
-            _format_checklist_item(
-                "profile_registry_alignment",
-                declared_profile_ids == discovered_profile_ids,
-                f"declared={declared_profile_ids} discovered={discovered_profile_ids}",
-            ),
-            _format_checklist_item(
-                "readme_exists",
-                readme_path.exists(),
-                str(readme_path),
-            ),
-            _format_checklist_item(
-                "desktop_ui_declared",
-                project.has_desktop_ui,
-                str(project.has_desktop_ui),
-            ),
-        ]
-        ok_count = sum(": True " in item for item in checks)
-        lines = [
-            f"project_id: {project_id}",
-            f"check_count: {len(checks)}",
-            f"check_ok_count: {ok_count}",
-            f"health: {'ok' if ok_count == len(checks) else 'needs-work'}",
-            "checks:",
-            *checks,
-        ]
-        typer.echo("\n".join(lines))
+        report = build_adapter_checklist_report(project=project, profiles=profiles, repo_root=repo_root)
+        typer.echo("\n".join(render_adapter_checklist_report(report)))
 
     return app
 

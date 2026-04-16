@@ -69,6 +69,7 @@ def test_morph_adapter_checklist_reports_ok_status() -> None:
     assert "project_id: morph" in result.stdout
     assert "health: ok" in result.stdout
     assert "- profile_registry_alignment: True" in result.stdout
+    assert "hint_count: 0" in result.stdout
 
 
 def test_py_client_adapter_status_routes_to_project_status() -> None:
@@ -116,6 +117,7 @@ def test_py_client_adapter_checklist_reports_ok_status() -> None:
     assert "project_id: py-client" in result.stdout
     assert "health: ok" in result.stdout
     assert "- profile_registry_alignment: True" in result.stdout
+    assert "hint_count: 0" in result.stdout
 
 
 def test_py_client_adapter_install_dry_run_routes_to_shared_install_flow() -> None:

@@ -6,6 +6,7 @@ from uuid import uuid4
 
 import typer
 
+from bhaashikkit_cli.adapter_audit import build_adapter_checklist_report, render_adapter_audit_summary
 from bhaashikkit_core.backends.conda import CondaEnvironmentBackend
 from bhaashikkit_core.backends.uv import UvEnvironmentBackend
 from bhaashikkit_core.services.data_package_service import DataPackageService
@@ -133,6 +134,46 @@ def doctor_project(
             continue
         lines.append(f"{label}: {relative_path} [{kind}]")
     typer.echo("\n".join(lines))
+
+
+@app.command("adapter-audit")
+def adapter_audit(
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+    fail_on_issues: bool = typer.Option(
+        False,
+        "--fail-on-issues",
+        help="Exit with status 1 if any adapter project needs work.",
+    ),
+) -> None:
+    """Summarize adapter assimilation status across projects that declare adapter CLIs."""
+    registry_service = _build_registry_service(projects_dir=projects_dir)
+    projects = registry_service.load_projects_from_directory()
+
+    env_service = _build_environment_profile_service()
+    profiles = env_service.load_profiles_from_directory(
+        directory=_repo_root() / "profiles" / "projects",
+        schema_path=_repo_root() / "profiles" / "schemas" / "environment-profile.schema.json",
+    )
+    profiles_by_project: dict[str, list[object]] = {}
+    for profile in profiles:
+        profiles_by_project.setdefault(profile.project_id or "", []).append(profile)
+
+    reports = [
+        build_adapter_checklist_report(
+            project=project,
+            profiles=profiles_by_project.get(project.project_id, []),
+            repo_root=_resolve_repo_path(project.repository_path),
+        )
+        for project in projects
+        if project.adapter_command
+    ]
+    typer.echo("\n".join(render_adapter_audit_summary(reports)))
+    if fail_on_issues and any(report["health"] != "ok" for report in reports):
+        raise typer.Exit(code=1)
 
 
 @app.command("list-data")

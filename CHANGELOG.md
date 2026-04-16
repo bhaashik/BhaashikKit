@@ -18,6 +18,8 @@ All notable changes to BhaashikKit are recorded here.
 - `bk-py-client frontend-build` and `bk-py-client package-linux` as
   project-focused native workflow helpers
 - `checklist` on project adapter CLIs to summarize assimilation completeness
+- remediation hints on adapter `checklist` output when checks fail
+- `bk adapter-audit` to summarize adapter assimilation status across the registry
 - `bk bootstrap-project` to coordinate environment actions and project data
   materialization in one CLI flow
 - environment profile coverage for the remaining initial-wave projects:

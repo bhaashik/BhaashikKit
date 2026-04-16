@@ -27,6 +27,7 @@ If you want schema validation during registry loading, also ensure
 
 ```bash
 bk version
+bk adapter-audit
 bk validate-registries
 bk validate-data-sources
 bk list-projects --details

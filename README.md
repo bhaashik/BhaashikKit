@@ -23,6 +23,7 @@ Current implementation scope:
 - adapter CLI entrypoints for selected assimilated projects:
   - `bk-morph`
   - `bk-py-client`
+- adapter assimilation auditing through `bk adapter-audit`
 
 This repository currently acts as the coordination layer for projects such as:
 
@@ -120,6 +121,10 @@ assets through `bk-py-client workspace-assets`, including frontend, packaging,
 integration, and Django-adjacent repository structure. It also exposes
 project-focused execution helpers such as `bk-py-client frontend-build` and
 `bk-py-client package-linux`.
+
+Adapter and project-integration status can now be reviewed across the registry
+through `bk adapter-audit`, while each adapter `checklist` command emits
+remediation hints when any assimilation check fails.
 
 ## Current Environment Strategy
 

@@ -35,6 +35,9 @@ status summaries.
 - `bk-py-client` now exposes project-focused execution helpers for frontend
   build and Linux packaging
 - adapter CLIs now expose project assimilation checklist summaries
+- adapter checklists now emit remediation hints when checks fail
+- `bk adapter-audit` now summarizes assimilation status across all projects
+  that declare adapter CLIs
 
 ### Registries
 

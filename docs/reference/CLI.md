@@ -11,6 +11,7 @@ Adapter entrypoints currently exposed:
 
 ```bash
 bk version
+bk adapter-audit
 bk validate-registries
 bk validate-data-sources
 ```
@@ -79,7 +80,18 @@ frontend and packaging workflows by default and execute them only when
 
 `checklist` on each adapter reports a compact assimilation status view over
 repository presence, adapter declaration, native commands, profile alignment,
-README presence, and desktop-UI declaration.
+README presence, and desktop-UI declaration. When checks fail, it also prints
+remediation hints.
+
+## Adapter Audit
+
+```bash
+bk adapter-audit
+bk adapter-audit --fail-on-issues
+```
+
+This audits every project that declares an adapter command in the registry and
+summarizes which projects are fully assimilated versus which still need work.
 
 ## Data Packages
 

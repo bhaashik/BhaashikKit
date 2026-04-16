@@ -76,6 +76,26 @@ def test_doctor_project_reports_layout_paths() -> None:
     assert "config_paths: config [dir]" in result.stdout
 
 
+def test_adapter_audit_reports_assimilated_project_summary() -> None:
+    result = runner.invoke(app, ["adapter-audit"])
+
+    assert result.exit_code == 0
+    assert "projects_checked: 8" in result.stdout
+    assert "projects_ok: 4" in result.stdout
+    assert "projects_needing_work: 4" in result.stdout
+    assert "- morph: ok:6/6" in result.stdout
+    assert "- py-client: ok:6/6" in result.stdout
+    assert "- kg: ok:6/6" in result.stdout
+    assert "- lrl-trans: ok:6/6" in result.stdout
+    assert "- align: needs-work:" in result.stdout
+
+
+def test_adapter_audit_can_fail_on_issues() -> None:
+    result = runner.invoke(app, ["adapter-audit", "--fail-on-issues"])
+
+    assert result.exit_code == 1
+
+
 def test_doctor_project_fails_for_unknown_project() -> None:
     result = runner.invoke(app, ["doctor-project", "missing-project"])
 
