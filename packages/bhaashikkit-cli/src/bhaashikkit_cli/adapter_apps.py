@@ -1,0 +1,265 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import typer
+
+from bhaashikkit_cli.main import (
+    create_env,
+    doctor_project,
+    inspect_env,
+    install_project,
+    list_env_profiles,
+    plan_install,
+    show_env_profile,
+    show_project,
+    show_status,
+    sync_env,
+    verify_env,
+)
+
+
+def build_project_adapter_app(*, project_id: str, help_text: str) -> typer.Typer:
+    app = typer.Typer(help=help_text, no_args_is_help=True)
+
+    @app.command("version")
+    def version() -> None:
+        """Show the BhaashikKit CLI version."""
+        from bhaashikkit_cli import __version__
+
+        typer.echo(__version__)
+
+    @app.command("show")
+    def show(
+        projects_dir: Path | None = typer.Option(
+            None,
+            "--projects-dir",
+            help="Directory containing project registry TOML entries.",
+        ),
+    ) -> None:
+        """Show registry metadata for the adapter project."""
+        show_project(project_id, projects_dir=projects_dir)
+
+    @app.command("doctor")
+    def doctor(
+        projects_dir: Path | None = typer.Option(
+            None,
+            "--projects-dir",
+            help="Directory containing project registry TOML entries.",
+        ),
+    ) -> None:
+        """Inspect repository and layout paths for the adapter project."""
+        doctor_project(project_id, projects_dir=projects_dir)
+
+    @app.command("profiles")
+    def profiles(
+        profiles_dir: Path | None = typer.Option(
+            None,
+            "--profiles-dir",
+            help="Directory containing environment profile TOML entries.",
+        ),
+    ) -> None:
+        """List environment profiles and highlight entries for the adapter project."""
+        list_env_profiles(profiles_dir=profiles_dir, details=True)
+
+    @app.command("show-profile")
+    def profile(
+        profile_id: str,
+        profiles_dir: Path | None = typer.Option(
+            None,
+            "--profiles-dir",
+            help="Directory containing environment profile TOML entries.",
+        ),
+    ) -> None:
+        """Show detailed metadata for one adapter-project profile."""
+        show_env_profile(project_id, profile_id, profiles_dir=profiles_dir)
+
+    @app.command("plan-install")
+    def adapter_plan_install(
+        profile_id: str = typer.Option(..., "--profile", help="Environment profile to use."),
+        projects_dir: Path | None = typer.Option(
+            None,
+            "--projects-dir",
+            help="Directory containing project registry TOML entries.",
+        ),
+        profiles_dir: Path | None = typer.Option(
+            None,
+            "--profiles-dir",
+            help="Directory containing environment profile TOML entries.",
+        ),
+    ) -> None:
+        """Build an install plan for the adapter project."""
+        plan_install(project_id, profile_id, projects_dir=projects_dir, profiles_dir=profiles_dir)
+
+    @app.command("create-env")
+    def adapter_create_env(
+        profile_id: str = typer.Option(..., "--profile", help="Environment profile to use."),
+        profiles_dir: Path | None = typer.Option(
+            None,
+            "--profiles-dir",
+            help="Directory containing environment profile TOML entries.",
+        ),
+        execute: bool = typer.Option(
+            False,
+            "--execute",
+            help="Run the commands instead of only printing them.",
+        ),
+    ) -> None:
+        """Render or execute the create step for the adapter project."""
+        create_env(project_id, profile_id, profiles_dir=profiles_dir, execute=execute)
+
+    @app.command("sync-env")
+    def adapter_sync_env(
+        profile_id: str = typer.Option(..., "--profile", help="Environment profile to use."),
+        profiles_dir: Path | None = typer.Option(
+            None,
+            "--profiles-dir",
+            help="Directory containing environment profile TOML entries.",
+        ),
+        execute: bool = typer.Option(
+            False,
+            "--execute",
+            help="Run the commands instead of only printing them.",
+        ),
+    ) -> None:
+        """Render or execute the sync step for the adapter project."""
+        sync_env(project_id, profile_id, profiles_dir=profiles_dir, execute=execute)
+
+    @app.command("verify-env")
+    def adapter_verify_env(
+        profile_id: str = typer.Option(..., "--profile", help="Environment profile to use."),
+        profiles_dir: Path | None = typer.Option(
+            None,
+            "--profiles-dir",
+            help="Directory containing environment profile TOML entries.",
+        ),
+        execute: bool = typer.Option(
+            False,
+            "--execute",
+            help="Run the commands instead of only printing them.",
+        ),
+    ) -> None:
+        """Render or execute the verify step for the adapter project."""
+        verify_env(project_id, profile_id, profiles_dir=profiles_dir, execute=execute)
+
+    @app.command("inspect-env")
+    def adapter_inspect_env(
+        profile_id: str = typer.Option(..., "--profile", help="Environment profile to inspect."),
+        profiles_dir: Path | None = typer.Option(
+            None,
+            "--profiles-dir",
+            help="Directory containing environment profile TOML entries.",
+        ),
+        state_root: Path | None = typer.Option(
+            None,
+            "--state-root",
+            help="Directory where BhaashikKit persists environment and install state.",
+        ),
+        persist: bool = typer.Option(
+            False,
+            "--persist",
+            help="Persist the inspected snapshot under the state root.",
+        ),
+    ) -> None:
+        """Inspect the adapter-project environment."""
+        inspect_env(
+            project_id,
+            profile_id,
+            profiles_dir=profiles_dir,
+            state_root=state_root,
+            persist=persist,
+        )
+
+    @app.command("status")
+    def adapter_status(
+        profile_id: str = typer.Option(..., "--profile", help="Environment profile to inspect."),
+        projects_dir: Path | None = typer.Option(
+            None,
+            "--projects-dir",
+            help="Directory containing project registry TOML entries.",
+        ),
+        profiles_dir: Path | None = typer.Option(
+            None,
+            "--profiles-dir",
+            help="Directory containing environment profile TOML entries.",
+        ),
+        run_limit: int = typer.Option(
+            3,
+            "--run-limit",
+            min=1,
+            help="Maximum number of recent install runs to summarize.",
+        ),
+        state_root: Path | None = typer.Option(
+            None,
+            "--state-root",
+            help="Directory where BhaashikKit persists environment and install state.",
+        ),
+    ) -> None:
+        """Show the combined operational status for the adapter project."""
+        show_status(
+            project_id,
+            profile_id=profile_id,
+            projects_dir=projects_dir,
+            profiles_dir=profiles_dir,
+            run_limit=run_limit,
+            state_root=state_root,
+        )
+
+    @app.command("install")
+    def adapter_install(
+        profile_id: str = typer.Option(..., "--profile", help="Environment profile to use."),
+        projects_dir: Path | None = typer.Option(
+            None,
+            "--projects-dir",
+            help="Directory containing project registry TOML entries.",
+        ),
+        profiles_dir: Path | None = typer.Option(
+            None,
+            "--profiles-dir",
+            help="Directory containing environment profile TOML entries.",
+        ),
+        execute: bool = typer.Option(
+            False,
+            "--execute",
+            help="Run create, sync, and verify steps instead of only printing the plan.",
+        ),
+        skip_create: bool = typer.Option(False, "--skip-create", help="Skip the create step."),
+        skip_sync: bool = typer.Option(False, "--skip-sync", help="Skip the sync step."),
+        skip_verify: bool = typer.Option(False, "--skip-verify", help="Skip the verify step."),
+        verify_only: bool = typer.Option(
+            False,
+            "--verify-only",
+            help="Run or render only the verify step.",
+        ),
+        state_root: Path | None = typer.Option(
+            None,
+            "--state-root",
+            help="Directory where BhaashikKit should persist environment and install state.",
+        ),
+    ) -> None:
+        """Run the shared install flow for the adapter project."""
+        install_project(
+            project_id,
+            profile_id=profile_id,
+            projects_dir=projects_dir,
+            profiles_dir=profiles_dir,
+            execute=execute,
+            skip_create=skip_create,
+            skip_sync=skip_sync,
+            skip_verify=skip_verify,
+            verify_only=verify_only,
+            state_root=state_root,
+        )
+
+    return app
+
+
+morph_app = build_project_adapter_app(
+    project_id="morph",
+    help_text="BhaashikKit adapter CLI for the Bhaashik Morph project.",
+)
+
+py_client_app = build_project_adapter_app(
+    project_id="py-client",
+    help_text="BhaashikKit adapter CLI for the Bhaashik Py Client project.",
+)

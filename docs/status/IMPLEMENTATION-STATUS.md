@@ -23,6 +23,9 @@ status summaries.
 - workspace root defined in [pyproject.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/pyproject.toml)
 - `bhaashikkit-core` package exists
 - `bhaashikkit-cli` package exists
+- adapter CLI wrappers now exist for:
+  - `bk-morph`
+  - `bk-py-client`
 
 ### Registries
 

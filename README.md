@@ -20,6 +20,9 @@ Current implementation scope:
 - Conda and `uv` environment profile support
 - CLI commands for registry inspection, install planning, environment actions,
   persisted environment state, install-run history, and combined status views
+- adapter CLI entrypoints for selected assimilated projects:
+  - `bk-morph`
+  - `bk-py-client`
 
 This repository currently acts as the coordination layer for projects such as:
 
@@ -99,6 +102,11 @@ The `bk` CLI currently supports:
 - install flow:
   - `install`
   - `bootstrap-project`
+
+Project adapter CLIs currently exposed:
+
+- `bk-morph`
+- `bk-py-client`
 
 ## Current Environment Strategy
 

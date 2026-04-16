@@ -2,6 +2,11 @@
 
 The general CLI entrypoint is `bk`.
 
+Adapter entrypoints currently exposed:
+
+- `bk-morph`
+- `bk-py-client`
+
 ## Basic Inspection
 
 ```bash
@@ -23,6 +28,19 @@ Examples:
 ```bash
 bk show-project align
 bk show-project syntactic-transfer
+```
+
+## Adapter CLIs
+
+Adapter CLIs pin the project ID and reuse the same shared orchestration logic.
+
+```bash
+bk-morph show
+bk-morph doctor
+bk-morph show-profile dev-uv
+bk-morph install --profile dev-uv
+bk-py-client status --profile runtime-desktop
+bk-py-client create-env --profile dev-conda
 ```
 
 ## Data Packages

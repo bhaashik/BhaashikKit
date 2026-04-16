@@ -34,6 +34,15 @@ bk list-data --details
 bk list-env-profiles --details
 ```
 
+Project-focused adapter entrypoints are also available for already assimilated
+projects:
+
+```bash
+bk-morph show
+bk-morph install --profile dev-uv
+bk-py-client status --profile runtime-desktop
+```
+
 ## Inspect A Project
 
 ```bash
