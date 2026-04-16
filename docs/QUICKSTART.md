@@ -40,8 +40,12 @@ projects:
 ```bash
 bk-morph show
 bk-morph monodix-assets
+bk-morph build-template-monodix
+bk-morph checklist
 bk-morph install --profile dev-uv
 bk-py-client workspace-assets
+bk-py-client frontend-build
+bk-py-client checklist
 bk-py-client status --profile runtime-desktop
 ```
 

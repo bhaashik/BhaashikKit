@@ -111,11 +111,15 @@ Project adapter CLIs currently exposed:
 For `bk-morph`, BhaashikKit now treats the sibling Java `ApertiumDataCreator`
 primarily as an upstream offline artifact producer rather than as a fully
 managed runtime. The adapter can surface the key monodix inputs and upstream
-reference outputs through `bk-morph monodix-assets`.
+reference outputs through `bk-morph monodix-assets`, and it now exposes
+project-focused execution helpers such as `bk-morph build-template-monodix`
+and `bk-morph validate-reference-dix`.
 
 For `bk-py-client`, BhaashikKit can now surface the key desktop-client workspace
 assets through `bk-py-client workspace-assets`, including frontend, packaging,
-integration, and Django-adjacent repository structure.
+integration, and Django-adjacent repository structure. It also exposes
+project-focused execution helpers such as `bk-py-client frontend-build` and
+`bk-py-client package-linux`.
 
 ## Current Environment Strategy
 

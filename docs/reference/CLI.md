@@ -38,9 +38,15 @@ Adapter CLIs pin the project ID and reuse the same shared orchestration logic.
 bk-morph show
 bk-morph doctor
 bk-morph monodix-assets
+bk-morph build-template-monodix
+bk-morph validate-reference-dix
+bk-morph checklist
 bk-morph show-profile dev-uv
 bk-morph install --profile dev-uv
 bk-py-client workspace-assets
+bk-py-client frontend-build
+bk-py-client package-linux
+bk-py-client checklist
 bk-py-client status --profile runtime-desktop
 bk-py-client create-env --profile dev-conda
 ```
@@ -53,6 +59,10 @@ offline Apertium pipeline. It surfaces:
 - parity/comparison reports
 - upstream `.dix` outputs from the sibling `ApertiumDataCreator` checkout when present
 
+`bk-morph build-template-monodix` and `bk-morph validate-reference-dix` render
+the main native Morph CLI workflows by default and execute them only when
+`--execute` is passed.
+
 `bk-py-client workspace-assets` surfaces the desktop-client repository assets
 that matter to BhaashikKit-driven operations:
 
@@ -62,6 +72,14 @@ that matter to BhaashikKit-driven operations:
 - integration-matrix documentation
 - annotation override inventory
 - Django-side repository presence
+
+`bk-py-client frontend-build` and `bk-py-client package-linux` render the main
+frontend and packaging workflows by default and execute them only when
+`--execute` is passed.
+
+`checklist` on each adapter reports a compact assimilation status view over
+repository presence, adapter declaration, native commands, profile alignment,
+README presence, and desktop-UI declaration.
 
 ## Data Packages
 

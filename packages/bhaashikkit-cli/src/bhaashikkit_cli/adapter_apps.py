@@ -1,11 +1,16 @@
 from __future__ import annotations
 
+import shlex
 from pathlib import Path
 
 import typer
 
+from bhaashikkit_core.domain.process import ProcessRequest
+from bhaashikkit_core.services.environment_profile_service import EnvironmentProfileService
+from bhaashikkit_core.services.process_runner import ProcessRunner
 from bhaashikkit_cli.main import (
     _build_registry_service,
+    _repo_root,
     _resolve_repo_path,
     create_env,
     doctor_project,
@@ -19,6 +24,48 @@ from bhaashikkit_cli.main import (
     sync_env,
     verify_env,
 )
+
+
+def _run_project_command(
+    *,
+    repo_root: Path,
+    command: str,
+    execute: bool,
+) -> None:
+    typer.echo(f"cwd: {repo_root}")
+    typer.echo(f"command: {command}")
+    if not execute:
+        typer.echo("mode: dry-run")
+        return
+
+    result = ProcessRunner().run(ProcessRequest(argv=shlex.split(command), cwd=repo_root))
+    typer.echo("mode: execute")
+    typer.echo(f"ok: {result.ok}")
+    typer.echo(f"returncode: {result.returncode}")
+    if result.stdout:
+        typer.echo(f"stdout: {result.stdout.strip()}")
+    if result.stderr:
+        typer.echo(f"stderr: {result.stderr.strip()}")
+    if not result.ok:
+        raise typer.Exit(code=1)
+
+
+def _load_project(project_id: str, projects_dir: Path | None = None):
+    registry_service = _build_registry_service(projects_dir=projects_dir)
+    registry_service.load_projects_from_directory()
+    return registry_service.get_project(project_id)
+
+
+def _load_profiles():
+    service = EnvironmentProfileService()
+    return service.load_profiles_from_directory(
+        directory=_repo_root() / "profiles" / "projects",
+        schema_path=_repo_root() / "profiles" / "schemas" / "environment-profile.schema.json",
+    )
+
+
+def _format_checklist_item(label: str, ok: bool, detail: str) -> str:
+    return f"- {label}: {ok} ({detail})"
 
 
 def build_project_adapter_app(*, project_id: str, help_text: str) -> typer.Typer:
@@ -253,6 +300,61 @@ def build_project_adapter_app(*, project_id: str, help_text: str) -> typer.Typer
             state_root=state_root,
         )
 
+    @app.command("checklist")
+    def checklist(
+        projects_dir: Path | None = typer.Option(
+            None,
+            "--projects-dir",
+            help="Directory containing project registry TOML entries.",
+        ),
+    ) -> None:
+        """Show assimilation checklist status for the adapter project."""
+        project = _load_project(project_id, projects_dir=projects_dir)
+        repo_root = _resolve_repo_path(project.repository_path)
+        profiles = [profile for profile in _load_profiles() if profile.project_id == project_id]
+        declared_profile_ids = sorted(profile.profile_id for profile in project.profiles)
+        discovered_profile_ids = sorted(profile.profile_id for profile in profiles)
+        readme_path = repo_root / "README.md"
+
+        checks = [
+            _format_checklist_item("repository_exists", repo_root.exists(), str(repo_root)),
+            _format_checklist_item(
+                "adapter_declared",
+                bool(project.adapter_command),
+                project.adapter_command or "-",
+            ),
+            _format_checklist_item(
+                "native_commands_declared",
+                bool(project.native_commands),
+                ", ".join(project.native_commands) if project.native_commands else "-",
+            ),
+            _format_checklist_item(
+                "profile_registry_alignment",
+                declared_profile_ids == discovered_profile_ids,
+                f"declared={declared_profile_ids} discovered={discovered_profile_ids}",
+            ),
+            _format_checklist_item(
+                "readme_exists",
+                readme_path.exists(),
+                str(readme_path),
+            ),
+            _format_checklist_item(
+                "desktop_ui_declared",
+                project.has_desktop_ui,
+                str(project.has_desktop_ui),
+            ),
+        ]
+        ok_count = sum(": True " in item for item in checks)
+        lines = [
+            f"project_id: {project_id}",
+            f"check_count: {len(checks)}",
+            f"check_ok_count: {ok_count}",
+            f"health: {'ok' if ok_count == len(checks) else 'needs-work'}",
+            "checks:",
+            *checks,
+        ]
+        typer.echo("\n".join(lines))
+
     return app
 
 
@@ -306,6 +408,56 @@ def morph_monodix_assets(
     typer.echo("\n".join(lines))
 
 
+@morph_app.command("build-template-monodix")
+def morph_build_template_monodix(
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the build command instead of only printing it.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the default Morph monodix build template command."""
+    project = _load_project("morph", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        command="python -m bhaashik_morph.cli.main build-monodix --config configs/apertium-build.template.toml",
+        execute=execute,
+    )
+
+
+@morph_app.command("validate-reference-dix")
+def morph_validate_reference_dix(
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the validation command instead of only printing it.",
+    ),
+    lt_comp: bool = typer.Option(
+        False,
+        "--lt-comp",
+        help="Also request lt-comp validation.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute validation for the verified Hindi reference monodix."""
+    project = _load_project("morph", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    command = "python -m bhaashik_morph.cli.main validate-dix input/hindi/apertium-hin.hin.dix"
+    if lt_comp:
+        command += " --lt-comp"
+    _run_project_command(repo_root=repo_root, command=command, execute=execute)
+
+
 @py_client_app.command("workspace-assets")
 def py_client_workspace_assets(
     projects_dir: Path | None = typer.Option(
@@ -353,3 +505,49 @@ def py_client_workspace_assets(
         f"django_dir_exists: {django_dir.exists()}",
     ]
     typer.echo("\n".join(lines))
+
+
+@py_client_app.command("frontend-build")
+def py_client_frontend_build(
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the frontend build command instead of only printing it.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the PyClient frontend build command."""
+    project = _load_project("py-client", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        command="pnpm --dir src/frontend build",
+        execute=execute,
+    )
+
+
+@py_client_app.command("package-linux")
+def py_client_package_linux(
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the Linux packaging script instead of only printing it.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the PyClient Linux packaging workflow."""
+    project = _load_project("py-client", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        command="bash src/scripts/package-linux.sh",
+        execute=execute,
+    )

@@ -11,8 +11,13 @@ All notable changes to BhaashikKit are recorded here.
   - `bk-py-client`
 - `bk-morph monodix-assets` to surface the offline monodix inputs, parity
   reports, and sibling `ApertiumDataCreator` output references
+- `bk-morph build-template-monodix` and `bk-morph validate-reference-dix`
+  as project-focused native workflow helpers
 - `bk-py-client workspace-assets` to surface the desktop client's frontend,
   packaging, integration, and Django-adjacent repository assets
+- `bk-py-client frontend-build` and `bk-py-client package-linux` as
+  project-focused native workflow helpers
+- `checklist` on project adapter CLIs to summarize assimilation completeness
 - `bk bootstrap-project` to coordinate environment actions and project data
   materialization in one CLI flow
 - environment profile coverage for the remaining initial-wave projects:
