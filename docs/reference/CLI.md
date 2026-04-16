@@ -35,6 +35,7 @@ bk plan-data-install <package-id>
 bk install-data <package-id>
 bk plan-project-data <project-id>
 bk install-project-data <project-id>
+bk bootstrap-project <project-id> --profile <profile-id>
 ```
 
 Examples:
@@ -44,6 +45,7 @@ bk show-data ssf-sample-corpus
 bk show-data lrl-trans-base-model
 bk plan-data-install ssf-sample-corpus
 bk plan-project-data ssf --include-optional
+bk bootstrap-project align --profile dev-uv
 ```
 
 `install-data` supports:
@@ -127,11 +129,13 @@ Add `--execute` to run them instead of only printing the commands.
 
 ```bash
 bk install <project-id> --profile <profile-id>
+bk bootstrap-project <project-id> --profile <profile-id>
 ```
 
 Useful flags:
 
 - `--execute`
+- `--include-optional-data` on `bootstrap-project`
 - `--verify-only`
 - `--skip-create`
 - `--skip-sync`
@@ -146,6 +150,7 @@ Examples:
 bk install align --profile dev-uv
 bk install align --profile dev-uv --execute --state-root /tmp/bk-state
 bk install ssf --profile dev-conda --skip-create --skip-verify
+bk bootstrap-project ssf --profile dev-conda --include-optional-data --execute
 ```
 
 ## Environment State

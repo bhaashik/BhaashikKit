@@ -510,6 +510,179 @@ def install_project_data(
         raise typer.Exit(code=1)
 
 
+@app.command("bootstrap-project")
+def bootstrap_project(
+    project_id: str,
+    profile_id: str = typer.Option(..., "--profile", help="Environment profile to use."),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+    profiles_dir: Path | None = typer.Option(
+        None,
+        "--profiles-dir",
+        help="Directory containing environment profile TOML entries.",
+    ),
+    data_dir: Path | None = typer.Option(
+        None,
+        "--data-dir",
+        help="Directory containing data registry TOML entries.",
+    ),
+    include_optional_data: bool = typer.Option(
+        False,
+        "--include-optional-data",
+        help="Include optional project data packages in addition to required ones.",
+    ),
+    data_root: Path | None = typer.Option(
+        None,
+        "--data-root",
+        help="Root directory where BhaashikKit should install data packages.",
+    ),
+    cache_root: Path | None = typer.Option(
+        None,
+        "--cache-root",
+        help="Root directory where BhaashikKit should stage source archives.",
+    ),
+    strict_checksum: bool = typer.Option(
+        False,
+        "--strict-checksum",
+        help="Require resolved checksums for packages with remote sources.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the environment steps and data installs instead of only printing the plan.",
+    ),
+    skip_create: bool = typer.Option(
+        False,
+        "--skip-create",
+        help="Skip the create step.",
+    ),
+    skip_sync: bool = typer.Option(
+        False,
+        "--skip-sync",
+        help="Skip the sync step.",
+    ),
+    skip_verify: bool = typer.Option(
+        False,
+        "--skip-verify",
+        help="Skip the verify step.",
+    ),
+    verify_only: bool = typer.Option(
+        False,
+        "--verify-only",
+        help="Run or render only the verify step.",
+    ),
+) -> None:
+    """Coordinate environment setup and project data installs in one flow."""
+    registry_service = _build_registry_service(projects_dir=projects_dir, data_dir=data_dir)
+    registry_service.load_projects_from_directory()
+    registry_service.load_data_packages_from_directory()
+
+    try:
+        project = registry_service.get_project(project_id)
+    except KeyError:
+        raise typer.Exit(code=1) from None
+
+    env_service = _build_environment_profile_service()
+    env_service.load_profiles_from_directory(
+        directory=profiles_dir or _repo_root() / "profiles" / "projects",
+        schema_path=_repo_root() / "profiles" / "schemas" / "environment-profile.schema.json",
+    )
+    try:
+        env_profile = env_service.get_profile(project_id, profile_id)
+    except KeyError:
+        raise typer.Exit(code=1) from None
+
+    plan = InstallService().create_plan(project, profile_id, env_profile=env_profile)
+    backend = _build_environment_backend(env_profile.backend)
+    selected_steps = _select_install_steps(
+        verify_only=verify_only,
+        skip_create=skip_create,
+        skip_sync=skip_sync,
+        skip_verify=skip_verify,
+    )
+
+    package_ids = list(project.required_data_package_ids)
+    if include_optional_data:
+        package_ids.extend(project.optional_data_package_ids)
+
+    data_service = DataPackageService(workspace_root=_repo_root())
+    data_plans = []
+    for package_id in package_ids:
+        package = registry_service.get_data_package(package_id)
+        data_plans.append(
+            data_service.create_install_plan(
+                package,
+                data_root=_resolve_data_root(data_root),
+                cache_root=_resolve_cache_root(cache_root),
+                strict_checksum=strict_checksum,
+            )
+        )
+
+    if not execute:
+        typer.echo("mode: dry-run")
+        typer.echo(f"project_id: {project.project_id}")
+        typer.echo(f"profile_id: {plan.environment_profile_id}")
+        typer.echo(f"backend: {plan.backend}")
+        typer.echo(f"repository_exists: {_resolve_repo_path(project.repository_path).exists()}")
+        typer.echo(f"selected_steps: {_format_aliases(selected_steps)}")
+        typer.echo(f"data_packages: {_format_aliases(package_ids)}")
+        for step_name in selected_steps:
+            typer.echo(f"{step_name}_commands:")
+            for command in backend.render_profile_action(env_profile, step_name):
+                typer.echo(f"- {command}")
+        typer.echo("data_plan:")
+        for data_plan in data_plans:
+            typer.echo(
+                f"- {data_plan.package_id}: {data_plan.source_kind}:{data_plan.checksum_status}:"
+                f"{data_plan.supported_for_execute} -> {data_plan.install_path}"
+            )
+        return
+
+    typer.echo("mode: execute")
+    typer.echo(f"project_id: {project.project_id}")
+    typer.echo(f"profile_id: {plan.environment_profile_id}")
+    typer.echo(f"backend: {plan.backend}")
+    typer.echo(f"selected_steps: {_format_aliases(selected_steps)}")
+    env_ok = True
+    for step_name in selected_steps:
+        typer.echo(f"step: {step_name}")
+        results = backend.execute_profile_action(env_profile, step_name)
+        step_ok = all(result.ok for result in results)
+        for index, result in enumerate(results, start=1):
+            typer.echo(f"  result_{index}_ok: {result.ok}")
+            typer.echo(f"  result_{index}_command: {result.message}")
+        typer.echo(f"  step_ok: {step_ok}")
+        if not step_ok:
+            env_ok = False
+            break
+
+    if not env_ok:
+        typer.echo("summary_env_ok: False")
+        typer.echo("summary_data_ok: False")
+        raise typer.Exit(code=1)
+
+    data_ok = True
+    for data_plan in data_plans:
+        typer.echo(f"data_package: {data_plan.package_id}")
+        result = data_service.install_package(data_plan)
+        typer.echo(f"  ok: {result.ok}")
+        typer.echo(f"  install_path: {result.install_path or '-'}")
+        typer.echo(f"  manifest_path: {result.manifest_path or '-'}")
+        typer.echo(f"  message: {result.message}")
+        if not result.ok:
+            data_ok = False
+            break
+
+    typer.echo(f"summary_env_ok: {env_ok}")
+    typer.echo(f"summary_data_ok: {data_ok}")
+    typer.echo(f"summary_data_packages: {_format_aliases(package_ids)}")
+    if not data_ok:
+        raise typer.Exit(code=1)
+
+
 @app.command("list-env-profiles")
 def list_env_profiles(
     profiles_dir: Path | None = typer.Option(

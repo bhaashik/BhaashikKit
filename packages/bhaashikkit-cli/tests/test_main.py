@@ -271,6 +271,11 @@ def test_plan_project_data_lists_required_and_optional_packages(tmp_path: Path) 
                 'distribution_name = "bhaashik-demo"',
                 'import_name = "bhaashik.demo"',
                 "",
+                "[[profiles]]",
+                'profile_id = "dev-uv"',
+                'backend = "uv"',
+                'python = "3.12"',
+                "",
                 "[data_packages]",
                 'required = ["demo-required"]',
                 'optional = ["demo-optional"]',
@@ -348,6 +353,11 @@ def test_install_project_data_execute_materializes_required_packages(tmp_path: P
                 'distribution_name = "bhaashik-demo"',
                 'import_name = "bhaashik.demo"',
                 "",
+                "[[profiles]]",
+                'profile_id = "dev-uv"',
+                'backend = "uv"',
+                'python = "3.12"',
+                "",
                 "[data_packages]",
                 'required = ["demo-required"]',
                 'optional = ["demo-optional"]',
@@ -397,6 +407,220 @@ def test_install_project_data_execute_materializes_required_packages(tmp_path: P
     assert "package_id: demo-required" in result.stdout
     assert (data_root / "datasets" / "demo-required" / "1.0.0" / "payload" / "example.txt").exists()
     assert not (data_root / "datasets" / "demo-optional").exists()
+
+
+def test_bootstrap_project_dry_run_combines_env_and_data_plan(tmp_path: Path) -> None:
+    import zipfile
+
+    source_zip = tmp_path / "sample.zip"
+    with zipfile.ZipFile(source_zip, "w") as archive:
+        archive.writestr("payload/example.txt", "payload")
+
+    projects_dir = tmp_path / "projects"
+    data_dir = tmp_path / "data"
+    profiles_dir = tmp_path / "profiles"
+    projects_dir.mkdir()
+    data_dir.mkdir()
+    (profiles_dir / "demo").mkdir(parents=True)
+
+    (projects_dir / "demo.toml").write_text(
+        "\n".join(
+            [
+                'schema_version = "0.1"',
+                'project_id = "demo"',
+                'display_name = "Demo Project"',
+                "",
+                "[repository]",
+                'name = "DemoRepo"',
+                f'path = "{tmp_path.as_posix()}"',
+                "",
+                "[package]",
+                'distribution_name = "bhaashik-demo"',
+                'import_name = "bhaashik.demo"',
+                "",
+                "[[profiles]]",
+                'profile_id = "dev-uv"',
+                'backend = "uv"',
+                'python = "3.12"',
+                "",
+                "[data_packages]",
+                'required = ["demo-required"]',
+                'optional = ["demo-optional"]',
+            ]
+        ),
+        encoding="utf-8",
+    )
+    for package_id in ("demo-required", "demo-optional"):
+        (data_dir / f"{package_id}.toml").write_text(
+            "\n".join(
+                [
+                    'schema_version = "0.1"',
+                    f'package_id = "{package_id}"',
+                    f'display_name = "{package_id}"',
+                    'version = "1.0.0"',
+                    'package_type = "dataset"',
+                    f'source_urls = ["{source_zip.as_posix()}"]',
+                    "",
+                    "[install]",
+                    f'destination = "datasets/{package_id}/1.0.0"',
+                    'unpack = "zip"',
+                ]
+            ),
+            encoding="utf-8",
+        )
+
+    (profiles_dir / "demo" / "dev-uv.toml").write_text(
+        "\n".join(
+            [
+                'schema_version = "0.1"',
+                'project_id = "demo"',
+                'profile_id = "dev-uv"',
+                'backend = "uv"',
+                'python = "3.12"',
+                f'root_dir = "{(tmp_path / "env").as_posix()}"',
+                'environment_name = "demo-env"',
+                "",
+                "[commands]",
+                'create = ["python -c \\"print(\'create-ok\')\\""]',
+                'sync = ["python -c \\"print(\'sync-ok\')\\""]',
+                'verify = ["python -c \\"print(\'verify-ok\')\\""]',
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    result = runner.invoke(
+        app,
+        [
+            "bootstrap-project",
+            "demo",
+            "--profile",
+            "dev-uv",
+            "--projects-dir",
+            str(projects_dir),
+            "--data-dir",
+            str(data_dir),
+            "--profiles-dir",
+            str(profiles_dir),
+            "--include-optional-data",
+            "--data-root",
+            str(tmp_path / "data-root"),
+            "--cache-root",
+            str(tmp_path / "cache-root"),
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "selected_steps: create, sync, verify" in result.stdout
+    assert "data_packages: demo-required, demo-optional" in result.stdout
+    assert "data_plan:" in result.stdout
+
+
+def test_bootstrap_project_execute_runs_env_and_data(tmp_path: Path) -> None:
+    import zipfile
+
+    source_zip = tmp_path / "sample.zip"
+    with zipfile.ZipFile(source_zip, "w") as archive:
+        archive.writestr("payload/example.txt", "payload")
+
+    projects_dir = tmp_path / "projects"
+    data_dir = tmp_path / "data"
+    profiles_dir = tmp_path / "profiles"
+    env_root = tmp_path / "env"
+    projects_dir.mkdir()
+    data_dir.mkdir()
+    (profiles_dir / "demo").mkdir(parents=True)
+
+    (projects_dir / "demo.toml").write_text(
+        "\n".join(
+            [
+                'schema_version = "0.1"',
+                'project_id = "demo"',
+                'display_name = "Demo Project"',
+                "",
+                "[repository]",
+                'name = "DemoRepo"',
+                f'path = "{tmp_path.as_posix()}"',
+                "",
+                "[package]",
+                'distribution_name = "bhaashik-demo"',
+                'import_name = "bhaashik.demo"',
+                "",
+                "[[profiles]]",
+                'profile_id = "dev-uv"',
+                'backend = "uv"',
+                'python = "3.12"',
+                "",
+                "[data_packages]",
+                'required = ["demo-required"]',
+            ]
+        ),
+        encoding="utf-8",
+    )
+    (data_dir / "demo-required.toml").write_text(
+        "\n".join(
+            [
+                'schema_version = "0.1"',
+                'package_id = "demo-required"',
+                'display_name = "demo-required"',
+                'version = "1.0.0"',
+                'package_type = "dataset"',
+                f'source_urls = ["{source_zip.as_posix()}"]',
+                "",
+                "[install]",
+                'destination = "datasets/demo-required/1.0.0"',
+                'unpack = "zip"',
+            ]
+        ),
+        encoding="utf-8",
+    )
+    (profiles_dir / "demo" / "dev-uv.toml").write_text(
+        "\n".join(
+            [
+                'schema_version = "0.1"',
+                'project_id = "demo"',
+                'profile_id = "dev-uv"',
+                'backend = "uv"',
+                'python = "3.12"',
+                f'root_dir = "{env_root.as_posix()}"',
+                'environment_name = "demo-env"',
+                "",
+                "[commands]",
+                'create = ["python -c \\"from pathlib import Path; root = Path(r\'{env_root}\'); (root / \'bin\').mkdir(parents=True, exist_ok=True); (root / \'bin\' / \'python\').write_text(\'\'); (root / \'pyvenv.cfg\').write_text(\'\')\\""]',
+                'sync = ["python -c \\"print(\'sync-ok\')\\""]',
+                'verify = ["python -c \\"print(\'verify-ok\')\\""]',
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    result = runner.invoke(
+        app,
+        [
+            "bootstrap-project",
+            "demo",
+            "--profile",
+            "dev-uv",
+            "--projects-dir",
+            str(projects_dir),
+            "--data-dir",
+            str(data_dir),
+            "--profiles-dir",
+            str(profiles_dir),
+            "--data-root",
+            str(tmp_path / "data-root"),
+            "--cache-root",
+            str(tmp_path / "cache-root"),
+            "--execute",
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert "mode: execute" in result.stdout
+    assert "summary_env_ok: True" in result.stdout
+    assert "summary_data_ok: True" in result.stdout
+    assert (tmp_path / "data-root" / "datasets" / "demo-required" / "1.0.0" / "payload" / "example.txt").exists()
 
 
 def test_list_env_profiles_details_shows_backend_and_manager_file() -> None:

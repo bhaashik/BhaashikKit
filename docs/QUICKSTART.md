@@ -73,6 +73,17 @@ bk install ssf --profile dev-conda
 bk install align --profile dev-uv --verify-only
 ```
 
+## Bootstrap A Project
+
+Use one command when you want both the environment workflow and the project
+data packages coordinated together.
+
+```bash
+bk bootstrap-project align --profile dev-uv
+bk bootstrap-project ssf --profile dev-conda --include-optional-data
+bk bootstrap-project align --profile dev-uv --execute --data-root /tmp/bk-data
+```
+
 ## Inspect State Safely
 
 Use a dedicated state root if you do not want to mix your local experiments

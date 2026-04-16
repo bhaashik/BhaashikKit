@@ -79,6 +79,7 @@ The `bk` CLI currently supports:
   - `install-data`
   - `plan-project-data`
   - `install-project-data`
+  - `bootstrap-project`
 - environment profile inspection:
   - `list-env-profiles`
   - `show-env-profile`
@@ -97,6 +98,7 @@ The `bk` CLI currently supports:
   - `status`
 - install flow:
   - `install`
+  - `bootstrap-project`
 
 ## Current Environment Strategy
 

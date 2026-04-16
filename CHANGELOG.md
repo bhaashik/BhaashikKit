@@ -6,6 +6,8 @@ All notable changes to BhaashikKit are recorded here.
 
 ### Added
 
+- `bk bootstrap-project` to coordinate environment actions and project data
+  materialization in one CLI flow
 - environment profile coverage for the remaining initial-wave projects:
   - `morph`
   - `kg`
