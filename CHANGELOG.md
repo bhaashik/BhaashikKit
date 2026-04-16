@@ -9,6 +9,8 @@ All notable changes to BhaashikKit are recorded here.
 - adapter CLI entrypoints for assimilated projects:
   - `bk-morph`
   - `bk-py-client`
+- `bk-morph monodix-assets` to surface the offline monodix inputs, parity
+  reports, and sibling `ApertiumDataCreator` output references
 - `bk bootstrap-project` to coordinate environment actions and project data
   materialization in one CLI flow
 - environment profile coverage for the remaining initial-wave projects:

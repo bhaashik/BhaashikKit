@@ -26,6 +26,8 @@ status summaries.
 - adapter CLI wrappers now exist for:
   - `bk-morph`
   - `bk-py-client`
+- `bk-morph` now exposes offline monodix asset and upstream Apertium output
+  discovery for the Morph/Apertium workflow boundary
 
 ### Registries
 

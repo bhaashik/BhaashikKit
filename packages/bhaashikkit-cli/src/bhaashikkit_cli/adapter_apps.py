@@ -5,6 +5,8 @@ from pathlib import Path
 import typer
 
 from bhaashikkit_cli.main import (
+    _build_registry_service,
+    _resolve_repo_path,
     create_env,
     doctor_project,
     inspect_env,
@@ -263,3 +265,42 @@ py_client_app = build_project_adapter_app(
     project_id="py-client",
     help_text="BhaashikKit adapter CLI for the Bhaashik Py Client project.",
 )
+
+
+@morph_app.command("monodix-assets")
+def morph_monodix_assets(
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Show the key offline monodix assets and upstream Apertium reference outputs."""
+    registry_service = _build_registry_service(projects_dir=projects_dir)
+    registry_service.load_projects_from_directory()
+    project = registry_service.get_project("morph")
+    repo_root = _resolve_repo_path(project.repository_path)
+
+    hindi_reference = repo_root / "input" / "hindi" / "apertium-hin.hin.dix"
+    build_template = repo_root / "configs" / "apertium-build.template.toml"
+    bhojpuri_report = repo_root / "reports" / "APERTIUM_BHOJPURI_COMPARISON_2026-04-09.md"
+    multi_language_report = repo_root / "reports" / "APERTIUM_MULTI_LANGUAGE_COMPARISON_2026-04-09.md"
+    upstream_output_dir = (repo_root.parent / "ApertiumDataCreator" / "output").resolve()
+    upstream_outputs = sorted(path.name for path in upstream_output_dir.glob("*.dix")) if upstream_output_dir.exists() else []
+
+    lines = [
+        f"project_id: {project.project_id}",
+        f"repository_path: {repo_root}",
+        f"hindi_reference_dix: {hindi_reference}",
+        f"hindi_reference_exists: {hindi_reference.exists()}",
+        f"build_template: {build_template}",
+        f"build_template_exists: {build_template.exists()}",
+        f"bhojpuri_comparison_report: {bhojpuri_report}",
+        f"bhojpuri_comparison_report_exists: {bhojpuri_report.exists()}",
+        f"multi_language_comparison_report: {multi_language_report}",
+        f"multi_language_comparison_report_exists: {multi_language_report.exists()}",
+        f"upstream_apertium_output_dir: {upstream_output_dir}",
+        f"upstream_apertium_output_dir_exists: {upstream_output_dir.exists()}",
+        f"upstream_apertium_outputs: {', '.join(upstream_outputs) if upstream_outputs else '-'}",
+    ]
+    typer.echo("\n".join(lines))

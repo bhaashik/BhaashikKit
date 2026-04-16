@@ -34,6 +34,18 @@ def test_morph_adapter_profile_routes_to_profile_metadata() -> None:
     assert "backend: uv" in result.stdout
 
 
+def test_morph_adapter_monodix_assets_surfaces_offline_references() -> None:
+    result = runner.invoke(morph_app, ["monodix-assets"])
+
+    assert result.exit_code == 0
+    assert "project_id: morph" in result.stdout
+    assert "hindi_reference_exists: True" in result.stdout
+    assert "build_template_exists: True" in result.stdout
+    assert "upstream_apertium_output_dir_exists: True" in result.stdout
+    assert "bhojpuri-monodix.dix" in result.stdout
+    assert "magahi-wx.dix" in result.stdout
+
+
 def test_py_client_adapter_status_routes_to_project_status() -> None:
     result = runner.invoke(py_client_app, ["status", "--profile", "runtime-desktop"])
 

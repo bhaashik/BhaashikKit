@@ -37,11 +37,20 @@ Adapter CLIs pin the project ID and reuse the same shared orchestration logic.
 ```bash
 bk-morph show
 bk-morph doctor
+bk-morph monodix-assets
 bk-morph show-profile dev-uv
 bk-morph install --profile dev-uv
 bk-py-client status --profile runtime-desktop
 bk-py-client create-env --profile dev-conda
 ```
+
+`bk-morph monodix-assets` is the current BhaashikKit-facing bridge for the
+offline Apertium pipeline. It surfaces:
+
+- the verified Hindi reference monodix
+- the current Python build template
+- parity/comparison reports
+- upstream `.dix` outputs from the sibling `ApertiumDataCreator` checkout when present
 
 ## Data Packages
 
