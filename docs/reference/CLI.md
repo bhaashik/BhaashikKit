@@ -119,7 +119,8 @@ frontend and packaging workflows by default and execute them only when
 
 `bk-py-client package-windows` renders the Windows packaging script, and
 `bk-py-client integration-diagnostics` renders or executes the in-repo
-integration health diagnostics using `PYTHONPATH=src`.
+integration health diagnostics using a workspace-aware `PYTHONPATH` that also
+includes sibling `BhaashikSSFPyAPI` and `BhaashikPyAlign` checkouts when present.
 
 `bk-py-client launch-shell` renders or executes the documented desktop-shell
 launch path, and `bk-py-client release-workflow` renders or executes the

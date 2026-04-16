@@ -20,6 +20,8 @@ All notable changes to BhaashikKit are recorded here.
 - `bk-morph runtime-smoke` as a runtime-facing analyze/generate workflow helper
 - `bk-morph desktop-readiness` as a desktop launch and release preflight summary
 - optional `--probe` execution on readiness commands for lightweight real checks
+- workspace-aware sibling-project `PYTHONPATH` handling for PyClient launch and
+  integration commands
 - `bk-py-client workspace-assets` to surface the desktop client's frontend,
   packaging, integration, and Django-adjacent repository assets
 - `bk-py-client frontend-build` and `bk-py-client package-linux` as

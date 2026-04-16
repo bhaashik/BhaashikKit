@@ -133,7 +133,9 @@ and `bk-py-client release-workflow`. It now also exposes
 `bk-py-client desktop-readiness`, `bk-py-client launch-readiness`, and
 `bk-py-client release-readiness` to summarize launch and packaging preflight
 state from the current checkout with remediation hints and optional lightweight
-`--probe` execution.
+`--probe` execution. The PyClient launch and diagnostics paths now also use a
+workspace-aware `PYTHONPATH` so sibling `BhaashikSSFPyAPI` and `BhaashikPyAlign`
+checkouts work directly from the shared repository layout.
 
 Adapter and project-integration status can now be reviewed across the registry
 through `bk adapter-audit`, while each adapter `checklist` command emits

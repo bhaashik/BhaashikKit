@@ -50,6 +50,8 @@ status summaries.
   preflight checks
 - `bk-py-client` now also exposes split launch-readiness and release-readiness
   views with remediation hints and optional lightweight probes
+- `bk-py-client` launch and integration commands now use a workspace-aware
+  sibling-project import path for local checkout execution
 - adapter CLIs now expose project assimilation checklist summaries
 - adapter checklists now emit remediation hints when checks fail
 - `bk adapter-audit` now summarizes assimilation status across all projects

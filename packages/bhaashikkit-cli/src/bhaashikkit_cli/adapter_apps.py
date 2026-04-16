@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import shlex
 import shutil
 from pathlib import Path
@@ -123,6 +124,20 @@ def _probe_command(
     if result.ok:
         return True, result.stdout.strip() or "probe completed"
     return False, result.stderr.strip() or result.stdout.strip() or f"returncode={result.returncode}"
+
+
+def _py_client_workspace_env(repo_root: Path) -> dict[str, str]:
+    pythonpath_entries = [str(Path("src"))]
+
+    ssf_src = (repo_root.parent / "BhaashikSSFPyAPI" / "src").resolve()
+    if ssf_src.exists():
+        pythonpath_entries.append(str(ssf_src))
+
+    pyalign_root = (repo_root.parent / "BhaashikPyAlign").resolve()
+    if pyalign_root.exists():
+        pythonpath_entries.append(str(pyalign_root))
+
+    return {"PYTHONPATH": os.pathsep.join(pythonpath_entries)}
 
 
 def _load_project(project_id: str, projects_dir: Path | None = None):
@@ -990,7 +1005,12 @@ def py_client_integration_diagnostics(
         "-c",
         "from bhaashik_py_client.services import IntegrationService; print(IntegrationService().format_diagnostics())",
     ]
-    _run_project_command(repo_root=repo_root, argv=argv, execute=execute, env={"PYTHONPATH": "src"})
+    _run_project_command(
+        repo_root=repo_root,
+        argv=argv,
+        execute=execute,
+        env=_py_client_workspace_env(repo_root),
+    )
 
 
 @py_client_app.command("launch-shell")
@@ -1013,7 +1033,7 @@ def py_client_launch_shell(
         repo_root=repo_root,
         argv=["python", "-m", "bhaashik_py_client"],
         execute=execute,
-        env={"PYTHONPATH": "src"},
+        env=_py_client_workspace_env(repo_root),
     )
 
 
@@ -1191,12 +1211,12 @@ def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str, probe:
                 "-c",
                 "from bhaashik_py_client.services import IntegrationService; print(len(IntegrationService().list_adapters()))",
             ],
-            env={"PYTHONPATH": "src"},
+            env=_py_client_workspace_env(repo_root),
         )
         release_probe_ok, release_probe_detail = _probe_command(
             repo_root=repo_root,
             argv=["python", "-c", "import pathlib; print((pathlib.Path('src/frontend') / 'package.json').exists())"],
-            env={"PYTHONPATH": "src"},
+            env=_py_client_workspace_env(repo_root),
         )
         checks.extend(
             [

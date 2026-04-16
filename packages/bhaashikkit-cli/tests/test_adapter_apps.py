@@ -223,7 +223,9 @@ def test_py_client_adapter_integration_diagnostics_dry_run() -> None:
     assert result.exit_code == 0
     assert "mode: dry-run" in result.stdout
     assert "from bhaashik_py_client.services import IntegrationService" in result.stdout
-    assert "env: PYTHONPATH=src" in result.stdout
+    assert "PYTHONPATH=src" in result.stdout
+    assert "BhaashikSSFPyAPI/src" in result.stdout
+    assert "BhaashikPyAlign" in result.stdout
 
 
 def test_py_client_adapter_launch_shell_dry_run() -> None:
@@ -232,7 +234,9 @@ def test_py_client_adapter_launch_shell_dry_run() -> None:
     assert result.exit_code == 0
     assert "mode: dry-run" in result.stdout
     assert "python -m bhaashik_py_client" in result.stdout
-    assert "env: PYTHONPATH=src" in result.stdout
+    assert "PYTHONPATH=src" in result.stdout
+    assert "BhaashikSSFPyAPI/src" in result.stdout
+    assert "BhaashikPyAlign" in result.stdout
 
 
 def test_py_client_adapter_release_workflow_dry_run() -> None:
