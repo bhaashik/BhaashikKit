@@ -1,0 +1,33 @@
+schema_version = "0.1"
+project_id = "morph"
+profile_id = "dev-uv"
+backend = "uv"
+python = "3.11"
+root_dir = ".bhaashikkit/envs/morph/dev-uv"
+environment_name = "bhaashik-morph"
+manager_file = "../BhaashikMorphologician/pyproject.toml"
+description = "uv-oriented development profile for BhaashikMorphologician using the canonical bhaashik.morph package with editable local development."
+platforms = ["linux-64", "osx-64", "win-64"]
+tags = ["dev", "uv", "morphology", "desktop", "fst"]
+
+[resolver]
+python_packages = [
+  "pytest>=8.0",
+  "ruff>=0.6",
+]
+editable_packages = ["../BhaashikMorphologician"]
+
+[commands]
+create = [
+  "uv venv --python 3.11 {env_root}",
+]
+sync = [
+  "uv sync --project ../BhaashikMorphologician --extra dev --extra fst --extra desktop",
+]
+verify = [
+  "uv run --project ../BhaashikMorphologician python -c \"import bhaashik.morph; print(bhaashik.morph.__version__)\"",
+  "uv run --project ../BhaashikMorphologician pytest -q tests/test_package_identity.py",
+]
+
+[variables]
+UV_PROJECT_ENVIRONMENT = "{env_root}"

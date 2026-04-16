@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: `2026-04-11`
+Last updated: `2026-04-16`
 
 ## Summary
 
@@ -118,10 +118,24 @@ Projects currently present in the project registry:
 - `ssf`
 - `syntactic-transfer`
 
-Environment profiles currently present:
+Environment profiles currently present across the initial wave:
 
+- `align/dev-conda`
 - `align/dev-uv`
+- `kg/dev-conda`
+- `kg/dev-uv`
+- `lowres-data/dev-conda`
+- `lowres-data/dev-uv`
+- `lrl-trans/dev-conda`
+- `lrl-trans/dev-uv`
+- `morph/dev-conda`
+- `morph/dev-uv`
+- `py-client/dev-conda`
+- `py-client/runtime-desktop`
 - `ssf/dev-conda`
+- `ssf/dev-uv`
+- `syntactic-transfer/dev-conda`
+- `syntactic-transfer/dev-uv`
 
 ## Immediate Next Work
 
@@ -129,5 +143,6 @@ The next sensible steps after the current state are:
 
 - remove command duplication by moving more logic into backend-native services
 - build actual data package download and unpack execution
-- expand environment profile coverage across the initial project wave
 - improve status reporting into a more actionable health model
+- add stronger validation so registry-declared environment profiles and
+  versioned profile files cannot drift apart

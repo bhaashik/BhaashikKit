@@ -1,0 +1,38 @@
+schema_version = "0.1"
+project_id = "syntactic-transfer"
+profile_id = "dev-uv"
+backend = "uv"
+python = "3.11"
+root_dir = ".bhaashikkit/envs/syntactic-transfer/dev-uv"
+environment_name = "bhaashik-synud"
+manager_file = "../SyntheticWrdAlignedUDTB/pyproject.toml"
+description = "uv-oriented development profile for SyntheticWrdAlignedUDTB using the canonical bhaashik.synud package with editable local development."
+platforms = ["linux-64", "osx-64", "win-64"]
+tags = ["dev", "uv", "syntactic-transfer", "treebank", "notebooks"]
+
+[resolver]
+python_packages = [
+  "pytest>=7.4.0",
+  "pytest-cov>=4.1.0",
+  "ruff>=0.11.0",
+  "mypy>=1.4.0",
+  "pre-commit>=3.3.0",
+  "build>=1.2.0",
+  "uv>=0.5.0",
+]
+editable_packages = ["../SyntheticWrdAlignedUDTB"]
+
+[commands]
+create = [
+  "uv venv --python 3.11 {env_root}",
+]
+sync = [
+  "uv sync --project ../SyntheticWrdAlignedUDTB --group dev",
+]
+verify = [
+  "uv run --project ../SyntheticWrdAlignedUDTB python -c \"import bhaashik.synud; print(bhaashik.synud.__version__)\"",
+  "uv run --project ../SyntheticWrdAlignedUDTB pytest -q tests/test_bhaashik_synud_namespace.py",
+]
+
+[variables]
+UV_PROJECT_ENVIRONMENT = "{env_root}"

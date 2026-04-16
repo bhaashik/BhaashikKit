@@ -6,6 +6,13 @@ All notable changes to BhaashikKit are recorded here.
 
 ### Added
 
+- environment profile coverage for the remaining initial-wave projects:
+  - `morph`
+  - `kg`
+  - `py-client`
+  - `syntactic-transfer`
+- a regression test that requires registry-declared profiles to match the
+  versioned profile files under `profiles/projects`
 - layered user and developer documentation:
   - root README
   - quickstart

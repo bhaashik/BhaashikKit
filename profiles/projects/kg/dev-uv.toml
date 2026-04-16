@@ -1,0 +1,33 @@
+schema_version = "0.1"
+project_id = "kg"
+profile_id = "dev-uv"
+backend = "uv"
+python = "3.11"
+root_dir = ".bhaashikkit/envs/kg/dev-uv"
+environment_name = "bhaashik-kg"
+manager_file = "../BhaashikKG/pyproject.toml"
+description = "uv-oriented development profile for BhaashikKG using the canonical bhaashik.kg package with editable local development and GUI support."
+platforms = ["linux-64", "osx-64", "win-64"]
+tags = ["dev", "uv", "knowledge-graph", "desktop", "gui"]
+
+[resolver]
+python_packages = [
+  "pytest>=8",
+  "ruff>=0.4",
+]
+editable_packages = ["../BhaashikKG"]
+
+[commands]
+create = [
+  "uv venv --python 3.11 {env_root}",
+]
+sync = [
+  "uv sync --project ../BhaashikKG --extra dev --extra gui",
+]
+verify = [
+  "uv run --project ../BhaashikKG python -c \"import bhaashik.kg; print(bhaashik.kg.__version__)\"",
+  "uv run --project ../BhaashikKG pytest -q tests/test_bhaashik_kg_alias.py",
+]
+
+[variables]
+UV_PROJECT_ENVIRONMENT = "{env_root}"

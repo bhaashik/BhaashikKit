@@ -1,0 +1,40 @@
+schema_version = "0.1"
+project_id = "py-client"
+profile_id = "dev-conda"
+backend = "conda"
+python = "3.13"
+root_dir = ".bhaashikkit/envs/py-client/dev-conda"
+environment_name = "bhaashik-py-client"
+manager_file = "../BhaashikPyClient/pyproject.toml"
+description = "Conda-first development profile for BhaashikPyClient, keeping the desktop client on its Python 3.13 baseline with editable development dependencies."
+platforms = ["linux-64", "osx-64", "win-64"]
+tags = ["dev", "conda", "desktop", "gui", "client"]
+
+[resolver]
+channels = ["conda-forge", "defaults"]
+conda_packages = [
+  "python=3.13",
+  "pip>=24.0",
+]
+python_packages = [
+  "PySide6>=6.8,<7",
+  "pytest>=8.3",
+  "pytest-cov>=6.1",
+  "ruff>=0.11",
+  "-e ../BhaashikPyClient[dev]",
+]
+
+[commands]
+create = [
+  "conda create -p {env_root} python=3.13 pip -y",
+]
+sync = [
+  "conda run -p {env_root} pip install -e ../BhaashikPyClient[dev]",
+]
+verify = [
+  "conda run -p {env_root} python -c \"import bhaashik.py_client; print(bhaashik.py_client.__version__)\"",
+  "conda run -p {env_root} python -m pytest -q ../BhaashikPyClient/tests/unit/test_bhaashik_py_client_namespace.py",
+]
+
+[variables]
+PYTHONPATH = "{env_root}/lib/python3.13/site-packages"

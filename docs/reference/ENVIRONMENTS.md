@@ -29,6 +29,16 @@ Current example profiles:
 - [profiles/projects/align/dev-uv.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/align/dev-uv.toml)
 - [profiles/projects/lowres-data/dev-conda.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/lowres-data/dev-conda.toml)
 - [profiles/projects/lowres-data/dev-uv.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/lowres-data/dev-uv.toml)
+- [profiles/projects/lrl-trans/dev-conda.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/lrl-trans/dev-conda.toml)
+- [profiles/projects/lrl-trans/dev-uv.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/lrl-trans/dev-uv.toml)
+- [profiles/projects/morph/dev-conda.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/morph/dev-conda.toml)
+- [profiles/projects/morph/dev-uv.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/morph/dev-uv.toml)
+- [profiles/projects/kg/dev-conda.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/kg/dev-conda.toml)
+- [profiles/projects/kg/dev-uv.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/kg/dev-uv.toml)
+- [profiles/projects/py-client/dev-conda.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/py-client/dev-conda.toml)
+- [profiles/projects/py-client/runtime-desktop.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/py-client/runtime-desktop.toml)
+- [profiles/projects/syntactic-transfer/dev-conda.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/syntactic-transfer/dev-conda.toml)
+- [profiles/projects/syntactic-transfer/dev-uv.toml](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/profiles/projects/syntactic-transfer/dev-uv.toml)
 
 ## Current Fields
 

@@ -1,0 +1,40 @@
+schema_version = "0.1"
+project_id = "kg"
+profile_id = "dev-conda"
+backend = "conda"
+python = "3.11"
+root_dir = ".bhaashikkit/envs/kg/dev-conda"
+environment_name = "bhaashik-kg"
+manager_file = "../BhaashikKG/pyproject.toml"
+description = "Conda-first development profile for BhaashikKG, preserving the Python 3.11 baseline while installing the editable canonical package and GUI extras."
+platforms = ["linux-64", "osx-64", "win-64"]
+tags = ["dev", "conda", "knowledge-graph", "desktop", "gui"]
+
+[resolver]
+channels = ["conda-forge", "defaults"]
+conda_packages = [
+  "python=3.11",
+  "pip>=24.0",
+]
+python_packages = [
+  "nltk",
+  "PySide6>=6.5",
+  "pytest>=8",
+  "ruff>=0.4",
+  "-e ../BhaashikKG[dev,gui]",
+]
+
+[commands]
+create = [
+  "conda create -p {env_root} python=3.11 pip -y",
+]
+sync = [
+  "conda run -p {env_root} pip install -e ../BhaashikKG[dev,gui]",
+]
+verify = [
+  "conda run -p {env_root} python -c \"import bhaashik.kg; print(bhaashik.kg.__version__)\"",
+  "conda run -p {env_root} python -m pytest -q ../BhaashikKG/tests/test_bhaashik_kg_alias.py",
+]
+
+[variables]
+PYTHONPATH = "{env_root}/lib/python3.11/site-packages"
