@@ -22,6 +22,7 @@ All notable changes to BhaashikKit are recorded here.
 - optional `--probe` execution on readiness commands for lightweight real checks
 - workspace-aware sibling-project `PYTHONPATH` handling for PyClient launch and
   integration commands
+- execute-mode regression coverage for `bk-py-client integration-diagnostics`
 - `bk-py-client workspace-assets` to surface the desktop client's frontend,
   packaging, integration, and Django-adjacent repository assets
 - `bk-py-client frontend-build` and `bk-py-client package-linux` as

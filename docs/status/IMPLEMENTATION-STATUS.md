@@ -52,6 +52,8 @@ status summaries.
   views with remediation hints and optional lightweight probes
 - `bk-py-client` launch and integration commands now use a workspace-aware
   sibling-project import path for local checkout execution
+- `bk-py-client integration-diagnostics --execute` now has regression coverage
+  against the shared workspace layout
 - adapter CLIs now expose project assimilation checklist summaries
 - adapter checklists now emit remediation hints when checks fail
 - `bk adapter-audit` now summarizes assimilation status across all projects

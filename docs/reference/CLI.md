@@ -121,6 +121,8 @@ frontend and packaging workflows by default and execute them only when
 `bk-py-client integration-diagnostics` renders or executes the in-repo
 integration health diagnostics using a workspace-aware `PYTHONPATH` that also
 includes sibling `BhaashikSSFPyAPI` and `BhaashikPyAlign` checkouts when present.
+This execute path is now exercised by the BhaashikKit test suite against the
+shared sibling-repository workspace layout.
 
 `bk-py-client launch-shell` renders or executes the documented desktop-shell
 launch path, and `bk-py-client release-workflow` renders or executes the

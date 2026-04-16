@@ -228,6 +228,17 @@ def test_py_client_adapter_integration_diagnostics_dry_run() -> None:
     assert "BhaashikPyAlign" in result.stdout
 
 
+def test_py_client_adapter_integration_diagnostics_execute_uses_workspace_bootstrap() -> None:
+    result = runner.invoke(py_client_app, ["integration-diagnostics", "--execute"])
+
+    assert result.exit_code == 0
+    assert "mode: execute" in result.stdout
+    assert "ok: True" in result.stdout
+    assert "Integration health" in result.stdout
+    assert "BhaashikSSFPyAPI [OK]" in result.stdout
+    assert "props_directory_exists: True" in result.stdout
+
+
 def test_py_client_adapter_launch_shell_dry_run() -> None:
     result = runner.invoke(py_client_app, ["launch-shell"])
 
