@@ -55,6 +55,42 @@ def _run_project_command(
         raise typer.Exit(code=1)
 
 
+def _run_project_workflow(
+    *,
+    repo_root: Path,
+    steps: list[tuple[str, list[str], dict[str, str] | None]],
+    execute: bool,
+) -> None:
+    typer.echo(f"cwd: {repo_root}")
+    typer.echo(f"workflow_steps: {len(steps)}")
+    for index, (label, argv, env) in enumerate(steps, start=1):
+        command = " ".join(shlex.quote(arg) for arg in argv)
+        typer.echo(f"step_{index}_label: {label}")
+        typer.echo(f"step_{index}_command: {command}")
+        if env:
+            typer.echo(
+                f"step_{index}_env: {', '.join(f'{key}={value}' for key, value in sorted(env.items()))}"
+            )
+
+    if not execute:
+        typer.echo("mode: dry-run")
+        return
+
+    for index, (label, argv, env) in enumerate(steps, start=1):
+        typer.echo(f"running_step: {index}/{len(steps)} ({label})")
+        result = ProcessRunner().run(ProcessRequest(argv=argv, cwd=repo_root, env=env or {}))
+        typer.echo(f"step_{index}_ok: {result.ok}")
+        typer.echo(f"step_{index}_returncode: {result.returncode}")
+        if result.stdout:
+            typer.echo(f"step_{index}_stdout: {result.stdout.strip()}")
+        if result.stderr:
+            typer.echo(f"step_{index}_stderr: {result.stderr.strip()}")
+        if not result.ok:
+            raise typer.Exit(code=1)
+
+    typer.echo("mode: execute")
+
+
 def _load_project(project_id: str, projects_dir: Path | None = None):
     registry_service = _build_registry_service(projects_dir=projects_dir)
     registry_service.load_projects_from_directory()
@@ -499,6 +535,127 @@ def morph_compare_upstream_dix(
     _run_project_command(repo_root=repo_root, argv=argv, execute=execute, env={"PYTHONPATH": "src"})
 
 
+@morph_app.command("parity-workflow")
+def morph_parity_workflow(
+    output: Path = typer.Option(
+        Path("output/bhojpuri-monodix.dix"),
+        "--output",
+        help="Built .dix output path relative to the Morph repository.",
+    ),
+    config: Path = typer.Option(
+        Path("configs/apertium-build.template.toml"),
+        "--config",
+        help="Build config path relative to the Morph repository.",
+    ),
+    upstream_name: str = typer.Option(
+        "bhojpuri-monodix.dix",
+        "--upstream-name",
+        help="Sibling Apertium reference file from ApertiumDataCreator/output.",
+    ),
+    lt_comp: bool = typer.Option(
+        False,
+        "--lt-comp",
+        help="Include lt-comp validation in the validation step.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the full build/validate/compare workflow instead of only printing it.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the default Bhojpuri parity workflow against upstream Apertium output."""
+    project = _load_project("morph", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    upstream_output_dir = (repo_root.parent / "ApertiumDataCreator" / "output").resolve()
+
+    validate_argv = [
+        "python",
+        "-m",
+        "bhaashik_morph.cli.main",
+        "validate-dix",
+        str(output),
+    ]
+    if lt_comp:
+        validate_argv.append("--lt-comp")
+
+    steps = [
+        (
+            "build-template-monodix",
+            [
+                "python",
+                "-m",
+                "bhaashik_morph.cli.main",
+                "build-monodix",
+                "--config",
+                str(config),
+                "--output",
+                str(output),
+            ],
+            {"PYTHONPATH": "src"},
+        ),
+        ("validate-built-dix", validate_argv, {"PYTHONPATH": "src"}),
+        (
+            "compare-upstream-dix",
+            [
+                "python",
+                "-m",
+                "bhaashik_morph.cli.main",
+                "compare-dix",
+                str(output),
+                str(upstream_output_dir / upstream_name),
+            ],
+            {"PYTHONPATH": "src"},
+        ),
+    ]
+    _run_project_workflow(repo_root=repo_root, steps=steps, execute=execute)
+
+
+@morph_app.command("package-desktop-release")
+def morph_package_desktop_release(
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the Morph desktop build and packaging workflow instead of only printing it.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the documented Morph desktop release workflow."""
+    project = _load_project("morph", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    steps = [
+        (
+            "build-desktop-client",
+            [
+                "python",
+                "-m",
+                "bhaashik_morph.cli.main",
+                "build-desktop-client",
+            ],
+            {"PYTHONPATH": "src"},
+        ),
+        (
+            "package-desktop-release",
+            [
+                "python",
+                "-m",
+                "bhaashik_morph.cli.main",
+                "package-desktop-release",
+            ],
+            {"PYTHONPATH": "src"},
+        ),
+    ]
+    _run_project_workflow(repo_root=repo_root, steps=steps, execute=execute)
+
+
 @py_client_app.command("workspace-assets")
 def py_client_workspace_assets(
     projects_dir: Path | None = typer.Option(
@@ -639,3 +796,72 @@ def py_client_integration_diagnostics(
         "from bhaashik_py_client.services import IntegrationService; print(IntegrationService().format_diagnostics())",
     ]
     _run_project_command(repo_root=repo_root, argv=argv, execute=execute, env={"PYTHONPATH": "src"})
+
+
+@py_client_app.command("launch-shell")
+def py_client_launch_shell(
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the desktop shell instead of only printing the launch command.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the documented desktop shell launch path."""
+    project = _load_project("py-client", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        argv=["python", "-m", "bhaashik_py_client"],
+        execute=execute,
+        env={"PYTHONPATH": "src"},
+    )
+
+
+@py_client_app.command("release-workflow")
+def py_client_release_workflow(
+    target: str = typer.Option(
+        "linux",
+        "--target",
+        help="Packaging target to prepare.",
+        case_sensitive=False,
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the full frontend-plus-packaging workflow instead of only printing it.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the documented PyClient release workflow for one desktop target."""
+    project = _load_project("py-client", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    normalized_target = target.lower()
+    if normalized_target not in {"linux", "windows"}:
+        raise typer.BadParameter("target must be one of: linux, windows")
+
+    packaging_step = (
+        "package-linux",
+        ["bash", "src/scripts/package-linux.sh"],
+        None,
+    )
+    if normalized_target == "windows":
+        packaging_step = (
+            "package-windows",
+            ["pwsh", "-File", "src/scripts/package-windows.ps1"],
+            None,
+        )
+
+    steps = [
+        ("frontend-build", ["pnpm", "--dir", "src/frontend", "build"], None),
+        packaging_step,
+    ]
+    _run_project_workflow(repo_root=repo_root, steps=steps, execute=execute)

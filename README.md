@@ -116,14 +116,17 @@ reference outputs through `bk-morph monodix-assets`, and it now exposes
 project-focused execution helpers such as `bk-morph build-template-monodix`
 and `bk-morph validate-reference-dix`. It now also exposes deeper native
 workflow helpers such as `bk-morph audit-hindi-notation` and
-`bk-morph compare-upstream-dix`.
+`bk-morph compare-upstream-dix`, plus higher-level orchestration helpers such
+as `bk-morph parity-workflow` and `bk-morph package-desktop-release`.
 
 For `bk-py-client`, BhaashikKit can now surface the key desktop-client workspace
 assets through `bk-py-client workspace-assets`, including frontend, packaging,
 integration, and Django-adjacent repository structure. It also exposes
 project-focused execution helpers such as `bk-py-client frontend-build` and
 `bk-py-client package-linux`. It now also exposes deeper workflow helpers such
-as `bk-py-client package-windows` and `bk-py-client integration-diagnostics`.
+as `bk-py-client package-windows` and `bk-py-client integration-diagnostics`,
+plus desktop-oriented orchestration helpers such as `bk-py-client launch-shell`
+and `bk-py-client release-workflow`.
 
 Adapter and project-integration status can now be reviewed across the registry
 through `bk adapter-audit`, while each adapter `checklist` command emits

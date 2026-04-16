@@ -88,6 +88,41 @@ def test_morph_adapter_compare_upstream_dix_dry_run() -> None:
     assert "ApertiumDataCreator/output/magahi-wx.dix" in result.stdout
 
 
+def test_morph_adapter_parity_workflow_dry_run() -> None:
+    result = runner.invoke(
+        morph_app,
+        [
+            "parity-workflow",
+            "--output",
+            "output/test-bhojpuri.dix",
+            "--upstream-name",
+            "bhojpuri-monodix.dix",
+            "--lt-comp",
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert "workflow_steps: 3" in result.stdout
+    assert "step_1_label: build-template-monodix" in result.stdout
+    assert "build-monodix --config configs/apertium-build.template.toml --output output/test-bhojpuri.dix" in result.stdout
+    assert "step_2_label: validate-built-dix" in result.stdout
+    assert "validate-dix output/test-bhojpuri.dix --lt-comp" in result.stdout
+    assert "step_3_label: compare-upstream-dix" in result.stdout
+    assert "ApertiumDataCreator/output/bhojpuri-monodix.dix" in result.stdout
+    assert "step_1_env: PYTHONPATH=src" in result.stdout
+    assert "mode: dry-run" in result.stdout
+
+
+def test_morph_adapter_package_desktop_release_dry_run() -> None:
+    result = runner.invoke(morph_app, ["package-desktop-release"])
+
+    assert result.exit_code == 0
+    assert "workflow_steps: 2" in result.stdout
+    assert "step_1_label: build-desktop-client" in result.stdout
+    assert "step_2_label: package-desktop-release" in result.stdout
+    assert "mode: dry-run" in result.stdout
+
+
 def test_morph_adapter_checklist_reports_ok_status() -> None:
     result = runner.invoke(morph_app, ["checklist"])
 
@@ -152,6 +187,27 @@ def test_py_client_adapter_integration_diagnostics_dry_run() -> None:
     assert "mode: dry-run" in result.stdout
     assert "from bhaashik_py_client.services import IntegrationService" in result.stdout
     assert "env: PYTHONPATH=src" in result.stdout
+
+
+def test_py_client_adapter_launch_shell_dry_run() -> None:
+    result = runner.invoke(py_client_app, ["launch-shell"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "python -m bhaashik_py_client" in result.stdout
+    assert "env: PYTHONPATH=src" in result.stdout
+
+
+def test_py_client_adapter_release_workflow_dry_run() -> None:
+    result = runner.invoke(py_client_app, ["release-workflow", "--target", "windows"])
+
+    assert result.exit_code == 0
+    assert "workflow_steps: 2" in result.stdout
+    assert "step_1_label: frontend-build" in result.stdout
+    assert "pnpm --dir src/frontend build" in result.stdout
+    assert "step_2_label: package-windows" in result.stdout
+    assert "pwsh -File src/scripts/package-windows.ps1" in result.stdout
+    assert "mode: dry-run" in result.stdout
 
 
 def test_py_client_adapter_checklist_reports_ok_status() -> None:

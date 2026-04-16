@@ -43,6 +43,8 @@ bk-morph build-template-monodix
 bk-morph validate-reference-dix
 bk-morph audit-hindi-notation
 bk-morph compare-upstream-dix /tmp/built.dix --upstream-name bhojpuri-monodix.dix
+bk-morph parity-workflow --output output/test-bhojpuri.dix --lt-comp
+bk-morph package-desktop-release
 bk-morph checklist
 bk-morph show-profile dev-uv
 bk-morph install --profile dev-uv
@@ -51,6 +53,8 @@ bk-py-client frontend-build
 bk-py-client package-linux
 bk-py-client package-windows
 bk-py-client integration-diagnostics
+bk-py-client launch-shell
+bk-py-client release-workflow --target windows
 bk-py-client checklist
 bk-py-client status --profile runtime-desktop
 bk-py-client create-env --profile dev-conda
@@ -72,6 +76,16 @@ the main native Morph CLI workflows by default and execute them only when
 `bk-morph compare-upstream-dix` wraps semantic `.dix` comparison against a
 chosen sibling `ApertiumDataCreator/output/*.dix` reference file.
 
+`bk-morph parity-workflow` renders or executes the default three-step Bhojpuri
+parity path:
+
+- build the configured monodix
+- validate the built `.dix`
+- compare it against a chosen sibling upstream Apertium output
+
+`bk-morph package-desktop-release` renders or executes the documented desktop
+bundle plus release-packaging flow from the Morph repository.
+
 `bk-py-client workspace-assets` surfaces the desktop-client repository assets
 that matter to BhaashikKit-driven operations:
 
@@ -89,6 +103,10 @@ frontend and packaging workflows by default and execute them only when
 `bk-py-client package-windows` renders the Windows packaging script, and
 `bk-py-client integration-diagnostics` renders or executes the in-repo
 integration health diagnostics using `PYTHONPATH=src`.
+
+`bk-py-client launch-shell` renders or executes the documented desktop-shell
+launch path, and `bk-py-client release-workflow` renders or executes the
+frontend-build-plus-packaging flow for either `linux` or `windows`.
 
 `checklist` on each adapter reports a compact assimilation status view over
 repository presence, adapter declaration, native commands, profile alignment,
