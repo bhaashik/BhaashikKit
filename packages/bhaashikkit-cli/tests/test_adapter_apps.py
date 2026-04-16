@@ -60,6 +60,32 @@ def test_morph_adapter_validate_reference_dix_dry_run() -> None:
     assert result.exit_code == 0
     assert "mode: dry-run" in result.stdout
     assert "validate-dix input/hindi/apertium-hin.hin.dix --lt-comp" in result.stdout
+    assert "env: PYTHONPATH=src" in result.stdout
+
+
+def test_morph_adapter_audit_hindi_notation_dry_run() -> None:
+    result = runner.invoke(morph_app, ["audit-hindi-notation", "--output", "reports/test-audit.txt"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "audit-hindi-notation --output reports/test-audit.txt" in result.stdout
+
+
+def test_morph_adapter_compare_upstream_dix_dry_run() -> None:
+    result = runner.invoke(
+        morph_app,
+        [
+            "compare-upstream-dix",
+            "/tmp/built.dix",
+            "--upstream-name",
+            "magahi-wx.dix",
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "compare-dix /tmp/built.dix" in result.stdout
+    assert "ApertiumDataCreator/output/magahi-wx.dix" in result.stdout
 
 
 def test_morph_adapter_checklist_reports_ok_status() -> None:
@@ -109,6 +135,23 @@ def test_py_client_adapter_package_linux_dry_run() -> None:
     assert result.exit_code == 0
     assert "mode: dry-run" in result.stdout
     assert "bash src/scripts/package-linux.sh" in result.stdout
+
+
+def test_py_client_adapter_package_windows_dry_run() -> None:
+    result = runner.invoke(py_client_app, ["package-windows"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "pwsh -File src/scripts/package-windows.ps1" in result.stdout
+
+
+def test_py_client_adapter_integration_diagnostics_dry_run() -> None:
+    result = runner.invoke(py_client_app, ["integration-diagnostics"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "from bhaashik_py_client.services import IntegrationService" in result.stdout
+    assert "env: PYTHONPATH=src" in result.stdout
 
 
 def test_py_client_adapter_checklist_reports_ok_status() -> None:

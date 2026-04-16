@@ -30,10 +30,14 @@ status summaries.
   discovery for the Morph/Apertium workflow boundary
 - `bk-morph` now exposes project-focused execution helpers for template monodix
   build and reference-dix validation
+- `bk-morph` now exposes deeper native workflow helpers for Hindi-notation
+  audit and upstream `.dix` comparison
 - `bk-py-client` now exposes workspace asset discovery for frontend, packaging,
   integration, and Django-adjacent repository structure
 - `bk-py-client` now exposes project-focused execution helpers for frontend
   build and Linux packaging
+- `bk-py-client` now exposes deeper workflow helpers for Windows packaging and
+  in-repo integration diagnostics
 - adapter CLIs now expose project assimilation checklist summaries
 - adapter checklists now emit remediation hints when checks fail
 - `bk adapter-audit` now summarizes assimilation status across all projects

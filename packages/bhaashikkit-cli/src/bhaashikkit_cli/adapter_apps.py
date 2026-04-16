@@ -30,16 +30,20 @@ from bhaashikkit_cli.main import (
 def _run_project_command(
     *,
     repo_root: Path,
-    command: str,
+    argv: list[str],
     execute: bool,
+    env: dict[str, str] | None = None,
 ) -> None:
+    command = " ".join(shlex.quote(arg) for arg in argv)
     typer.echo(f"cwd: {repo_root}")
     typer.echo(f"command: {command}")
+    if env:
+        typer.echo(f"env: {', '.join(f'{key}={value}' for key, value in sorted(env.items()))}")
     if not execute:
         typer.echo("mode: dry-run")
         return
 
-    result = ProcessRunner().run(ProcessRequest(argv=shlex.split(command), cwd=repo_root))
+    result = ProcessRunner().run(ProcessRequest(argv=argv, cwd=repo_root, env=env or {}))
     typer.echo("mode: execute")
     typer.echo(f"ok: {result.ok}")
     typer.echo(f"returncode: {result.returncode}")
@@ -383,8 +387,16 @@ def morph_build_template_monodix(
     repo_root = _resolve_repo_path(project.repository_path)
     _run_project_command(
         repo_root=repo_root,
-        command="python -m bhaashik_morph.cli.main build-monodix --config configs/apertium-build.template.toml",
+        argv=[
+            "python",
+            "-m",
+            "bhaashik_morph.cli.main",
+            "build-monodix",
+            "--config",
+            "configs/apertium-build.template.toml",
+        ],
         execute=execute,
+        env={"PYTHONPATH": "src"},
     )
 
 
@@ -409,10 +421,82 @@ def morph_validate_reference_dix(
     """Render or execute validation for the verified Hindi reference monodix."""
     project = _load_project("morph", projects_dir=projects_dir)
     repo_root = _resolve_repo_path(project.repository_path)
-    command = "python -m bhaashik_morph.cli.main validate-dix input/hindi/apertium-hin.hin.dix"
+    argv = [
+        "python",
+        "-m",
+        "bhaashik_morph.cli.main",
+        "validate-dix",
+        "input/hindi/apertium-hin.hin.dix",
+    ]
     if lt_comp:
-        command += " --lt-comp"
-    _run_project_command(repo_root=repo_root, command=command, execute=execute)
+        argv.append("--lt-comp")
+    _run_project_command(repo_root=repo_root, argv=argv, execute=execute, env={"PYTHONPATH": "src"})
+
+
+@morph_app.command("audit-hindi-notation")
+def morph_audit_hindi_notation(
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the notation audit instead of only printing the command.",
+    ),
+    output: Path | None = typer.Option(
+        None,
+        "--output",
+        help="Optional output report path relative to the Morph repository.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the Morph Hindi notation audit workflow."""
+    project = _load_project("morph", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    argv = [
+        "python",
+        "-m",
+        "bhaashik_morph.cli.main",
+        "audit-hindi-notation",
+    ]
+    if output is not None:
+        argv.extend(["--output", str(output)])
+    _run_project_command(repo_root=repo_root, argv=argv, execute=execute, env={"PYTHONPATH": "src"})
+
+
+@morph_app.command("compare-upstream-dix")
+def morph_compare_upstream_dix(
+    built_dix: Path,
+    upstream_name: str = typer.Option(
+        "bhojpuri-monodix.dix",
+        "--upstream-name",
+        help="Filename from the sibling ApertiumDataCreator/output directory.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the comparison instead of only printing the command.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute semantic comparison against a sibling Apertium reference .dix."""
+    project = _load_project("morph", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    upstream_output_dir = (repo_root.parent / "ApertiumDataCreator" / "output").resolve()
+    argv = [
+        "python",
+        "-m",
+        "bhaashik_morph.cli.main",
+        "compare-dix",
+        str(built_dix),
+        str(upstream_output_dir / upstream_name),
+    ]
+    _run_project_command(repo_root=repo_root, argv=argv, execute=execute, env={"PYTHONPATH": "src"})
 
 
 @py_client_app.command("workspace-assets")
@@ -482,7 +566,7 @@ def py_client_frontend_build(
     repo_root = _resolve_repo_path(project.repository_path)
     _run_project_command(
         repo_root=repo_root,
-        command="pnpm --dir src/frontend build",
+        argv=["pnpm", "--dir", "src/frontend", "build"],
         execute=execute,
     )
 
@@ -505,6 +589,53 @@ def py_client_package_linux(
     repo_root = _resolve_repo_path(project.repository_path)
     _run_project_command(
         repo_root=repo_root,
-        command="bash src/scripts/package-linux.sh",
+        argv=["bash", "src/scripts/package-linux.sh"],
         execute=execute,
     )
+
+
+@py_client_app.command("package-windows")
+def py_client_package_windows(
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the Windows packaging script instead of only printing it.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the PyClient Windows packaging workflow."""
+    project = _load_project("py-client", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        argv=["pwsh", "-File", "src/scripts/package-windows.ps1"],
+        execute=execute,
+    )
+
+
+@py_client_app.command("integration-diagnostics")
+def py_client_integration_diagnostics(
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the integration diagnostics instead of only printing the command.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute PyClient integration diagnostics from the repository checkout."""
+    project = _load_project("py-client", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    argv = [
+        "python",
+        "-c",
+        "from bhaashik_py_client.services import IntegrationService; print(IntegrationService().format_diagnostics())",
+    ]
+    _run_project_command(repo_root=repo_root, argv=argv, execute=execute, env={"PYTHONPATH": "src"})

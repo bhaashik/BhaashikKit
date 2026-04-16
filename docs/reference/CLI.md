@@ -41,12 +41,16 @@ bk-morph doctor
 bk-morph monodix-assets
 bk-morph build-template-monodix
 bk-morph validate-reference-dix
+bk-morph audit-hindi-notation
+bk-morph compare-upstream-dix /tmp/built.dix --upstream-name bhojpuri-monodix.dix
 bk-morph checklist
 bk-morph show-profile dev-uv
 bk-morph install --profile dev-uv
 bk-py-client workspace-assets
 bk-py-client frontend-build
 bk-py-client package-linux
+bk-py-client package-windows
+bk-py-client integration-diagnostics
 bk-py-client checklist
 bk-py-client status --profile runtime-desktop
 bk-py-client create-env --profile dev-conda
@@ -64,6 +68,10 @@ offline Apertium pipeline. It surfaces:
 the main native Morph CLI workflows by default and execute them only when
 `--execute` is passed.
 
+`bk-morph audit-hindi-notation` wraps the notation-audit workflow, and
+`bk-morph compare-upstream-dix` wraps semantic `.dix` comparison against a
+chosen sibling `ApertiumDataCreator/output/*.dix` reference file.
+
 `bk-py-client workspace-assets` surfaces the desktop-client repository assets
 that matter to BhaashikKit-driven operations:
 
@@ -77,6 +85,10 @@ that matter to BhaashikKit-driven operations:
 `bk-py-client frontend-build` and `bk-py-client package-linux` render the main
 frontend and packaging workflows by default and execute them only when
 `--execute` is passed.
+
+`bk-py-client package-windows` renders the Windows packaging script, and
+`bk-py-client integration-diagnostics` renders or executes the in-repo
+integration health diagnostics using `PYTHONPATH=src`.
 
 `checklist` on each adapter reports a compact assimilation status view over
 repository presence, adapter declaration, native commands, profile alignment,
