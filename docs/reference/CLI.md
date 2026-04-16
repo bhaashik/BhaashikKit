@@ -47,6 +47,7 @@ bk-morph parity-workflow --output output/test-bhojpuri.dix --lt-comp
 bk-morph package-desktop-release
 bk-morph runtime-smoke --pyfoma
 bk-morph desktop-readiness
+bk-morph desktop-readiness --probe
 bk-morph checklist
 bk-morph show-profile dev-uv
 bk-morph install --profile dev-uv
@@ -60,6 +61,7 @@ bk-py-client release-workflow --target windows
 bk-py-client desktop-readiness
 bk-py-client launch-readiness
 bk-py-client release-readiness
+bk-py-client release-readiness --probe
 bk-py-client checklist
 bk-py-client status --profile runtime-desktop
 bk-py-client create-env --profile dev-conda
@@ -98,7 +100,8 @@ dictionary, with optional `--pyfoma`.
 `bk-morph desktop-readiness` reports whether the current checkout has the UI
 entrypoint, linguistic assets, packaging metadata, and local tools expected for
 desktop launch and release work. It also prints remediation hints when key
-pieces are missing.
+pieces are missing. With `--probe`, it also runs a lightweight UI import and
+desktop-build dry-run from the checkout.
 
 `bk-py-client workspace-assets` surfaces the desktop-client repository assets
 that matter to BhaashikKit-driven operations:
@@ -129,7 +132,8 @@ launch and packaging work.
 `bk-py-client launch-readiness` narrows that report to desktop runtime launch
 checks, while `bk-py-client release-readiness` narrows it to frontend and
 packaging prerequisites. Both emit remediation hints when important pieces are
-missing.
+missing. With `--probe`, they also run lightweight checkout-local probes for
+integration bootstrap or frontend workspace visibility.
 
 `checklist` on each adapter reports a compact assimilation status view over
 repository presence, adapter declaration, native commands, profile alignment,

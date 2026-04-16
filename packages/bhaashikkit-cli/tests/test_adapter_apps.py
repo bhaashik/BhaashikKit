@@ -151,6 +151,15 @@ def test_morph_adapter_desktop_readiness_reports_assets_and_hints() -> None:
     assert "hint_count:" in result.stdout
 
 
+def test_morph_adapter_desktop_readiness_probe_reports_probe_checks() -> None:
+    result = runner.invoke(morph_app, ["desktop-readiness", "--probe"])
+
+    assert result.exit_code == 0
+    assert "launch_probe_ok:" in result.stdout
+    assert "release_probe_ok:" in result.stdout
+    assert "hint_count:" in result.stdout
+
+
 def test_morph_adapter_checklist_reports_ok_status() -> None:
     result = runner.invoke(morph_app, ["checklist"])
 
@@ -279,6 +288,22 @@ def test_py_client_adapter_release_readiness_reports_targeted_checks() -> None:
     assert "tool_pnpm:" in result.stdout
     assert "release_ready:" in result.stdout
     assert "launch_ready:" not in result.stdout
+    assert "hint_count:" in result.stdout
+
+
+def test_py_client_adapter_launch_readiness_probe_reports_probe_check() -> None:
+    result = runner.invoke(py_client_app, ["launch-readiness", "--probe"])
+
+    assert result.exit_code == 0
+    assert "launch_probe_ok:" in result.stdout
+    assert "hint_count:" in result.stdout
+
+
+def test_py_client_adapter_release_readiness_probe_reports_probe_check() -> None:
+    result = runner.invoke(py_client_app, ["release-readiness", "--probe"])
+
+    assert result.exit_code == 0
+    assert "release_probe_ok:" in result.stdout
     assert "hint_count:" in result.stdout
 
 

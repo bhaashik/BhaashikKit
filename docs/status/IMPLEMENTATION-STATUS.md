@@ -37,7 +37,7 @@ status summaries.
 - `bk-morph` now exposes a runtime smoke workflow over analyze/generate
   monodix commands
 - `bk-morph` now exposes desktop readiness reporting for launch and packaging
-  preflight checks
+  preflight checks, including optional lightweight probes
 - `bk-py-client` now exposes workspace asset discovery for frontend, packaging,
   integration, and Django-adjacent repository structure
 - `bk-py-client` now exposes project-focused execution helpers for frontend
@@ -49,7 +49,7 @@ status summaries.
 - `bk-py-client` now exposes desktop readiness reporting for launch and release
   preflight checks
 - `bk-py-client` now also exposes split launch-readiness and release-readiness
-  views with remediation hints
+  views with remediation hints and optional lightweight probes
 - adapter CLIs now expose project assimilation checklist summaries
 - adapter checklists now emit remediation hints when checks fail
 - `bk adapter-audit` now summarizes assimilation status across all projects

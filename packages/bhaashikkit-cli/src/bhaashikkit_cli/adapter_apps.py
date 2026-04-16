@@ -113,6 +113,18 @@ def _render_readiness_report(
     typer.echo("\n".join(lines))
 
 
+def _probe_command(
+    *,
+    repo_root: Path,
+    argv: list[str],
+    env: dict[str, str] | None = None,
+) -> tuple[bool, str]:
+    result = ProcessRunner().run(ProcessRequest(argv=argv, cwd=repo_root, env=env or {}))
+    if result.ok:
+        return True, result.stdout.strip() or "probe completed"
+    return False, result.stderr.strip() or result.stdout.strip() or f"returncode={result.returncode}"
+
+
 def _load_project(project_id: str, projects_dir: Path | None = None):
     registry_service = _build_registry_service(projects_dir=projects_dir)
     registry_service.load_projects_from_directory()
@@ -750,6 +762,11 @@ def morph_runtime_smoke(
 
 @morph_app.command("desktop-readiness")
 def morph_desktop_readiness(
+    probe: bool = typer.Option(
+        False,
+        "--probe",
+        help="Run lightweight launch and release probes in addition to static checks.",
+    ),
     projects_dir: Path | None = typer.Option(
         None,
         "--projects-dir",
@@ -804,6 +821,27 @@ def morph_desktop_readiness(
         hints.append("Install desktop build tooling so python and pyinstaller are available on PATH.")
     if not icon_file.exists() or not desktop_file.exists() or not appdata_file.exists():
         hints.append("Restore the Linux packaging metadata under assets/ and packaging/linux/ before release assembly.")
+    if probe:
+        launch_probe_ok, launch_probe_detail = _probe_command(
+            repo_root=repo_root,
+            argv=["python", "-c", "import bhaashik_morph.ui.app"],
+            env={"PYTHONPATH": "src"},
+        )
+        release_probe_ok, release_probe_detail = _probe_command(
+            repo_root=repo_root,
+            argv=["python", "-m", "bhaashik_morph.cli.main", "build-desktop-client", "--dry-run"],
+            env={"PYTHONPATH": "src"},
+        )
+        checks.extend(
+            [
+                ("launch_probe_ok", launch_probe_ok, launch_probe_detail),
+                ("release_probe_ok", release_probe_ok, release_probe_detail),
+            ]
+        )
+        if not launch_probe_ok:
+            hints.append("Fix the Morph desktop import path so the UI module can be imported from the checkout.")
+        if not release_probe_ok:
+            hints.append("Fix the Morph desktop build dry-run path so build-desktop-client --dry-run succeeds.")
     _render_readiness_report(
         project_id=project.project_id,
         repo_root=repo_root,
@@ -1026,6 +1064,11 @@ def py_client_release_workflow(
 
 @py_client_app.command("desktop-readiness")
 def py_client_desktop_readiness(
+    probe: bool = typer.Option(
+        False,
+        "--probe",
+        help="Run lightweight launch and release probes in addition to static checks.",
+    ),
     projects_dir: Path | None = typer.Option(
         None,
         "--projects-dir",
@@ -1033,11 +1076,16 @@ def py_client_desktop_readiness(
     ),
 ) -> None:
     """Report whether the current checkout looks ready for launch and desktop packaging work."""
-    _py_client_desktop_readiness(projects_dir=projects_dir, mode="all")
+    _py_client_desktop_readiness(projects_dir=projects_dir, mode="all", probe=probe)
 
 
 @py_client_app.command("launch-readiness")
 def py_client_launch_readiness(
+    probe: bool = typer.Option(
+        False,
+        "--probe",
+        help="Run a lightweight launch probe in addition to static checks.",
+    ),
     projects_dir: Path | None = typer.Option(
         None,
         "--projects-dir",
@@ -1045,11 +1093,16 @@ def py_client_launch_readiness(
     ),
 ) -> None:
     """Report whether the current checkout looks ready for local desktop launch."""
-    _py_client_desktop_readiness(projects_dir=projects_dir, mode="launch")
+    _py_client_desktop_readiness(projects_dir=projects_dir, mode="launch", probe=probe)
 
 
 @py_client_app.command("release-readiness")
 def py_client_release_readiness(
+    probe: bool = typer.Option(
+        False,
+        "--probe",
+        help="Run a lightweight release probe in addition to static checks.",
+    ),
     projects_dir: Path | None = typer.Option(
         None,
         "--projects-dir",
@@ -1057,10 +1110,10 @@ def py_client_release_readiness(
     ),
 ) -> None:
     """Report whether the current checkout looks ready for desktop packaging work."""
-    _py_client_desktop_readiness(projects_dir=projects_dir, mode="release")
+    _py_client_desktop_readiness(projects_dir=projects_dir, mode="release", probe=probe)
 
 
-def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str) -> None:
+def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str, probe: bool) -> None:
     project = _load_project("py-client", projects_dir=projects_dir)
     repo_root = _resolve_repo_path(project.repository_path)
 
@@ -1118,20 +1171,47 @@ def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str) -> Non
             pyside6_deploy_tool is not None or pyinstaller_tool is not None,
         ]
     )
-    hints: list[str] = []
+    launch_hints: list[str] = []
+    release_hints: list[str] = []
     if not main_module.exists():
-        hints.append("Restore src/bhaashik_py_client/__main__.py before attempting desktop launch.")
+        launch_hints.append("Restore src/bhaashik_py_client/__main__.py before attempting desktop launch.")
     if not ssf_repo.exists():
-        hints.append("Check out the sibling BhaashikSSFPyAPI repository for the default launch path.")
+        launch_hints.append("Check out the sibling BhaashikSSFPyAPI repository for the default launch path.")
     if not pnpm_tool:
-        hints.append("Install pnpm or enable it on PATH before running frontend and release workflows.")
+        release_hints.append("Install pnpm or enable it on PATH before running frontend and release workflows.")
     if not (pyside6_deploy_tool or pyinstaller_tool):
-        hints.append("Install pyside6-deploy or pyinstaller before running desktop packaging.")
+        release_hints.append("Install pyside6-deploy or pyinstaller before running desktop packaging.")
     if not release_doc.exists():
-        hints.append("Restore docs/release/packaging.md so the desktop release path remains documented.")
+        release_hints.append("Restore docs/release/packaging.md so the desktop release path remains documented.")
+    if probe:
+        launch_probe_ok, launch_probe_detail = _probe_command(
+            repo_root=repo_root,
+            argv=[
+                "python",
+                "-c",
+                "from bhaashik_py_client.services import IntegrationService; print(len(IntegrationService().list_adapters()))",
+            ],
+            env={"PYTHONPATH": "src"},
+        )
+        release_probe_ok, release_probe_detail = _probe_command(
+            repo_root=repo_root,
+            argv=["python", "-c", "import pathlib; print((pathlib.Path('src/frontend') / 'package.json').exists())"],
+            env={"PYTHONPATH": "src"},
+        )
+        checks.extend(
+            [
+                ("launch_probe_ok", launch_probe_ok, launch_probe_detail),
+                ("release_probe_ok", release_probe_ok, release_probe_detail),
+            ]
+        )
+        if not launch_probe_ok:
+            launch_hints.append("Fix the PyClient integration bootstrap path so IntegrationService can initialize from the checkout.")
+        if not release_probe_ok:
+            release_hints.append("Fix the frontend workspace path so a minimal packaging probe can see src/frontend/package.json.")
 
     filtered_checks = checks
     filtered_ready_labels = [("launch_ready", launch_ready), ("release_ready", release_ready)]
+    filtered_hints = launch_hints + release_hints
     if mode == "launch":
         allowed = {
             "launch_entry_exists",
@@ -1141,9 +1221,11 @@ def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str) -> Non
             "sibling_ssf_repo_exists",
             "sibling_pyalign_repo_exists",
             "tool_python",
+            "launch_probe_ok",
         }
         filtered_checks = [check for check in checks if check[0] in allowed]
         filtered_ready_labels = [("launch_ready", launch_ready)]
+        filtered_hints = launch_hints
     elif mode == "release":
         allowed = {
             "frontend_dir_exists",
@@ -1154,14 +1236,16 @@ def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str) -> Non
             "tool_pnpm",
             "tool_pyside6_deploy",
             "tool_pyinstaller",
+            "release_probe_ok",
         }
         filtered_checks = [check for check in checks if check[0] in allowed]
         filtered_ready_labels = [("release_ready", release_ready)]
+        filtered_hints = release_hints
 
     _render_readiness_report(
         project_id=project.project_id,
         repo_root=repo_root,
         checks=filtered_checks,
         ready_labels=filtered_ready_labels,
-        hints=hints,
+        hints=filtered_hints,
     )
