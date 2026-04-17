@@ -1,11 +1,88 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 from typer.testing import CliRunner
 
-from bhaashikkit_cli.adapter_apps import align_app, morph_app, py_client_app
+from bhaashikkit_cli.adapter_apps import align_app, lowres_data_app, morph_app, py_client_app
 
 
 runner = CliRunner()
+
+
+def test_lowres_data_adapter_show_routes_to_project_metadata() -> None:
+    result = runner.invoke(lowres_data_app, ["show"])
+
+    assert result.exit_code == 0
+    assert "project_id: lowres-data" in result.stdout
+    assert "adapter_command: bk-lowres-data" in result.stdout
+    assert "import: bhaashik.lowres_data" in result.stdout
+
+
+def test_lowres_data_adapter_storage_assets_surface_download_scripts() -> None:
+    result = runner.invoke(lowres_data_app, ["storage-assets"])
+
+    assert result.exit_code == 0
+    assert "project_id: lowres-data" in result.stdout
+    assert "config_file_exists: True" in result.stdout
+    assert "runtime_file_exists: True" in result.stdout
+    assert "download_all_script_exists: True" in result.stdout
+    assert "download_nllb_script_exists: True" in result.stdout
+    assert "verify_downloads_script_exists: True" in result.stdout
+    assert "legacy_config_base_dir: /mnt/data/nlp_resources" in result.stdout
+
+
+def test_lowres_data_adapter_resolve_base_dir_defaults_to_home() -> None:
+    result = runner.invoke(lowres_data_app, ["resolve-base-dir"])
+
+    assert result.exit_code == 0
+    assert "project_id: lowres-data" in result.stdout
+    assert f"effective_base_dir: {Path.home() / 'nlp_resources'}" in result.stdout
+    assert f"hf_home: {Path.home() / 'nlp_resources' / 'cache' / 'huggingface'}" in result.stdout
+    assert f"transformers_cache: {Path.home() / 'nlp_resources' / 'cache' / 'transformers'}" in result.stdout
+
+
+def test_lowres_data_adapter_download_all_dry_run_uses_home_default() -> None:
+    result = runner.invoke(lowres_data_app, ["download-all"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "python scripts/download_all.py --skip-llms" in result.stdout
+    assert f"BASE_DIR={Path.home() / 'nlp_resources'}" in result.stdout
+    assert "HF_HOME=" in result.stdout
+
+
+def test_lowres_data_adapter_download_nllb_dry_run_supports_custom_base_dir() -> None:
+    result = runner.invoke(lowres_data_app, ["download-nllb", "--base-dir", "/tmp/lowres-root", "--models", "nllb-200-1.3B"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "python scripts/download_nllb.py --models nllb-200-1.3B" in result.stdout
+    assert "BASE_DIR=/tmp/lowres-root" in result.stdout
+    assert "HF_DATASETS_CACHE=/tmp/lowres-root/cache/datasets" in result.stdout
+
+
+def test_lowres_data_adapter_artifact_readiness_reports_policy_gap() -> None:
+    result = runner.invoke(lowres_data_app, ["artifact-readiness"])
+
+    assert result.exit_code == 0
+    assert "project_id: lowres-data" in result.stdout
+    assert "adapter_policy_ready: True" in result.stdout
+    assert "repo_policy_ready: False" in result.stdout
+    assert "legacy_config_base_dir_present: False (/mnt/data/nlp_resources)" in result.stdout
+    assert "hint_count:" in result.stdout
+    assert "command_count:" in result.stdout
+
+
+def test_lowres_data_adapter_checklist_reports_ok_status() -> None:
+    result = runner.invoke(lowres_data_app, ["checklist"])
+
+    assert result.exit_code == 0
+    assert "project_id: lowres-data" in result.stdout
+    assert "health: ok" in result.stdout
+    assert "- profile_registry_alignment: True" in result.stdout
+    assert "- ui_metadata_present: True (desktop=False, web=False)" in result.stdout
+    assert "hint_count: 0" in result.stdout
 
 
 def test_align_adapter_show_routes_to_project_metadata() -> None:

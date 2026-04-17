@@ -157,6 +157,23 @@ def _align_workspace_env(repo_root: Path) -> dict[str, str]:
     return {"PYTHONPATH": os.pathsep.join(pythonpath_entries)}
 
 
+def _lowres_data_base_dir(base_dir: Path | None = None) -> Path:
+    if base_dir is not None:
+        return base_dir.expanduser().resolve()
+    return (Path.home() / "nlp_resources").resolve()
+
+
+def _lowres_data_runtime_env(base_dir: Path | None = None) -> dict[str, str]:
+    resolved_base = _lowres_data_base_dir(base_dir)
+    return {
+        "BASE_DIR": str(resolved_base),
+        "BHAASHIK_DATA_ROOT": str(resolved_base),
+        "HF_DATASETS_CACHE": str(resolved_base / "cache" / "datasets"),
+        "HF_HOME": str(resolved_base / "cache" / "huggingface"),
+        "TRANSFORMERS_CACHE": str(resolved_base / "cache" / "transformers"),
+    }
+
+
 def _python_module_available(module_name: str) -> bool:
     return importlib.util.find_spec(module_name) is not None
 
@@ -435,10 +452,277 @@ align_app = build_project_adapter_app(
     help_text="BhaashikKit adapter CLI for the Bhaashik Align project.",
 )
 
+lowres_data_app = build_project_adapter_app(
+    project_id="lowres-data",
+    help_text="BhaashikKit adapter CLI for the Bhaashik Low-Resource Data Collection project.",
+)
+
 py_client_app = build_project_adapter_app(
     project_id="py-client",
     help_text="BhaashikKit adapter CLI for the Bhaashik Py Client project.",
 )
+
+
+@lowres_data_app.command("storage-assets")
+def lowres_data_storage_assets(
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Show the key config, runtime, and download scripts for heavy artifact management."""
+    registry_service = _build_registry_service(projects_dir=projects_dir)
+    registry_service.load_projects_from_directory()
+    project = registry_service.get_project("lowres-data")
+    repo_root = _resolve_repo_path(project.repository_path)
+
+    config_file = repo_root / "config" / "config.yaml"
+    runtime_file = repo_root / "bhaashik" / "lowres_data" / "runtime.py"
+    download_all = repo_root / "scripts" / "download_all.py"
+    download_nllb = repo_root / "scripts" / "download_nllb.py"
+    verify_downloads = repo_root / "scripts" / "verify_downloads.py"
+    monitor_downloads = repo_root / "scripts" / "monitor_downloads.py"
+    legacy_base_dir = "/mnt/data/nlp_resources"
+    default_base_dir = _lowres_data_base_dir()
+
+    lines = [
+        f"project_id: {project.project_id}",
+        f"repository_path: {repo_root}",
+        f"config_file: {config_file}",
+        f"config_file_exists: {config_file.exists()}",
+        f"runtime_file: {runtime_file}",
+        f"runtime_file_exists: {runtime_file.exists()}",
+        f"download_all_script: {download_all}",
+        f"download_all_script_exists: {download_all.exists()}",
+        f"download_nllb_script: {download_nllb}",
+        f"download_nllb_script_exists: {download_nllb.exists()}",
+        f"verify_downloads_script: {verify_downloads}",
+        f"verify_downloads_script_exists: {verify_downloads.exists()}",
+        f"monitor_downloads_script: {monitor_downloads}",
+        f"monitor_downloads_script_exists: {monitor_downloads.exists()}",
+        f"legacy_config_base_dir: {legacy_base_dir}",
+        f"canonical_default_base_dir: {default_base_dir}",
+    ]
+    typer.echo("\n".join(lines))
+
+
+@lowres_data_app.command("resolve-base-dir")
+def lowres_data_resolve_base_dir(
+    base_dir: Path | None = typer.Option(
+        None,
+        "--base-dir",
+        help="Base directory for datasets, models, and caches. Defaults to ~/nlp_resources.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Show the canonical derived heavy-artifact paths for one base directory."""
+    project = _load_project("lowres-data", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    resolved_base = _lowres_data_base_dir(base_dir)
+    env = _lowres_data_runtime_env(resolved_base)
+
+    lines = [
+        f"project_id: {project.project_id}",
+        f"repository_path: {repo_root}",
+        f"effective_base_dir: {resolved_base}",
+        f"datasets_dir: {resolved_base / 'datasets'}",
+        f"models_dir: {resolved_base / 'models'}",
+        f"cache_dir: {resolved_base / 'cache'}",
+        f"logs_dir: {resolved_base / 'logs'}",
+        f"hf_datasets_cache: {env['HF_DATASETS_CACHE']}",
+        f"hf_home: {env['HF_HOME']}",
+        f"transformers_cache: {env['TRANSFORMERS_CACHE']}",
+    ]
+    typer.echo("\n".join(lines))
+
+
+@lowres_data_app.command("download-all")
+def lowres_data_download_all(
+    resources: str | None = typer.Option(
+        None,
+        "--resources",
+        help="Comma-separated resources to download.",
+    ),
+    skip_llms: bool = typer.Option(
+        True,
+        "--skip-llms/--include-llms",
+        help="Skip the optional LLM downloads by default.",
+    ),
+    base_dir: Path | None = typer.Option(
+        None,
+        "--base-dir",
+        help="Base directory for datasets, models, and caches. Defaults to ~/nlp_resources.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the download command instead of only printing it.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the lowres-data bulk download entrypoint with canonical paths."""
+    project = _load_project("lowres-data", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    argv = ["python", "scripts/download_all.py"]
+    if resources:
+        argv.extend(["--resources", resources])
+    if skip_llms:
+        argv.append("--skip-llms")
+    _run_project_command(
+        repo_root=repo_root,
+        argv=argv,
+        execute=execute,
+        env=_lowres_data_runtime_env(base_dir),
+    )
+
+
+@lowres_data_app.command("download-nllb")
+def lowres_data_download_nllb(
+    models: str | None = typer.Option(
+        None,
+        "--models",
+        help="Comma-separated NLLB model names to download.",
+    ),
+    base_dir: Path | None = typer.Option(
+        None,
+        "--base-dir",
+        help="Base directory for datasets, models, and caches. Defaults to ~/nlp_resources.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the NLLB download command instead of only printing it.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the NLLB downloader with canonical paths."""
+    project = _load_project("lowres-data", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    argv = ["python", "scripts/download_nllb.py"]
+    if models:
+        argv.extend(["--models", models])
+    _run_project_command(
+        repo_root=repo_root,
+        argv=argv,
+        execute=execute,
+        env=_lowres_data_runtime_env(base_dir),
+    )
+
+
+@lowres_data_app.command("verify-downloads")
+def lowres_data_verify_downloads(
+    base_dir: Path | None = typer.Option(
+        None,
+        "--base-dir",
+        help="Base directory for datasets, models, and caches. Defaults to ~/nlp_resources.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the verification command instead of only printing it.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the download-verification workflow with canonical paths."""
+    project = _load_project("lowres-data", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        argv=["python", "scripts/verify_downloads.py"],
+        execute=execute,
+        env=_lowres_data_runtime_env(base_dir),
+    )
+
+
+@lowres_data_app.command("artifact-readiness")
+def lowres_data_artifact_readiness(
+    base_dir: Path | None = typer.Option(
+        None,
+        "--base-dir",
+        help="Base directory for datasets, models, and caches. Defaults to ~/nlp_resources.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Report whether lowres-data is aligned with the BhaashikKit artifact-root policy."""
+    project = _load_project("lowres-data", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    resolved_base = _lowres_data_base_dir(base_dir)
+    env = _lowres_data_runtime_env(resolved_base)
+
+    config_file = repo_root / "config" / "config.yaml"
+    runtime_file = repo_root / "bhaashik" / "lowres_data" / "runtime.py"
+    download_all = repo_root / "scripts" / "download_all.py"
+    download_nllb = repo_root / "scripts" / "download_nllb.py"
+    verify_downloads = repo_root / "scripts" / "verify_downloads.py"
+
+    legacy_config_base_dir = '/mnt/data/nlp_resources'
+    checks = [
+        ("config_file_exists", config_file.exists(), str(config_file)),
+        ("runtime_file_exists", runtime_file.exists(), str(runtime_file)),
+        ("download_all_script_exists", download_all.exists(), str(download_all)),
+        ("download_nllb_script_exists", download_nllb.exists(), str(download_nllb)),
+        ("verify_downloads_script_exists", verify_downloads.exists(), str(verify_downloads)),
+        ("canonical_base_dir_absolute", resolved_base.is_absolute(), str(resolved_base)),
+        ("hf_home_under_base_dir", Path(env["HF_HOME"]).is_relative_to(resolved_base), env["HF_HOME"]),
+        ("hf_datasets_cache_under_base_dir", Path(env["HF_DATASETS_CACHE"]).is_relative_to(resolved_base), env["HF_DATASETS_CACHE"]),
+        ("transformers_cache_under_base_dir", Path(env["TRANSFORMERS_CACHE"]).is_relative_to(resolved_base), env["TRANSFORMERS_CACHE"]),
+        ("legacy_config_base_dir_present", False, legacy_config_base_dir),
+    ]
+
+    adapter_policy_ready = all(
+        [
+            config_file.exists(),
+            runtime_file.exists(),
+            download_all.exists(),
+            download_nllb.exists(),
+            verify_downloads.exists(),
+            resolved_base.is_absolute(),
+        ]
+    )
+    repo_policy_ready = False
+
+    hints = [
+        "Use a user-selected BASE_DIR when available; otherwise default to ~/nlp_resources.",
+        "Keep datasets/, models/, cache/, and logs/ relative to the chosen base directory.",
+        "The sibling lowres-data repository still documents /mnt/data/nlp_resources in several places and needs an internal follow-up refactor.",
+    ]
+    commands = [
+        f"BASE_DIR={resolved_base} HF_DATASETS_CACHE={env['HF_DATASETS_CACHE']} HF_HOME={env['HF_HOME']} TRANSFORMERS_CACHE={env['TRANSFORMERS_CACHE']} python scripts/download_all.py --skip-llms",
+        f"BASE_DIR={resolved_base} HF_DATASETS_CACHE={env['HF_DATASETS_CACHE']} HF_HOME={env['HF_HOME']} TRANSFORMERS_CACHE={env['TRANSFORMERS_CACHE']} python scripts/verify_downloads.py",
+    ]
+
+    _render_readiness_report(
+        project_id=project.project_id,
+        repo_root=repo_root,
+        checks=checks,
+        ready_labels=[
+            ("adapter_policy_ready", adapter_policy_ready),
+            ("repo_policy_ready", repo_policy_ready),
+        ],
+        hints=hints,
+        commands=commands,
+    )
 
 
 @align_app.command("alignment-assets")

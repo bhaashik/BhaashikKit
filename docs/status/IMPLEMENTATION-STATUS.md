@@ -25,8 +25,12 @@ status summaries.
 - `bhaashikkit-cli` package exists
 - adapter CLI wrappers now exist for:
   - `bk-align`
+  - `bk-lowres-data`
   - `bk-morph`
   - `bk-py-client`
+- `bk-lowres-data` now exposes storage-asset discovery, canonical base-dir
+  resolution, wrapped download/verification commands, and artifact-policy
+  readiness reporting for the heavy data/model acquisition project
 - `bk-align` now exposes alignment asset discovery for examples, notebooks,
   install/test docs, and representative `A3.final` outputs
 - `bk-align` now exposes project-focused dry-run workflow helpers for the

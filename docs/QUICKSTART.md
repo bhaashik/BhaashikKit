@@ -51,6 +51,11 @@ bk-align workflow-readiness --probe
 bk-align core-readiness
 bk-align neural-readiness
 bk-align refinement-readiness --probe
+bk-lowres-data storage-assets
+bk-lowres-data resolve-base-dir
+bk-lowres-data download-all
+bk-lowres-data download-nllb --models nllb-200-1.3B
+bk-lowres-data artifact-readiness
 bk-align checklist
 bk-morph show
 bk-morph monodix-assets

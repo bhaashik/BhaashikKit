@@ -5,6 +5,7 @@ The general CLI entrypoint is `bk`.
 Adapter entrypoints currently exposed:
 
 - `bk-align`
+- `bk-lowres-data`
 - `bk-morph`
 - `bk-py-client`
 
@@ -51,6 +52,14 @@ bk-align core-readiness
 bk-align neural-readiness
 bk-align refinement-readiness --probe
 bk-align checklist
+bk-lowres-data show
+bk-lowres-data storage-assets
+bk-lowres-data resolve-base-dir
+bk-lowres-data download-all
+bk-lowres-data download-nllb --models nllb-200-1.3B
+bk-lowres-data verify-downloads
+bk-lowres-data artifact-readiness
+bk-lowres-data checklist
 bk-morph show
 bk-morph doctor
 bk-morph monodix-assets
@@ -99,6 +108,18 @@ CLI and SSF integration path.
 `bk-align refinement-readiness` narrow that report to the most actionable slices
 and distinguish missing core package imports such as `sortedcontainers` from
 neural extras or SSF integration gaps.
+
+`bk-lowres-data storage-assets` surfaces the config, runtime helper, and
+download/verification scripts that currently define heavy artifact acquisition.
+`bk-lowres-data resolve-base-dir` renders the canonical BhaashikKit heavy-data
+layout for one base directory, and `bk-lowres-data download-all`,
+`bk-lowres-data download-nllb`, and `bk-lowres-data verify-downloads` wrap the
+native lowres-data scripts with explicit `BASE_DIR`, `HF_DATASETS_CACHE`,
+`HF_HOME`, and `TRANSFORMERS_CACHE` environment values. BhaashikKit now treats
+`~/nlp_resources` as the default base directory unless the user overrides it,
+and `bk-lowres-data artifact-readiness` reports the remaining policy gap between
+that BhaashikKit convention and the sibling repository's legacy `/mnt/data`
+documentation/config defaults.
 
 `bk-morph monodix-assets` is the current BhaashikKit-facing bridge for the
 offline Apertium pipeline. It surfaces:

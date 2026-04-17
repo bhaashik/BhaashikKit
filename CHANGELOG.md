@@ -8,8 +8,14 @@ All notable changes to BhaashikKit are recorded here.
 
 - adapter CLI entrypoints for assimilated projects:
   - `bk-align`
+  - `bk-lowres-data`
   - `bk-morph`
   - `bk-py-client`
+- `bk-lowres-data storage-assets`, `resolve-base-dir`, `download-all`,
+  `download-nllb`, `verify-downloads`, and `artifact-readiness` as the first
+  heavy-artifact-owner adapter surface
+- home-directory default heavy-data policy in BhaashikKit for lowres-data,
+  replacing any assumption that `/mnt/data` should be canonical
 - `bk-align alignment-assets` to surface the sibling alignment repository's
   examples, notebooks, install/test docs, and representative `A3.final` outputs
 - `bk-align sentence-demo` and `bk-align file-demo` as project-focused wrappers

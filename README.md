@@ -22,6 +22,7 @@ Current implementation scope:
   persisted environment state, install-run history, and combined status views
 - adapter CLI entrypoints for selected assimilated projects:
   - `bk-align`
+  - `bk-lowres-data`
   - `bk-morph`
   - `bk-py-client`
 - adapter assimilation auditing through `bk adapter-audit`
@@ -108,6 +109,7 @@ The `bk` CLI currently supports:
 Project adapter CLIs currently exposed:
 
 - `bk-align`
+- `bk-lowres-data`
 - `bk-morph`
 - `bk-py-client`
 
@@ -123,6 +125,15 @@ readiness paths are visible from BhaashikKit as well. It now also exposes split
 `bk-align core-readiness`, `bk-align neural-readiness`, and
 `bk-align refinement-readiness` views so missing core package dependencies are
 distinguished from neural-model or SSF-bootstrap gaps.
+
+For `bk-lowres-data`, BhaashikKit now treats `NLPLowResLangDataCollection` as
+the first heavy-artifact owner adapter. It exposes `bk-lowres-data storage-assets`,
+`bk-lowres-data resolve-base-dir`, `bk-lowres-data download-all`,
+`bk-lowres-data download-nllb`, `bk-lowres-data verify-downloads`, and
+`bk-lowres-data artifact-readiness`. The BhaashikKit-side policy is now explicit:
+do not hardcode `/mnt/data`-style roots; use a user-provided base directory when
+available, and otherwise default to `~/nlp_resources`, keeping datasets, models,
+cache, and logs relative to that base.
 
 For `bk-morph`, BhaashikKit now treats the sibling Java `ApertiumDataCreator`
 primarily as an upstream offline artifact producer rather than as a fully
