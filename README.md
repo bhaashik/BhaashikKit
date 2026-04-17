@@ -130,7 +130,8 @@ For `bk-lowres-data`, BhaashikKit now treats `NLPLowResLangDataCollection` as
 the first heavy-artifact owner adapter. It exposes `bk-lowres-data storage-assets`,
 `bk-lowres-data resolve-base-dir`, `bk-lowres-data download-all`,
 `bk-lowres-data download-nllb`, `bk-lowres-data verify-downloads`, and
-`bk-lowres-data artifact-readiness`, and `bk-lowres-data consumer-alignment`.
+`bk-lowres-data artifact-inventory`, `bk-lowres-data artifact-readiness`, and
+`bk-lowres-data consumer-alignment`.
 The BhaashikKit-side policy is now explicit:
 do not hardcode `/mnt/data`-style roots; use a user-provided base directory when
 available, and otherwise default to `~/nlp_resources`, keeping datasets, models,
@@ -169,7 +170,8 @@ workspace-aware `PYTHONPATH` so sibling `BhaashikSSFPyAPI` and `BhaashikPyAlign`
 checkouts work directly from the shared repository layout. It now also exposes
 `bk-py-client lowres-data-readiness` so the UI layer can report whether it is
 aligned with the same shared `BHAASHIK_LOWRES_DATA_ROOT` used by the heavy
-data/model consumer repos.
+data/model consumer repos and whether the canonical lowres-data
+`artifact_inventory.json` is available for UI-facing discovery.
 
 Adapter and project-integration status can now be reviewed across the registry
 through `bk adapter-audit`, while each adapter `checklist` command emits

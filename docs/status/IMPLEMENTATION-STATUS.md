@@ -31,6 +31,8 @@ status summaries.
 - `bk-lowres-data` now exposes storage-asset discovery, canonical base-dir
   resolution, wrapped download/verification commands, and artifact-policy
   readiness reporting for the heavy data/model acquisition project
+- `bk-lowres-data` now also exposes artifact-inventory generation so sibling
+  consumer repos can inspect a canonical shared-root snapshot
 - `bk-lowres-data` now also exposes consumer-alignment reporting across the
   shared heavy-artifact consumer repos
 - `bk-align` now exposes alignment asset discovery for examples, notebooks,

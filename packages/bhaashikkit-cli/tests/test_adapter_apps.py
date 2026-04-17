@@ -29,6 +29,7 @@ def test_lowres_data_adapter_storage_assets_surface_download_scripts() -> None:
     assert "download_all_script_exists: True" in result.stdout
     assert "download_nllb_script_exists: True" in result.stdout
     assert "verify_downloads_script_exists: True" in result.stdout
+    assert "artifact_inventory_script_exists: True" in result.stdout
     assert "legacy_config_base_dir: /mnt/data/nlp_resources" in result.stdout
 
 
@@ -71,10 +72,20 @@ def test_lowres_data_adapter_artifact_readiness_reports_policy_alignment() -> No
     assert "project_id: lowres-data" in result.stdout
     assert "adapter_policy_ready: True" in result.stdout
     assert "repo_policy_ready: True" in result.stdout
+    assert "artifact_inventory_script_exists: True" in result.stdout
     assert "legacy_config_base_dir_present: False (/mnt/data/nlp_resources)" in result.stdout
     assert "Treat NLPLowResLangDataCollection as the canonical owner for shared downloaded corpora and models." in result.stdout
     assert "hint_count:" in result.stdout
     assert "command_count:" in result.stdout
+
+
+def test_lowres_data_adapter_artifact_inventory_dry_run() -> None:
+    result = runner.invoke(lowres_data_app, ["artifact-inventory", "--pretty"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "python scripts/generate_artifact_inventory.py --pretty" in result.stdout
+    assert f"BHAASHIK_LOWRES_DATA_ROOT={Path.home() / 'nlp_resources'}" in result.stdout
 
 
 def test_lowres_data_adapter_consumer_alignment_reports_declared_consumers() -> None:
@@ -85,7 +96,9 @@ def test_lowres_data_adapter_consumer_alignment_reports_declared_consumers() -> 
     assert "py_client_repo_exists: True" in result.stdout
     assert "lrl_trans_repo_exists: True" in result.stdout
     assert "bilingual_embeddings_repo_exists: True" in result.stdout
+    assert "artifact_inventory_script_exists: True" in result.stdout
     assert "consumers_declared: True" in result.stdout
+    assert "bk-lowres-data artifact-inventory" in result.stdout
     assert "bk-py-client lowres-data-readiness" in result.stdout
 
 
@@ -461,7 +474,8 @@ def test_py_client_adapter_lowres_data_readiness_reports_shared_root_alignment()
     assert "lrl_trans_repo_exists: True" in result.stdout
     assert "bilingual_embeddings_repo_exists: True" in result.stdout
     assert "integration_matrix_exists: True" in result.stdout
-    assert "lowres_data_ready: True" in result.stdout
+    assert "artifact_inventory_exists: False" in result.stdout
+    assert "lowres_data_ready: False" in result.stdout
     assert "BHAASHIK_LOWRES_DATA_ROOT" in result.stdout
 
 

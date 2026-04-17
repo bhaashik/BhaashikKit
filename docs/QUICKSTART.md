@@ -55,6 +55,7 @@ bk-lowres-data storage-assets
 bk-lowres-data resolve-base-dir
 bk-lowres-data download-all
 bk-lowres-data download-nllb --models nllb-200-1.3B
+bk-lowres-data artifact-inventory
 bk-lowres-data artifact-readiness
 bk-lowres-data consumer-alignment
 bk-align checklist

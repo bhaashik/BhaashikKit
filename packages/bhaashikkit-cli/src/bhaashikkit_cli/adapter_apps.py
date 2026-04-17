@@ -482,6 +482,7 @@ def lowres_data_storage_assets(
     download_all = repo_root / "scripts" / "download_all.py"
     download_nllb = repo_root / "scripts" / "download_nllb.py"
     verify_downloads = repo_root / "scripts" / "verify_downloads.py"
+    artifact_inventory = repo_root / "scripts" / "generate_artifact_inventory.py"
     monitor_downloads = repo_root / "scripts" / "monitor_downloads.py"
     legacy_base_dir = "/mnt/data/nlp_resources"
     default_base_dir = _lowres_data_base_dir()
@@ -499,6 +500,8 @@ def lowres_data_storage_assets(
         f"download_nllb_script_exists: {download_nllb.exists()}",
         f"verify_downloads_script: {verify_downloads}",
         f"verify_downloads_script_exists: {verify_downloads.exists()}",
+        f"artifact_inventory_script: {artifact_inventory}",
+        f"artifact_inventory_script_exists: {artifact_inventory.exists()}",
         f"monitor_downloads_script: {monitor_downloads}",
         f"monitor_downloads_script_exists: {monitor_downloads.exists()}",
         f"legacy_config_base_dir: {legacy_base_dir}",
@@ -651,6 +654,50 @@ def lowres_data_verify_downloads(
     )
 
 
+@lowres_data_app.command("artifact-inventory")
+def lowres_data_artifact_inventory(
+    output: Path | None = typer.Option(
+        None,
+        "--output",
+        help="Optional output JSON path. Defaults to $BASE_DIR/logs/artifact_inventory.json.",
+    ),
+    pretty: bool = typer.Option(
+        False,
+        "--pretty",
+        help="Pretty-print the inventory to stdout in addition to writing the file.",
+    ),
+    base_dir: Path | None = typer.Option(
+        None,
+        "--base-dir",
+        help="Base directory for datasets, models, and caches. Defaults to ~/nlp_resources.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the inventory command instead of only printing it.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the shared artifact-inventory generator."""
+    project = _load_project("lowres-data", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    argv = ["python", "scripts/generate_artifact_inventory.py"]
+    if output:
+        argv.extend(["--output", str(output)])
+    if pretty:
+        argv.append("--pretty")
+    _run_project_command(
+        repo_root=repo_root,
+        argv=argv,
+        execute=execute,
+        env=_lowres_data_runtime_env(base_dir),
+    )
+
+
 @lowres_data_app.command("artifact-readiness")
 def lowres_data_artifact_readiness(
     base_dir: Path | None = typer.Option(
@@ -675,6 +722,7 @@ def lowres_data_artifact_readiness(
     download_all = repo_root / "scripts" / "download_all.py"
     download_nllb = repo_root / "scripts" / "download_nllb.py"
     verify_downloads = repo_root / "scripts" / "verify_downloads.py"
+    artifact_inventory = repo_root / "scripts" / "generate_artifact_inventory.py"
 
     legacy_config_base_dir = '/mnt/data/nlp_resources'
     checks = [
@@ -683,6 +731,7 @@ def lowres_data_artifact_readiness(
         ("download_all_script_exists", download_all.exists(), str(download_all)),
         ("download_nllb_script_exists", download_nllb.exists(), str(download_nllb)),
         ("verify_downloads_script_exists", verify_downloads.exists(), str(verify_downloads)),
+        ("artifact_inventory_script_exists", artifact_inventory.exists(), str(artifact_inventory)),
         ("canonical_base_dir_absolute", resolved_base.is_absolute(), str(resolved_base)),
         ("hf_home_under_base_dir", Path(env["HF_HOME"]).is_relative_to(resolved_base), env["HF_HOME"]),
         ("hf_datasets_cache_under_base_dir", Path(env["HF_DATASETS_CACHE"]).is_relative_to(resolved_base), env["HF_DATASETS_CACHE"]),
@@ -697,6 +746,7 @@ def lowres_data_artifact_readiness(
             download_all.exists(),
             download_nllb.exists(),
             verify_downloads.exists(),
+            artifact_inventory.exists(),
             resolved_base.is_absolute(),
         ]
     )
@@ -706,10 +756,12 @@ def lowres_data_artifact_readiness(
         "Use a user-selected BASE_DIR when available; otherwise default to ~/nlp_resources.",
         "Keep BHAASHIK_LOWRES_DATA_ROOT aligned with BASE_DIR unless you intentionally consume a different shared download root.",
         "Treat NLPLowResLangDataCollection as the canonical owner for shared downloaded corpora and models.",
+        "Publish $BASE_DIR/logs/artifact_inventory.json so sibling consumers can inspect shared artifact state without duplicating discovery logic.",
     ]
     commands = [
         f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} HF_DATASETS_CACHE={env['HF_DATASETS_CACHE']} HF_HOME={env['HF_HOME']} TRANSFORMERS_CACHE={env['TRANSFORMERS_CACHE']} python scripts/download_all.py --skip-llms",
         f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} HF_DATASETS_CACHE={env['HF_DATASETS_CACHE']} HF_HOME={env['HF_HOME']} TRANSFORMERS_CACHE={env['TRANSFORMERS_CACHE']} python scripts/verify_downloads.py",
+        f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} HF_DATASETS_CACHE={env['HF_DATASETS_CACHE']} HF_HOME={env['HF_HOME']} TRANSFORMERS_CACHE={env['TRANSFORMERS_CACHE']} python scripts/generate_artifact_inventory.py",
     ]
 
     _render_readiness_report(
@@ -752,6 +804,11 @@ def lowres_data_consumer_alignment(
         ("lrl_trans_repo_exists", lrl_trans_root.exists(), str(lrl_trans_root)),
         ("bilingual_embeddings_repo_exists", bilingual_root.exists(), str(bilingual_root)),
         (
+            "artifact_inventory_script_exists",
+            (repo_root / "scripts" / "generate_artifact_inventory.py").exists(),
+            str(repo_root / "scripts" / "generate_artifact_inventory.py"),
+        ),
+        (
             "py_client_integration_matrix_exists",
             (py_client_root / "docs" / "architecture" / "integration-matrix.md").exists(),
             str(py_client_root / "docs" / "architecture" / "integration-matrix.md"),
@@ -772,6 +829,7 @@ def lowres_data_consumer_alignment(
             py_client_root.exists(),
             lrl_trans_root.exists(),
             bilingual_root.exists(),
+            (repo_root / "scripts" / "generate_artifact_inventory.py").exists(),
             (py_client_root / "docs" / "architecture" / "integration-matrix.md").exists(),
             (lrl_trans_root / ".env.example").exists(),
             (bilingual_root / "setup_project.py").exists(),
@@ -780,10 +838,12 @@ def lowres_data_consumer_alignment(
     hints = [
         "Keep NLPLowResLangDataCollection as the owner of shared downloaded corpora/models.",
         "Point consumer repos at the same BHAASHIK_LOWRES_DATA_ROOT to avoid duplicate downloads.",
+        "Publish and inspect artifact_inventory.json so consumers can discover shared resources from one canonical snapshot.",
         "Use repo-local paths only for derived outputs such as checkpoints, embeddings, reports, and packaged UI assets.",
     ]
     commands = [
         f"bk-lowres-data resolve-base-dir --base-dir {resolved_base}",
+        f"bk-lowres-data artifact-inventory --base-dir {resolved_base}",
         f"bk-py-client lowres-data-readiness --base-dir {resolved_base}",
     ]
     _render_readiness_report(
@@ -1914,6 +1974,7 @@ def py_client_lowres_data_readiness(
     bilingual_repo = (repo_root.parent / "BilingualEmbeddings").resolve()
     integration_matrix = repo_root / "docs" / "architecture" / "integration-matrix.md"
     env = _lowres_data_runtime_env(resolved_base)
+    artifact_inventory = lowres_repo / "logs" / "artifact_inventory.json"
 
     checks = [
         ("canonical_root_absolute", resolved_base.is_absolute(), str(resolved_base)),
@@ -1921,6 +1982,7 @@ def py_client_lowres_data_readiness(
         ("lrl_trans_repo_exists", lrl_trans_repo.exists(), str(lrl_trans_repo)),
         ("bilingual_embeddings_repo_exists", bilingual_repo.exists(), str(bilingual_repo)),
         ("integration_matrix_exists", integration_matrix.exists(), str(integration_matrix)),
+        ("artifact_inventory_exists", artifact_inventory.exists(), str(artifact_inventory)),
         ("hf_home_under_base_dir", Path(env["HF_HOME"]).is_relative_to(resolved_base), env["HF_HOME"]),
         (
             "transformers_cache_under_base_dir",
@@ -1935,14 +1997,17 @@ def py_client_lowres_data_readiness(
             lrl_trans_repo.exists(),
             bilingual_repo.exists(),
             integration_matrix.exists(),
+            artifact_inventory.exists(),
         ]
     )
     hints = [
         "Use BHAASHIK_LOWRES_DATA_ROOT to point UI-facing integrations at the same shared downloader root used by lowres-data.",
         "Keep PyClient packaging assets repo-local; consume only shared corpora/models from the canonical lowres-data root.",
+        "Prefer the canonical artifact_inventory.json from NLPLowResLangDataCollection when presenting shared dataset/model availability in UI workflows.",
         "Use subprocess adapters for heavy translation and embeddings workflows rather than duplicating their downloads inside PyClient.",
     ]
     commands = [
+        f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-lowres-data artifact-inventory --base-dir {resolved_base} --execute",
         f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-lowres-data verify-downloads --base-dir {resolved_base}",
         f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-py-client launch-readiness",
     ]

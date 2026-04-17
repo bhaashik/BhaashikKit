@@ -58,6 +58,7 @@ bk-lowres-data resolve-base-dir
 bk-lowres-data download-all
 bk-lowres-data download-nllb --models nllb-200-1.3B
 bk-lowres-data verify-downloads
+bk-lowres-data artifact-inventory
 bk-lowres-data artifact-readiness
 bk-lowres-data consumer-alignment
 bk-lowres-data checklist
@@ -115,9 +116,10 @@ neural extras or SSF integration gaps.
 download/verification scripts that currently define heavy artifact acquisition.
 `bk-lowres-data resolve-base-dir` renders the canonical BhaashikKit heavy-data
 layout for one base directory, and `bk-lowres-data download-all`,
-`bk-lowres-data download-nllb`, and `bk-lowres-data verify-downloads` wrap the
-native lowres-data scripts with explicit `BASE_DIR`, `HF_DATASETS_CACHE`,
-`HF_HOME`, and `TRANSFORMERS_CACHE` environment values. BhaashikKit now treats
+`bk-lowres-data download-nllb`, `bk-lowres-data verify-downloads`, and
+`bk-lowres-data artifact-inventory` wrap the native lowres-data scripts with
+explicit `BASE_DIR`, `HF_DATASETS_CACHE`, `HF_HOME`, and
+`TRANSFORMERS_CACHE` environment values. BhaashikKit now treats
 `~/nlp_resources` as the default base directory unless the user overrides it,
 and `bk-lowres-data artifact-readiness` reports whether that convention is
 aligned with the sibling repository state. `bk-lowres-data consumer-alignment`
@@ -205,7 +207,8 @@ reported more accurately, and it now emits concrete next commands such as
 `bk-py-client lowres-data-readiness` reports whether the UI-facing repo is
 aligned with the same shared `BHAASHIK_LOWRES_DATA_ROOT` policy used by
 `NLPLowResLangDataCollection`, `BhaashikLowsResLangTrans`, and
-`BilingualEmbeddings`.
+`BilingualEmbeddings`, and whether the canonical lowres-data
+`artifact_inventory.json` is available for shared-resource discovery.
 
 `checklist` on each adapter reports a compact assimilation status view over
 repository presence, adapter declaration, native commands, profile alignment,

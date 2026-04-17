@@ -12,7 +12,8 @@ All notable changes to BhaashikKit are recorded here.
   - `bk-morph`
   - `bk-py-client`
 - `bk-lowres-data storage-assets`, `resolve-base-dir`, `download-all`,
-  `download-nllb`, `verify-downloads`, `artifact-readiness`, and
+  `download-nllb`, `verify-downloads`, `artifact-inventory`,
+  `artifact-readiness`, and
   `consumer-alignment` as the first heavy-artifact-owner adapter surface
 - home-directory default heavy-data policy in BhaashikKit for lowres-data,
   replacing any assumption that `/mnt/data` should be canonical
