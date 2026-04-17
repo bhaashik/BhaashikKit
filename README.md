@@ -116,7 +116,10 @@ key examples, notebooks, install/test docs, and sample `A3.final` outputs
 through `bk-align alignment-assets`. It also now exposes project-focused dry-run
 workflow helpers such as `bk-align sentence-demo` and `bk-align file-demo`,
 which mirror the documented `bhaashik-align` sentence and file workflows from
-the repository checkout.
+the repository checkout. It now also exposes `bk-align tokenize-demo`,
+`bk-align dir-demo`, `bk-align refine-demo`, and `bk-align workflow-readiness`
+so the tokenization, directory alignment, SSF-backed refinement, and dependency
+readiness paths are visible from BhaashikKit as well.
 
 For `bk-morph`, BhaashikKit now treats the sibling Java `ApertiumDataCreator`
 primarily as an upstream offline artifact producer rather than as a fully

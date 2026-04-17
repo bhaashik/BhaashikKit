@@ -14,6 +14,10 @@ All notable changes to BhaashikKit are recorded here.
   examples, notebooks, install/test docs, and representative `A3.final` outputs
 - `bk-align sentence-demo` and `bk-align file-demo` as project-focused wrappers
   over the documented `bhaashik-align` sentence and file workflows
+- `bk-align tokenize-demo`, `bk-align dir-demo`, and `bk-align refine-demo`
+  as wrappers over the documented tokenization, directory, and refinement flows
+- `bk-align workflow-readiness` as a dependency and integration preflight report
+  for neural, statistical, Indic-tokenization, and SSF-backed workflows
 - `bk-morph monodix-assets` to surface the offline monodix inputs, parity
   reports, and sibling `ApertiumDataCreator` output references
 - `bk-morph build-template-monodix` and `bk-morph validate-reference-dix`

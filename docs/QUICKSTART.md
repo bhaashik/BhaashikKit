@@ -43,6 +43,11 @@ bk-align show
 bk-align alignment-assets
 bk-align sentence-demo
 bk-align file-demo
+bk-align tokenize-demo
+bk-align dir-demo
+bk-align refine-demo
+bk-align workflow-readiness
+bk-align workflow-readiness --probe
 bk-align checklist
 bk-morph show
 bk-morph monodix-assets

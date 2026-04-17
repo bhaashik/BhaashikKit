@@ -54,6 +54,70 @@ def test_align_adapter_file_demo_dry_run() -> None:
     assert "env: PYTHONPATH=." in result.stdout
 
 
+def test_align_adapter_tokenize_demo_dry_run() -> None:
+    result = runner.invoke(align_app, ["tokenize-demo"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "tokenize --src-dir data/eng --tgt-dir data/fra --src-lang eng --tgt-lang fra" in result.stdout
+    assert "--tokenizer whitespace --verbose --dry-run" in result.stdout
+    assert "env: PYTHONPATH=." in result.stdout
+    assert "BhaashikSSFPyAPI/src" in result.stdout
+
+
+def test_align_adapter_dir_demo_dry_run() -> None:
+    result = runner.invoke(align_app, ["dir-demo"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "dir --src-dir data/eng --tgt-dir data/fra --output-root output --src-lang eng --tgt-lang fra" in result.stdout
+    assert "--verbose --dry-run" in result.stdout
+    assert "env: PYTHONPATH=." in result.stdout
+    assert "BhaashikSSFPyAPI/src" in result.stdout
+
+
+def test_align_adapter_refine_demo_dry_run() -> None:
+    result = runner.invoke(align_app, ["refine-demo"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "refine --alignment-file output/hindi_bhojpuri.A3.final" in result.stdout
+    assert "--output-file output/hindi_bhojpuri.refined.A3.final" in result.stdout
+    assert "../BhaashikSSFPyAPI/tests/data/simple_sentence.ssf" in result.stdout
+    assert "env: PYTHONPATH=." in result.stdout
+    assert "BhaashikSSFPyAPI/src" in result.stdout
+
+
+def test_align_adapter_workflow_readiness_reports_dependency_state() -> None:
+    result = runner.invoke(align_app, ["workflow-readiness"])
+
+    assert result.exit_code == 0
+    assert "project_id: align" in result.stdout
+    assert "cli_entry_exists: True" in result.stdout
+    assert "usage_doc_exists: True" in result.stdout
+    assert "install_doc_exists: True" in result.stdout
+    assert "environment_yml_exists: True" in result.stdout
+    assert "environment_minimal_yml_exists: True" in result.stdout
+    assert "sibling_ssf_repo_exists: True" in result.stdout
+    assert "module_torch:" in result.stdout
+    assert "module_transformers:" in result.stdout
+    assert "module_awesome_align:" in result.stdout
+    assert "module_indicnlp:" in result.stdout
+    assert "core_ready: True" in result.stdout
+    assert "hint_count:" in result.stdout
+    assert "command_count:" in result.stdout
+
+
+def test_align_adapter_workflow_readiness_probe_reports_probe_checks() -> None:
+    result = runner.invoke(align_app, ["workflow-readiness", "--probe"])
+
+    assert result.exit_code == 0
+    assert "cli_probe_ok:" in result.stdout
+    assert "refine_probe_ok:" in result.stdout
+    assert "hint_count:" in result.stdout
+    assert "command_count:" in result.stdout
+
+
 def test_align_adapter_checklist_reports_ok_status() -> None:
     result = runner.invoke(align_app, ["checklist"])
 

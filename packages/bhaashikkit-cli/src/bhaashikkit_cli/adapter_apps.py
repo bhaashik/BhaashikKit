@@ -147,6 +147,16 @@ def _py_client_workspace_env(repo_root: Path) -> dict[str, str]:
     return {"PYTHONPATH": os.pathsep.join(pythonpath_entries)}
 
 
+def _align_workspace_env(repo_root: Path) -> dict[str, str]:
+    pythonpath_entries = [str(Path("."))]
+
+    ssf_src = (repo_root.parent / "BhaashikSSFPyAPI" / "src").resolve()
+    if ssf_src.exists():
+        pythonpath_entries.append(str(ssf_src))
+
+    return {"PYTHONPATH": os.pathsep.join(pythonpath_entries)}
+
+
 def _python_module_available(module_name: str) -> bool:
     return importlib.util.find_spec(module_name) is not None
 
@@ -512,7 +522,7 @@ def align_sentence_demo(
         repo_root=repo_root,
         argv=["python", "-m", "bhaashik.align.cli", "sentence", "--src", src, "--tgt", tgt],
         execute=execute,
-        env={"PYTHONPATH": "."},
+        env=_align_workspace_env(repo_root),
     )
 
 
@@ -566,7 +576,313 @@ def align_file_demo(
             str(output_dir),
         ],
         execute=execute,
-        env={"PYTHONPATH": "."},
+        env=_align_workspace_env(repo_root),
+    )
+
+
+@align_app.command("tokenize-demo")
+def align_tokenize_demo(
+    src_dir: Path = typer.Option(
+        Path("data/eng"),
+        "--src-dir",
+        help="Source directory root relative to the Align repository.",
+    ),
+    tgt_dir: Path = typer.Option(
+        Path("data/fra"),
+        "--tgt-dir",
+        help="Target directory root relative to the Align repository.",
+    ),
+    src_lang: str = typer.Option(
+        "eng",
+        "--src-lang",
+        help="Source language code.",
+    ),
+    tgt_lang: str = typer.Option(
+        "fra",
+        "--tgt-lang",
+        help="Target language code.",
+    ),
+    tokenizer: str = typer.Option(
+        "whitespace",
+        "--tokenizer",
+        help="Tokenizer choice to render.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the tokenize command instead of only printing it.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the documented tokenization workflow."""
+    project = _load_project("align", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        argv=[
+            "python",
+            "-m",
+            "bhaashik.align.cli",
+            "tokenize",
+            "--src-dir",
+            str(src_dir),
+            "--tgt-dir",
+            str(tgt_dir),
+            "--src-lang",
+            src_lang,
+            "--tgt-lang",
+            tgt_lang,
+            "--tokenizer",
+            tokenizer,
+            "--verbose",
+            "--dry-run",
+        ],
+        execute=execute,
+        env=_align_workspace_env(repo_root),
+    )
+
+
+@align_app.command("dir-demo")
+def align_dir_demo(
+    src_dir: Path = typer.Option(
+        Path("data/eng"),
+        "--src-dir",
+        help="Source directory root relative to the Align repository.",
+    ),
+    tgt_dir: Path = typer.Option(
+        Path("data/fra"),
+        "--tgt-dir",
+        help="Target directory root relative to the Align repository.",
+    ),
+    output_root: Path = typer.Option(
+        Path("output"),
+        "--output-root",
+        help="Output root relative to the Align repository.",
+    ),
+    src_lang: str = typer.Option(
+        "eng",
+        "--src-lang",
+        help="Source language code.",
+    ),
+    tgt_lang: str = typer.Option(
+        "fra",
+        "--tgt-lang",
+        help="Target language code.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the directory alignment command instead of only printing it.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the documented directory-alignment workflow."""
+    project = _load_project("align", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        argv=[
+            "python",
+            "-m",
+            "bhaashik.align.cli",
+            "dir",
+            "--src-dir",
+            str(src_dir),
+            "--tgt-dir",
+            str(tgt_dir),
+            "--output-root",
+            str(output_root),
+            "--src-lang",
+            src_lang,
+            "--tgt-lang",
+            tgt_lang,
+            "--verbose",
+            "--dry-run",
+        ],
+        execute=execute,
+        env=_align_workspace_env(repo_root),
+    )
+
+
+@align_app.command("refine-demo")
+def align_refine_demo(
+    alignment_file: Path = typer.Option(
+        Path("output/hindi_bhojpuri.A3.final"),
+        "--alignment-file",
+        help="Input A3.final file relative to the Align repository.",
+    ),
+    output_file: Path = typer.Option(
+        Path("output/hindi_bhojpuri.refined.A3.final"),
+        "--output-file",
+        help="Output refined A3.final file relative to the Align repository.",
+    ),
+    src_treebank: Path = typer.Option(
+        Path("../BhaashikSSFPyAPI/tests/data/simple_sentence.ssf"),
+        "--src-treebank",
+        help="Source SSF treebank path relative to the Align repository.",
+    ),
+    tgt_treebank: Path = typer.Option(
+        Path("../BhaashikSSFPyAPI/tests/data/simple_sentence.ssf"),
+        "--tgt-treebank",
+        help="Target SSF treebank path relative to the Align repository.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the refinement command instead of only printing it.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the alignment-refinement workflow against SSF treebanks."""
+    project = _load_project("align", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        argv=[
+            "python",
+            "-m",
+            "bhaashik.align.cli",
+            "refine",
+            "--alignment-file",
+            str(alignment_file),
+            "--output-file",
+            str(output_file),
+            "--src-treebank",
+            str(src_treebank),
+            "--tgt-treebank",
+            str(tgt_treebank),
+            "--matching-strategy",
+            "line_number",
+            "--verbose",
+        ],
+        execute=execute,
+        env=_align_workspace_env(repo_root),
+    )
+
+
+@align_app.command("workflow-readiness")
+def align_workflow_readiness(
+    probe: bool = typer.Option(
+        False,
+        "--probe",
+        help="Run lightweight import probes in addition to static checks.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Report whether the current Align checkout looks ready for core workflows."""
+    project = _load_project("align", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+
+    cli_entry = repo_root / "bhaashik" / "align" / "cli.py"
+    usage_doc = repo_root / "USAGE.md"
+    install_doc = repo_root / "INSTALL.md"
+    environment_yml = repo_root / "environment.yml"
+    environment_minimal_yml = repo_root / "environment-minimal.yml"
+    examples_dir = repo_root / "examples"
+    sample_output = repo_root / "output" / "hindi_bhojpuri.A3.final"
+    ssf_repo = (repo_root.parent / "BhaashikSSFPyAPI").resolve()
+    ssf_src = ssf_repo / "src"
+    python_tool = shutil.which("python")
+    fast_align_tool = shutil.which("fast_align") or os.environ.get("FAST_ALIGN_BIN")
+    torch_module = _python_module_available("torch")
+    transformers_module = _python_module_available("transformers")
+    awesome_align_module = _python_module_available("awesome_align")
+    indicnlp_module = _python_module_available("indicnlp")
+
+    checks = [
+        ("cli_entry_exists", cli_entry.exists(), str(cli_entry)),
+        ("usage_doc_exists", usage_doc.exists(), str(usage_doc)),
+        ("install_doc_exists", install_doc.exists(), str(install_doc)),
+        ("environment_yml_exists", environment_yml.exists(), str(environment_yml)),
+        ("environment_minimal_yml_exists", environment_minimal_yml.exists(), str(environment_minimal_yml)),
+        ("examples_dir_exists", examples_dir.exists(), str(examples_dir)),
+        ("sample_output_exists", sample_output.exists(), str(sample_output)),
+        ("sibling_ssf_repo_exists", ssf_repo.exists(), str(ssf_repo)),
+        ("sibling_ssf_src_exists", ssf_src.exists(), str(ssf_src)),
+        ("tool_python", python_tool is not None, python_tool or "not found on PATH"),
+        ("tool_fast_align", bool(fast_align_tool), str(fast_align_tool or "not found on PATH or FAST_ALIGN_BIN")),
+        ("module_torch", torch_module, "importlib.util.find_spec('torch')"),
+        ("module_transformers", transformers_module, "importlib.util.find_spec('transformers')"),
+        ("module_awesome_align", awesome_align_module, "importlib.util.find_spec('awesome_align')"),
+        ("module_indicnlp", indicnlp_module, "importlib.util.find_spec('indicnlp')"),
+    ]
+
+    core_ready = all([cli_entry.exists(), usage_doc.exists(), install_doc.exists(), python_tool is not None])
+    neural_ready = all([core_ready, torch_module, transformers_module, awesome_align_module])
+    statistical_ready = all([core_ready, bool(fast_align_tool)])
+    refinement_ready = all([core_ready, ssf_repo.exists(), ssf_src.exists()])
+    indic_tokenization_ready = all([core_ready, indicnlp_module])
+
+    hints: list[str] = []
+    commands: list[str] = []
+    if not neural_ready:
+        hints.append("Install the neural alignment extras before relying on awesome-align workflows.")
+        commands.append("python -m pip install -e .[neural]")
+    if not indic_tokenization_ready:
+        hints.append("Install Indic NLP support before using indicnlp tokenization workflows.")
+        commands.append("python -m pip install -e .[indic]")
+    if not statistical_ready:
+        hints.append("Install or expose fast_align before relying on the statistical alignment workflow.")
+        commands.append("export FAST_ALIGN_BIN=/path/to/fast_align/build/fast_align")
+    if not refinement_ready:
+        hints.append("Ensure BhaashikSSFPyAPI is available for SSF-backed alignment refinement.")
+        commands.append("python -m pip install -e ../BhaashikSSFPyAPI")
+
+    if probe:
+        cli_probe_ok, cli_probe_detail = _probe_command(
+            repo_root=repo_root,
+            argv=["python", "-c", "import bhaashik.align.cli"],
+            env=_align_workspace_env(repo_root),
+        )
+        refine_probe_ok, refine_probe_detail = _probe_command(
+            repo_root=repo_root,
+            argv=[
+                "python",
+                "-c",
+                "from bhaashik_py_align.utils.treebank_loader import is_ssf_available; print(is_ssf_available())",
+            ],
+            env=_align_workspace_env(repo_root),
+        )
+        checks.extend(
+            [
+                ("cli_probe_ok", cli_probe_ok, cli_probe_detail),
+                ("refine_probe_ok", refine_probe_ok, refine_probe_detail),
+            ]
+        )
+        if not cli_probe_ok:
+            hints.append("Fix the checkout-local Python path so bhaashik.align.cli can be imported.")
+        if not refine_probe_ok:
+            hints.append("Fix the SSF bootstrap path so treebank_loader can see BhaashikSSFPyAPI.")
+
+    _render_readiness_report(
+        project_id=project.project_id,
+        repo_root=repo_root,
+        checks=checks,
+        ready_labels=[
+            ("core_ready", core_ready),
+            ("neural_ready", neural_ready),
+            ("statistical_ready", statistical_ready),
+            ("refinement_ready", refinement_ready),
+            ("indic_tokenization_ready", indic_tokenization_ready),
+        ],
+        hints=hints,
+        commands=commands,
     )
 
 

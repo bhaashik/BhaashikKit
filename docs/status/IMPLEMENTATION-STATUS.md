@@ -31,6 +31,9 @@ status summaries.
   install/test docs, and representative `A3.final` outputs
 - `bk-align` now exposes project-focused dry-run workflow helpers for the
   documented sentence and file alignment flows
+- `bk-align` now also exposes tokenize, directory-alignment, and refinement
+  workflow helpers plus readiness reporting for neural, statistical, Indic, and
+  SSF-backed alignment paths
 - `bk-morph` now exposes offline monodix asset and upstream Apertium output
   discovery for the Morph/Apertium workflow boundary
 - `bk-morph` now exposes project-focused execution helpers for template monodix

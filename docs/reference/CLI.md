@@ -42,6 +42,11 @@ bk-align doctor
 bk-align alignment-assets
 bk-align sentence-demo
 bk-align file-demo --src-file data/corpus.eng.tok --tgt-file data/corpus.fra.tok
+bk-align tokenize-demo --tokenizer indicnlp
+bk-align dir-demo --src-dir data/eng --tgt-dir data/fra --output-root output
+bk-align refine-demo --alignment-file output/hindi_bhojpuri.A3.final
+bk-align workflow-readiness
+bk-align workflow-readiness --probe
 bk-align checklist
 bk-morph show
 bk-morph doctor
@@ -79,6 +84,13 @@ notebooks, install/test docs, and representative `A3.final` outputs for the
 alignment project. `bk-align sentence-demo` and `bk-align file-demo` render or
 execute the documented `bhaashik-align` sentence and file workflows directly
 from the repository checkout.
+
+`bk-align tokenize-demo`, `bk-align dir-demo`, and `bk-align refine-demo`
+extend that adapter surface to the tokenization, nested-directory alignment, and
+SSF-backed refinement flows. `bk-align workflow-readiness` reports whether the
+current checkout looks ready for core, neural, statistical, Indic-tokenization,
+and refinement workflows, with optional lightweight `--probe` imports for the
+CLI and SSF integration path.
 
 `bk-morph monodix-assets` is the current BhaashikKit-facing bridge for the
 offline Apertium pipeline. It surfaces:
