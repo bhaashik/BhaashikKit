@@ -786,6 +786,61 @@ def align_workflow_readiness(
     ),
 ) -> None:
     """Report whether the current Align checkout looks ready for core workflows."""
+    _align_workflow_readiness(projects_dir=projects_dir, mode="all", probe=probe)
+
+
+@align_app.command("core-readiness")
+def align_core_readiness(
+    probe: bool = typer.Option(
+        False,
+        "--probe",
+        help="Run lightweight import probes in addition to static checks.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Report whether the current Align checkout looks ready for the core Python workflow."""
+    _align_workflow_readiness(projects_dir=projects_dir, mode="core", probe=probe)
+
+
+@align_app.command("neural-readiness")
+def align_neural_readiness(
+    probe: bool = typer.Option(
+        False,
+        "--probe",
+        help="Run lightweight import probes in addition to static checks.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Report whether the current Align checkout looks ready for neural alignment workflows."""
+    _align_workflow_readiness(projects_dir=projects_dir, mode="neural", probe=probe)
+
+
+@align_app.command("refinement-readiness")
+def align_refinement_readiness(
+    probe: bool = typer.Option(
+        False,
+        "--probe",
+        help="Run lightweight import probes in addition to static checks.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Report whether the current Align checkout looks ready for SSF-backed refinement workflows."""
+    _align_workflow_readiness(projects_dir=projects_dir, mode="refinement", probe=probe)
+
+
+def _align_workflow_readiness(*, projects_dir: Path | None, mode: str, probe: bool) -> None:
     project = _load_project("align", projects_dir=projects_dir)
     repo_root = _resolve_repo_path(project.repository_path)
 
@@ -800,6 +855,7 @@ def align_workflow_readiness(
     ssf_src = ssf_repo / "src"
     python_tool = shutil.which("python")
     fast_align_tool = shutil.which("fast_align") or os.environ.get("FAST_ALIGN_BIN")
+    sortedcontainers_module = _python_module_available("sortedcontainers")
     torch_module = _python_module_available("torch")
     transformers_module = _python_module_available("transformers")
     awesome_align_module = _python_module_available("awesome_align")
@@ -817,13 +873,22 @@ def align_workflow_readiness(
         ("sibling_ssf_src_exists", ssf_src.exists(), str(ssf_src)),
         ("tool_python", python_tool is not None, python_tool or "not found on PATH"),
         ("tool_fast_align", bool(fast_align_tool), str(fast_align_tool or "not found on PATH or FAST_ALIGN_BIN")),
+        ("module_sortedcontainers", sortedcontainers_module, "importlib.util.find_spec('sortedcontainers')"),
         ("module_torch", torch_module, "importlib.util.find_spec('torch')"),
         ("module_transformers", transformers_module, "importlib.util.find_spec('transformers')"),
         ("module_awesome_align", awesome_align_module, "importlib.util.find_spec('awesome_align')"),
         ("module_indicnlp", indicnlp_module, "importlib.util.find_spec('indicnlp')"),
     ]
 
-    core_ready = all([cli_entry.exists(), usage_doc.exists(), install_doc.exists(), python_tool is not None])
+    core_ready = all(
+        [
+            cli_entry.exists(),
+            usage_doc.exists(),
+            install_doc.exists(),
+            python_tool is not None,
+            sortedcontainers_module,
+        ]
+    )
     neural_ready = all([core_ready, torch_module, transformers_module, awesome_align_module])
     statistical_ready = all([core_ready, bool(fast_align_tool)])
     refinement_ready = all([core_ready, ssf_repo.exists(), ssf_src.exists()])
@@ -831,6 +896,9 @@ def align_workflow_readiness(
 
     hints: list[str] = []
     commands: list[str] = []
+    if not core_ready:
+        hints.append("Install the core Align package dependencies before relying on checkout-local imports.")
+        commands.append("python -m pip install -e .")
     if not neural_ready:
         hints.append("Install the neural alignment extras before relying on awesome-align workflows.")
         commands.append("python -m pip install -e .[neural]")
@@ -867,22 +935,91 @@ def align_workflow_readiness(
         )
         if not cli_probe_ok:
             hints.append("Fix the checkout-local Python path so bhaashik.align.cli can be imported.")
-        if not refine_probe_ok:
+        if not refine_probe_ok and "ModuleNotFoundError: No module named 'sortedcontainers'" in refine_probe_detail:
+            hints.append("Install the Align core dependency set so refinement imports can load sortedcontainers.")
+        elif not refine_probe_ok:
             hints.append("Fix the SSF bootstrap path so treebank_loader can see BhaashikSSFPyAPI.")
+
+    filtered_checks = checks
+    filtered_ready_labels = [
+        ("core_ready", core_ready),
+        ("neural_ready", neural_ready),
+        ("statistical_ready", statistical_ready),
+        ("refinement_ready", refinement_ready),
+        ("indic_tokenization_ready", indic_tokenization_ready),
+    ]
+    filtered_hints = hints
+    filtered_commands = commands
+
+    if mode == "core":
+        allowed = {
+            "cli_entry_exists",
+            "usage_doc_exists",
+            "install_doc_exists",
+            "environment_yml_exists",
+            "environment_minimal_yml_exists",
+            "tool_python",
+            "module_sortedcontainers",
+            "cli_probe_ok",
+        }
+        filtered_checks = [check for check in checks if check[0] in allowed]
+        filtered_ready_labels = [("core_ready", core_ready)]
+        filtered_hints = [
+            hint for hint in hints
+            if "core" in hint.lower() or "checkout-local Python path" in hint
+        ]
+        filtered_commands = [command for command in commands if command == "python -m pip install -e ."]
+    elif mode == "neural":
+        allowed = {
+            "cli_entry_exists",
+            "tool_python",
+            "module_sortedcontainers",
+            "module_torch",
+            "module_transformers",
+            "module_awesome_align",
+            "cli_probe_ok",
+        }
+        filtered_checks = [check for check in checks if check[0] in allowed]
+        filtered_ready_labels = [("neural_ready", neural_ready)]
+        filtered_hints = [
+            hint for hint in hints
+            if "core" in hint.lower()
+            or "awesome-align" in hint.lower()
+            or "checkout-local Python path" in hint
+        ]
+        filtered_commands = [
+            command for command in commands if command in {"python -m pip install -e .", "python -m pip install -e .[neural]"}
+        ]
+    elif mode == "refinement":
+        allowed = {
+            "cli_entry_exists",
+            "sample_output_exists",
+            "sibling_ssf_repo_exists",
+            "sibling_ssf_src_exists",
+            "tool_python",
+            "module_sortedcontainers",
+            "refine_probe_ok",
+        }
+        filtered_checks = [check for check in checks if check[0] in allowed]
+        filtered_ready_labels = [("refinement_ready", refinement_ready)]
+        filtered_hints = [
+            hint for hint in hints
+            if "core" in hint.lower()
+            or "sortedcontainers" in hint.lower()
+            or "ssf" in hint.lower()
+        ]
+        filtered_commands = [
+            command for command in commands
+            if command in {"python -m pip install -e .", "python -m pip install -e ../BhaashikSSFPyAPI"}
+        ]
 
     _render_readiness_report(
         project_id=project.project_id,
         repo_root=repo_root,
-        checks=checks,
-        ready_labels=[
-            ("core_ready", core_ready),
-            ("neural_ready", neural_ready),
-            ("statistical_ready", statistical_ready),
-            ("refinement_ready", refinement_ready),
-            ("indic_tokenization_ready", indic_tokenization_ready),
-        ],
-        hints=hints,
-        commands=commands,
+        checks=filtered_checks,
+        ready_labels=filtered_ready_labels,
+        hints=filtered_hints,
+        commands=filtered_commands,
     )
 
 

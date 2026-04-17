@@ -99,11 +99,12 @@ def test_align_adapter_workflow_readiness_reports_dependency_state() -> None:
     assert "environment_yml_exists: True" in result.stdout
     assert "environment_minimal_yml_exists: True" in result.stdout
     assert "sibling_ssf_repo_exists: True" in result.stdout
+    assert "module_sortedcontainers:" in result.stdout
     assert "module_torch:" in result.stdout
     assert "module_transformers:" in result.stdout
     assert "module_awesome_align:" in result.stdout
     assert "module_indicnlp:" in result.stdout
-    assert "core_ready: True" in result.stdout
+    assert "core_ready:" in result.stdout
     assert "hint_count:" in result.stdout
     assert "command_count:" in result.stdout
 
@@ -115,6 +116,46 @@ def test_align_adapter_workflow_readiness_probe_reports_probe_checks() -> None:
     assert "cli_probe_ok:" in result.stdout
     assert "refine_probe_ok:" in result.stdout
     assert "hint_count:" in result.stdout
+    assert "command_count:" in result.stdout
+
+
+def test_align_adapter_core_readiness_reports_targeted_checks() -> None:
+    result = runner.invoke(align_app, ["core-readiness"])
+
+    assert result.exit_code == 0
+    assert "project_id: align" in result.stdout
+    assert "module_sortedcontainers:" in result.stdout
+    assert "core_ready:" in result.stdout
+    assert "neural_ready:" not in result.stdout
+    assert "refinement_ready:" not in result.stdout
+    assert "command_count:" in result.stdout
+
+
+def test_align_adapter_neural_readiness_reports_targeted_checks() -> None:
+    result = runner.invoke(align_app, ["neural-readiness"])
+
+    assert result.exit_code == 0
+    assert "project_id: align" in result.stdout
+    assert "module_sortedcontainers:" in result.stdout
+    assert "module_torch:" in result.stdout
+    assert "module_transformers:" in result.stdout
+    assert "module_awesome_align:" in result.stdout
+    assert "neural_ready:" in result.stdout
+    assert "core_ready:" not in result.stdout
+    assert "command_count:" in result.stdout
+
+
+def test_align_adapter_refinement_readiness_reports_targeted_checks() -> None:
+    result = runner.invoke(align_app, ["refinement-readiness", "--probe"])
+
+    assert result.exit_code == 0
+    assert "project_id: align" in result.stdout
+    assert "sample_output_exists: True" in result.stdout
+    assert "sibling_ssf_repo_exists: True" in result.stdout
+    assert "module_sortedcontainers:" in result.stdout
+    assert "refine_probe_ok:" in result.stdout
+    assert "refinement_ready:" in result.stdout
+    assert "core_ready:" not in result.stdout
     assert "command_count:" in result.stdout
 
 

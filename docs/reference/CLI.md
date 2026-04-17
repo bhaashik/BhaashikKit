@@ -47,6 +47,9 @@ bk-align dir-demo --src-dir data/eng --tgt-dir data/fra --output-root output
 bk-align refine-demo --alignment-file output/hindi_bhojpuri.A3.final
 bk-align workflow-readiness
 bk-align workflow-readiness --probe
+bk-align core-readiness
+bk-align neural-readiness
+bk-align refinement-readiness --probe
 bk-align checklist
 bk-morph show
 bk-morph doctor
@@ -91,6 +94,11 @@ SSF-backed refinement flows. `bk-align workflow-readiness` reports whether the
 current checkout looks ready for core, neural, statistical, Indic-tokenization,
 and refinement workflows, with optional lightweight `--probe` imports for the
 CLI and SSF integration path.
+
+`bk-align core-readiness`, `bk-align neural-readiness`, and
+`bk-align refinement-readiness` narrow that report to the most actionable slices
+and distinguish missing core package imports such as `sortedcontainers` from
+neural extras or SSF integration gaps.
 
 `bk-morph monodix-assets` is the current BhaashikKit-facing bridge for the
 offline Apertium pipeline. It surfaces:

@@ -48,6 +48,9 @@ bk-align dir-demo
 bk-align refine-demo
 bk-align workflow-readiness
 bk-align workflow-readiness --probe
+bk-align core-readiness
+bk-align neural-readiness
+bk-align refinement-readiness --probe
 bk-align checklist
 bk-morph show
 bk-morph monodix-assets

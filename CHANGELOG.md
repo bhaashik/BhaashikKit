@@ -18,6 +18,9 @@ All notable changes to BhaashikKit are recorded here.
   as wrappers over the documented tokenization, directory, and refinement flows
 - `bk-align workflow-readiness` as a dependency and integration preflight report
   for neural, statistical, Indic-tokenization, and SSF-backed workflows
+- split `bk-align core-readiness`, `bk-align neural-readiness`, and
+  `bk-align refinement-readiness` views with more accurate core-dependency
+  detection around checkout-local imports
 - `bk-morph monodix-assets` to surface the offline monodix inputs, parity
   reports, and sibling `ApertiumDataCreator` output references
 - `bk-morph build-template-monodix` and `bk-morph validate-reference-dix`

@@ -34,6 +34,8 @@ status summaries.
 - `bk-align` now also exposes tokenize, directory-alignment, and refinement
   workflow helpers plus readiness reporting for neural, statistical, Indic, and
   SSF-backed alignment paths
+- `bk-align` now also exposes split core, neural, and refinement readiness
+  views so package-dependency failures are separated from neural or SSF gaps
 - `bk-morph` now exposes offline monodix asset and upstream Apertium output
   discovery for the Morph/Apertium workflow boundary
 - `bk-morph` now exposes project-focused execution helpers for template monodix

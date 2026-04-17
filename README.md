@@ -119,7 +119,10 @@ which mirror the documented `bhaashik-align` sentence and file workflows from
 the repository checkout. It now also exposes `bk-align tokenize-demo`,
 `bk-align dir-demo`, `bk-align refine-demo`, and `bk-align workflow-readiness`
 so the tokenization, directory alignment, SSF-backed refinement, and dependency
-readiness paths are visible from BhaashikKit as well.
+readiness paths are visible from BhaashikKit as well. It now also exposes split
+`bk-align core-readiness`, `bk-align neural-readiness`, and
+`bk-align refinement-readiness` views so missing core package dependencies are
+distinguished from neural-model or SSF-bootstrap gaps.
 
 For `bk-morph`, BhaashikKit now treats the sibling Java `ApertiumDataCreator`
 primarily as an upstream offline artifact producer rather than as a fully
