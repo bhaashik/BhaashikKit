@@ -130,10 +130,15 @@ For `bk-lowres-data`, BhaashikKit now treats `NLPLowResLangDataCollection` as
 the first heavy-artifact owner adapter. It exposes `bk-lowres-data storage-assets`,
 `bk-lowres-data resolve-base-dir`, `bk-lowres-data download-all`,
 `bk-lowres-data download-nllb`, `bk-lowres-data verify-downloads`, and
-`bk-lowres-data artifact-readiness`. The BhaashikKit-side policy is now explicit:
+`bk-lowres-data artifact-readiness`, and `bk-lowres-data consumer-alignment`.
+The BhaashikKit-side policy is now explicit:
 do not hardcode `/mnt/data`-style roots; use a user-provided base directory when
 available, and otherwise default to `~/nlp_resources`, keeping datasets, models,
-cache, and logs relative to that base.
+cache, and logs relative to that base. `NLPLowResLangDataCollection` is the
+canonical owner of shared downloaded corpora/models, and sibling consumers such
+as `BilingualEmbeddings`, `BhaashikLowsResLangTrans`, and `BhaashikPyClient`
+should point at the same `BHAASHIK_LOWRES_DATA_ROOT` instead of creating
+competing download roots.
 
 For `bk-morph`, BhaashikKit now treats the sibling Java `ApertiumDataCreator`
 primarily as an upstream offline artifact producer rather than as a fully
@@ -161,7 +166,10 @@ and `bk-py-client release-workflow`. It now also exposes
 state from the current checkout with remediation hints and optional lightweight
 `--probe` execution. The PyClient launch and diagnostics paths now also use a
 workspace-aware `PYTHONPATH` so sibling `BhaashikSSFPyAPI` and `BhaashikPyAlign`
-checkouts work directly from the shared repository layout.
+checkouts work directly from the shared repository layout. It now also exposes
+`bk-py-client lowres-data-readiness` so the UI layer can report whether it is
+aligned with the same shared `BHAASHIK_LOWRES_DATA_ROOT` used by the heavy
+data/model consumer repos.
 
 Adapter and project-integration status can now be reviewed across the registry
 through `bk adapter-audit`, while each adapter `checklist` command emits

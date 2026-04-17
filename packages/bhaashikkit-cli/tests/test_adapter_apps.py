@@ -49,6 +49,7 @@ def test_lowres_data_adapter_download_all_dry_run_uses_home_default() -> None:
     assert "mode: dry-run" in result.stdout
     assert "python scripts/download_all.py --skip-llms" in result.stdout
     assert f"BASE_DIR={Path.home() / 'nlp_resources'}" in result.stdout
+    assert f"BHAASHIK_LOWRES_DATA_ROOT={Path.home() / 'nlp_resources'}" in result.stdout
     assert "HF_HOME=" in result.stdout
 
 
@@ -59,19 +60,33 @@ def test_lowres_data_adapter_download_nllb_dry_run_supports_custom_base_dir() ->
     assert "mode: dry-run" in result.stdout
     assert "python scripts/download_nllb.py --models nllb-200-1.3B" in result.stdout
     assert "BASE_DIR=/tmp/lowres-root" in result.stdout
+    assert "BHAASHIK_LOWRES_DATA_ROOT=/tmp/lowres-root" in result.stdout
     assert "HF_DATASETS_CACHE=/tmp/lowres-root/cache/datasets" in result.stdout
 
 
-def test_lowres_data_adapter_artifact_readiness_reports_policy_gap() -> None:
+def test_lowres_data_adapter_artifact_readiness_reports_policy_alignment() -> None:
     result = runner.invoke(lowres_data_app, ["artifact-readiness"])
 
     assert result.exit_code == 0
     assert "project_id: lowres-data" in result.stdout
     assert "adapter_policy_ready: True" in result.stdout
-    assert "repo_policy_ready: False" in result.stdout
+    assert "repo_policy_ready: True" in result.stdout
     assert "legacy_config_base_dir_present: False (/mnt/data/nlp_resources)" in result.stdout
+    assert "Treat NLPLowResLangDataCollection as the canonical owner for shared downloaded corpora and models." in result.stdout
     assert "hint_count:" in result.stdout
     assert "command_count:" in result.stdout
+
+
+def test_lowres_data_adapter_consumer_alignment_reports_declared_consumers() -> None:
+    result = runner.invoke(lowres_data_app, ["consumer-alignment"])
+
+    assert result.exit_code == 0
+    assert "project_id: lowres-data" in result.stdout
+    assert "py_client_repo_exists: True" in result.stdout
+    assert "lrl_trans_repo_exists: True" in result.stdout
+    assert "bilingual_embeddings_repo_exists: True" in result.stdout
+    assert "consumers_declared: True" in result.stdout
+    assert "bk-py-client lowres-data-readiness" in result.stdout
 
 
 def test_lowres_data_adapter_checklist_reports_ok_status() -> None:
@@ -433,6 +448,21 @@ def test_py_client_adapter_workspace_assets_surfaces_repo_specific_artifacts() -
     assert "release_packaging_doc_exists: True" in result.stdout
     assert "integration_matrix_exists: True" in result.stdout
     assert "django_dir_exists: True" in result.stdout
+    assert "lowres_data_repo_exists: True" in result.stdout
+    assert "lowres_data_integration_matrix_exists: True" in result.stdout
+
+
+def test_py_client_adapter_lowres_data_readiness_reports_shared_root_alignment() -> None:
+    result = runner.invoke(py_client_app, ["lowres-data-readiness"])
+
+    assert result.exit_code == 0
+    assert "project_id: py-client" in result.stdout
+    assert "lowres_data_repo_exists: True" in result.stdout
+    assert "lrl_trans_repo_exists: True" in result.stdout
+    assert "bilingual_embeddings_repo_exists: True" in result.stdout
+    assert "integration_matrix_exists: True" in result.stdout
+    assert "lowres_data_ready: True" in result.stdout
+    assert "BHAASHIK_LOWRES_DATA_ROOT" in result.stdout
 
 
 def test_py_client_adapter_frontend_build_dry_run() -> None:

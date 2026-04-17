@@ -31,6 +31,8 @@ status summaries.
 - `bk-lowres-data` now exposes storage-asset discovery, canonical base-dir
   resolution, wrapped download/verification commands, and artifact-policy
   readiness reporting for the heavy data/model acquisition project
+- `bk-lowres-data` now also exposes consumer-alignment reporting across the
+  shared heavy-artifact consumer repos
 - `bk-align` now exposes alignment asset discovery for examples, notebooks,
   install/test docs, and representative `A3.final` outputs
 - `bk-align` now exposes project-focused dry-run workflow helpers for the
@@ -64,6 +66,8 @@ status summaries.
   preflight checks
 - `bk-py-client` now also exposes split launch-readiness and release-readiness
   views with remediation hints and optional lightweight probes
+- `bk-py-client` now also exposes lowres-data-readiness so the desktop/UI layer
+  can report alignment with the shared `BHAASHIK_LOWRES_DATA_ROOT` model
 - `bk-py-client` launch and integration commands now use a workspace-aware
   sibling-project import path for local checkout execution
 - `bk-py-client integration-diagnostics --execute` now has regression coverage

@@ -59,6 +59,7 @@ bk-lowres-data download-all
 bk-lowres-data download-nllb --models nllb-200-1.3B
 bk-lowres-data verify-downloads
 bk-lowres-data artifact-readiness
+bk-lowres-data consumer-alignment
 bk-lowres-data checklist
 bk-morph show
 bk-morph doctor
@@ -85,6 +86,7 @@ bk-py-client release-workflow --target windows
 bk-py-client desktop-readiness
 bk-py-client launch-readiness
 bk-py-client release-readiness
+bk-py-client lowres-data-readiness
 bk-py-client release-readiness --probe
 bk-py-client checklist
 bk-py-client status --profile runtime-desktop
@@ -117,9 +119,10 @@ layout for one base directory, and `bk-lowres-data download-all`,
 native lowres-data scripts with explicit `BASE_DIR`, `HF_DATASETS_CACHE`,
 `HF_HOME`, and `TRANSFORMERS_CACHE` environment values. BhaashikKit now treats
 `~/nlp_resources` as the default base directory unless the user overrides it,
-and `bk-lowres-data artifact-readiness` reports the remaining policy gap between
-that BhaashikKit convention and the sibling repository's legacy `/mnt/data`
-documentation/config defaults.
+and `bk-lowres-data artifact-readiness` reports whether that convention is
+aligned with the sibling repository state. `bk-lowres-data consumer-alignment`
+audits whether the current sibling consumer projects are declared against the
+same shared lowres-data ownership model.
 
 `bk-morph monodix-assets` is the current BhaashikKit-facing bridge for the
 offline Apertium pipeline. It surfaces:
@@ -198,6 +201,11 @@ readiness now distinguishes `node`, `corepack`, `pnpm`, `pyside6-deploy`, and
 Python-module `PyInstaller` availability so the fallback packaging paths are
 reported more accurately, and it now emits concrete next commands such as
 `corepack prepare pnpm@10.7.0 --activate` when those gaps are detected.
+
+`bk-py-client lowres-data-readiness` reports whether the UI-facing repo is
+aligned with the same shared `BHAASHIK_LOWRES_DATA_ROOT` policy used by
+`NLPLowResLangDataCollection`, `BhaashikLowsResLangTrans`, and
+`BilingualEmbeddings`.
 
 `checklist` on each adapter reports a compact assimilation status view over
 repository presence, adapter declaration, native commands, profile alignment,

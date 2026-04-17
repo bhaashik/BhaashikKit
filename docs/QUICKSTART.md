@@ -56,6 +56,7 @@ bk-lowres-data resolve-base-dir
 bk-lowres-data download-all
 bk-lowres-data download-nllb --models nllb-200-1.3B
 bk-lowres-data artifact-readiness
+bk-lowres-data consumer-alignment
 bk-align checklist
 bk-morph show
 bk-morph monodix-assets
@@ -74,6 +75,7 @@ bk-py-client launch-shell
 bk-py-client desktop-readiness
 bk-py-client launch-readiness
 bk-py-client release-readiness
+bk-py-client lowres-data-readiness
 bk-py-client launch-readiness --probe
 bk-py-client checklist
 bk-py-client status --profile runtime-desktop

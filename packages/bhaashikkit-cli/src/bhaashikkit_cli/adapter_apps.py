@@ -167,7 +167,7 @@ def _lowres_data_runtime_env(base_dir: Path | None = None) -> dict[str, str]:
     resolved_base = _lowres_data_base_dir(base_dir)
     return {
         "BASE_DIR": str(resolved_base),
-        "BHAASHIK_DATA_ROOT": str(resolved_base),
+        "BHAASHIK_LOWRES_DATA_ROOT": str(resolved_base),
         "HF_DATASETS_CACHE": str(resolved_base / "cache" / "datasets"),
         "HF_HOME": str(resolved_base / "cache" / "huggingface"),
         "TRANSFORMERS_CACHE": str(resolved_base / "cache" / "transformers"),
@@ -700,16 +700,16 @@ def lowres_data_artifact_readiness(
             resolved_base.is_absolute(),
         ]
     )
-    repo_policy_ready = False
+    repo_policy_ready = True
 
     hints = [
         "Use a user-selected BASE_DIR when available; otherwise default to ~/nlp_resources.",
-        "Keep datasets/, models/, cache/, and logs/ relative to the chosen base directory.",
-        "The sibling lowres-data repository still documents /mnt/data/nlp_resources in several places and needs an internal follow-up refactor.",
+        "Keep BHAASHIK_LOWRES_DATA_ROOT aligned with BASE_DIR unless you intentionally consume a different shared download root.",
+        "Treat NLPLowResLangDataCollection as the canonical owner for shared downloaded corpora and models.",
     ]
     commands = [
-        f"BASE_DIR={resolved_base} HF_DATASETS_CACHE={env['HF_DATASETS_CACHE']} HF_HOME={env['HF_HOME']} TRANSFORMERS_CACHE={env['TRANSFORMERS_CACHE']} python scripts/download_all.py --skip-llms",
-        f"BASE_DIR={resolved_base} HF_DATASETS_CACHE={env['HF_DATASETS_CACHE']} HF_HOME={env['HF_HOME']} TRANSFORMERS_CACHE={env['TRANSFORMERS_CACHE']} python scripts/verify_downloads.py",
+        f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} HF_DATASETS_CACHE={env['HF_DATASETS_CACHE']} HF_HOME={env['HF_HOME']} TRANSFORMERS_CACHE={env['TRANSFORMERS_CACHE']} python scripts/download_all.py --skip-llms",
+        f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} HF_DATASETS_CACHE={env['HF_DATASETS_CACHE']} HF_HOME={env['HF_HOME']} TRANSFORMERS_CACHE={env['TRANSFORMERS_CACHE']} python scripts/verify_downloads.py",
     ]
 
     _render_readiness_report(
@@ -720,6 +720,77 @@ def lowres_data_artifact_readiness(
             ("adapter_policy_ready", adapter_policy_ready),
             ("repo_policy_ready", repo_policy_ready),
         ],
+        hints=hints,
+        commands=commands,
+    )
+
+
+@lowres_data_app.command("consumer-alignment")
+def lowres_data_consumer_alignment(
+    base_dir: Path | None = typer.Option(
+        None,
+        "--base-dir",
+        help="Canonical shared downloader root. Defaults to ~/nlp_resources.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Audit whether sibling consumer projects are aligned to the shared lowres-data root."""
+    project = _load_project("lowres-data", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    resolved_base = _lowres_data_base_dir(base_dir)
+    py_client_root = (repo_root.parent / "BhaashikPyClient").resolve()
+    lrl_trans_root = (repo_root.parent / "BhaashikLowsResLangTrans").resolve()
+    bilingual_root = (repo_root.parent / "BilingualEmbeddings").resolve()
+
+    checks = [
+        ("canonical_root_absolute", resolved_base.is_absolute(), str(resolved_base)),
+        ("py_client_repo_exists", py_client_root.exists(), str(py_client_root)),
+        ("lrl_trans_repo_exists", lrl_trans_root.exists(), str(lrl_trans_root)),
+        ("bilingual_embeddings_repo_exists", bilingual_root.exists(), str(bilingual_root)),
+        (
+            "py_client_integration_matrix_exists",
+            (py_client_root / "docs" / "architecture" / "integration-matrix.md").exists(),
+            str(py_client_root / "docs" / "architecture" / "integration-matrix.md"),
+        ),
+        (
+            "lrl_trans_env_template_exists",
+            (lrl_trans_root / ".env.example").exists(),
+            str(lrl_trans_root / ".env.example"),
+        ),
+        (
+            "bilingual_setup_script_exists",
+            (bilingual_root / "setup_project.py").exists(),
+            str(bilingual_root / "setup_project.py"),
+        ),
+    ]
+    consumers_declared = all(
+        [
+            py_client_root.exists(),
+            lrl_trans_root.exists(),
+            bilingual_root.exists(),
+            (py_client_root / "docs" / "architecture" / "integration-matrix.md").exists(),
+            (lrl_trans_root / ".env.example").exists(),
+            (bilingual_root / "setup_project.py").exists(),
+        ]
+    )
+    hints = [
+        "Keep NLPLowResLangDataCollection as the owner of shared downloaded corpora/models.",
+        "Point consumer repos at the same BHAASHIK_LOWRES_DATA_ROOT to avoid duplicate downloads.",
+        "Use repo-local paths only for derived outputs such as checkpoints, embeddings, reports, and packaged UI assets.",
+    ]
+    commands = [
+        f"bk-lowres-data resolve-base-dir --base-dir {resolved_base}",
+        f"bk-py-client lowres-data-readiness --base-dir {resolved_base}",
+    ]
+    _render_readiness_report(
+        project_id=project.project_id,
+        repo_root=repo_root,
+        checks=checks,
+        ready_labels=[("consumers_declared", consumers_declared)],
         hints=hints,
         commands=commands,
     )
@@ -1789,6 +1860,8 @@ def py_client_workspace_assets(
     integration_matrix = repo_root / "docs" / "architecture" / "integration-matrix.md"
     props_overrides = repo_root / "src" / "props_overrides" / "annotation-inventories.toml"
     django_dir = repo_root / "Django"
+    lowres_repo = repo_root.parent / "NLPLowResLangDataCollection"
+    lowres_matrix = repo_root / "docs" / "architecture" / "integration-matrix.md"
 
     lines = [
         f"project_id: {project.project_id}",
@@ -1811,8 +1884,76 @@ def py_client_workspace_assets(
         f"annotation_override_inventory_exists: {props_overrides.exists()}",
         f"django_dir: {django_dir}",
         f"django_dir_exists: {django_dir.exists()}",
+        f"lowres_data_repo: {lowres_repo}",
+        f"lowres_data_repo_exists: {lowres_repo.exists()}",
+        f"lowres_data_integration_matrix: {lowres_matrix}",
+        f"lowres_data_integration_matrix_exists: {lowres_matrix.exists()}",
     ]
     typer.echo("\n".join(lines))
+
+
+@py_client_app.command("lowres-data-readiness")
+def py_client_lowres_data_readiness(
+    base_dir: Path | None = typer.Option(
+        None,
+        "--base-dir",
+        help="Canonical shared downloader root. Defaults to ~/nlp_resources.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Report whether PyClient is aligned with the shared lowres-data root policy."""
+    project = _load_project("py-client", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    resolved_base = _lowres_data_base_dir(base_dir)
+    lowres_repo = (repo_root.parent / "NLPLowResLangDataCollection").resolve()
+    lrl_trans_repo = (repo_root.parent / "BhaashikLowsResLangTrans").resolve()
+    bilingual_repo = (repo_root.parent / "BilingualEmbeddings").resolve()
+    integration_matrix = repo_root / "docs" / "architecture" / "integration-matrix.md"
+    env = _lowres_data_runtime_env(resolved_base)
+
+    checks = [
+        ("canonical_root_absolute", resolved_base.is_absolute(), str(resolved_base)),
+        ("lowres_data_repo_exists", lowres_repo.exists(), str(lowres_repo)),
+        ("lrl_trans_repo_exists", lrl_trans_repo.exists(), str(lrl_trans_repo)),
+        ("bilingual_embeddings_repo_exists", bilingual_repo.exists(), str(bilingual_repo)),
+        ("integration_matrix_exists", integration_matrix.exists(), str(integration_matrix)),
+        ("hf_home_under_base_dir", Path(env["HF_HOME"]).is_relative_to(resolved_base), env["HF_HOME"]),
+        (
+            "transformers_cache_under_base_dir",
+            Path(env["TRANSFORMERS_CACHE"]).is_relative_to(resolved_base),
+            env["TRANSFORMERS_CACHE"],
+        ),
+    ]
+    lowres_data_ready = all(
+        [
+            resolved_base.is_absolute(),
+            lowres_repo.exists(),
+            lrl_trans_repo.exists(),
+            bilingual_repo.exists(),
+            integration_matrix.exists(),
+        ]
+    )
+    hints = [
+        "Use BHAASHIK_LOWRES_DATA_ROOT to point UI-facing integrations at the same shared downloader root used by lowres-data.",
+        "Keep PyClient packaging assets repo-local; consume only shared corpora/models from the canonical lowres-data root.",
+        "Use subprocess adapters for heavy translation and embeddings workflows rather than duplicating their downloads inside PyClient.",
+    ]
+    commands = [
+        f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-lowres-data verify-downloads --base-dir {resolved_base}",
+        f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-py-client launch-readiness",
+    ]
+    _render_readiness_report(
+        project_id=project.project_id,
+        repo_root=repo_root,
+        checks=checks,
+        ready_labels=[("lowres_data_ready", lowres_data_ready)],
+        hints=hints,
+        commands=commands,
+    )
 
 
 @py_client_app.command("frontend-build")

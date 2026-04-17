@@ -12,8 +12,8 @@ All notable changes to BhaashikKit are recorded here.
   - `bk-morph`
   - `bk-py-client`
 - `bk-lowres-data storage-assets`, `resolve-base-dir`, `download-all`,
-  `download-nllb`, `verify-downloads`, and `artifact-readiness` as the first
-  heavy-artifact-owner adapter surface
+  `download-nllb`, `verify-downloads`, `artifact-readiness`, and
+  `consumer-alignment` as the first heavy-artifact-owner adapter surface
 - home-directory default heavy-data policy in BhaashikKit for lowres-data,
   replacing any assumption that `/mnt/data` should be canonical
 - `bk-align alignment-assets` to surface the sibling alignment repository's
@@ -55,6 +55,8 @@ All notable changes to BhaashikKit are recorded here.
 - `bk-py-client desktop-readiness` as a launch and packaging preflight summary
 - `bk-py-client launch-readiness` and `bk-py-client release-readiness`
   as split desktop preflight views with remediation hints
+- `bk-py-client lowres-data-readiness` to connect the desktop/UI layer to the
+  shared lowres-data ownership model
 - `checklist` on project adapter CLIs to summarize assimilation completeness
 - remediation hints on adapter `checklist` output when checks fail
 - `bk adapter-audit` to summarize adapter assimilation status across the registry
