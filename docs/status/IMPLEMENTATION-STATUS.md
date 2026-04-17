@@ -56,6 +56,8 @@ status summaries.
   against the shared workspace layout
 - readiness checks now distinguish PATH tools from Python-module packaging
   availability and Node/corepack frontend bootstrapping paths
+- readiness reports now emit concrete remediation commands derived from the
+  sibling-project packaging docs
 - adapter CLIs now expose project assimilation checklist summaries
 - adapter checklists now emit remediation hints when checks fail
 - `bk adapter-audit` now summarizes assimilation status across all projects

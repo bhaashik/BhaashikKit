@@ -103,7 +103,8 @@ desktop launch and release work. It also prints remediation hints when key
 pieces are missing. With `--probe`, it also runs a lightweight UI import and
 desktop-build dry-run from the checkout. Morph release readiness now keys off
 Python-side `PyInstaller` availability because the project invokes it through
-Python rather than a shell wrapper.
+Python rather than a shell wrapper. Readiness reports now also emit concrete
+next commands derived from the sibling-project packaging docs.
 
 `bk-py-client workspace-assets` surfaces the desktop-client repository assets
 that matter to BhaashikKit-driven operations:
@@ -141,7 +142,8 @@ missing. With `--probe`, they also run lightweight checkout-local probes for
 integration bootstrap or frontend workspace visibility. PyClient release
 readiness now distinguishes `node`, `corepack`, `pnpm`, `pyside6-deploy`, and
 Python-module `PyInstaller` availability so the fallback packaging paths are
-reported more accurately.
+reported more accurately, and it now emits concrete next commands such as
+`corepack prepare pnpm@10.7.0 --activate` when those gaps are detected.
 
 `checklist` on each adapter reports a compact assimilation status view over
 repository presence, adapter declaration, native commands, profile alignment,

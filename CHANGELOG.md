@@ -25,6 +25,7 @@ All notable changes to BhaashikKit are recorded here.
 - execute-mode regression coverage for `bk-py-client integration-diagnostics`
 - more accurate release-readiness detection for Node/corepack and
   Python-module PyInstaller fallback paths
+- concrete remediation command output in readiness reports
 - `bk-py-client workspace-assets` to surface the desktop client's frontend,
   packaging, integration, and Django-adjacent repository assets
 - `bk-py-client frontend-build` and `bk-py-client package-linux` as

@@ -101,6 +101,7 @@ def _render_readiness_report(
     checks: list[tuple[str, bool, str]],
     ready_labels: list[tuple[str, bool]],
     hints: list[str],
+    commands: list[str] | None = None,
 ) -> None:
     lines = [
         f"project_id: {project_id}",
@@ -112,6 +113,11 @@ def _render_readiness_report(
     if hints:
         lines.append("hints:")
         lines.extend(f"- {hint}" for hint in hints)
+    command_list = commands or []
+    lines.append(f"command_count: {len(command_list)}")
+    if command_list:
+        lines.append("commands:")
+        lines.extend(f"- {command}" for command in command_list)
     typer.echo("\n".join(lines))
 
 
@@ -835,14 +841,19 @@ def morph_desktop_readiness(
         ]
     )
     hints: list[str] = []
+    commands: list[str] = []
     if not ui_entry.exists():
         hints.append("Restore src/bhaashik_morph/ui/app.py before attempting desktop launch.")
     if not hindi_reference.exists():
         hints.append("Restore input/hindi/apertium-hin.hin.dix before running the desktop client.")
     if not (python_tool and pyinstaller_module):
         hints.append("Install desktop build tooling so python can import PyInstaller for the Morph build path.")
+        commands.append(
+            "UV_CACHE_DIR=/tmp/uv-cache uv sync --extra fst --extra desktop --extra bundle"
+        )
     if not icon_file.exists() or not desktop_file.exists() or not appdata_file.exists():
         hints.append("Restore the Linux packaging metadata under assets/ and packaging/linux/ before release assembly.")
+        commands.append("git restore assets/icon.svg packaging/linux/bhaashik-morphologician.desktop packaging/linux/org.bhaashik.Morphologician.appdata.xml")
     if probe:
         launch_probe_ok, launch_probe_detail = _probe_command(
             repo_root=repo_root,
@@ -870,6 +881,7 @@ def morph_desktop_readiness(
         checks=checks,
         ready_labels=[("launch_ready", launch_ready), ("release_ready", release_ready)],
         hints=hints,
+        commands=commands,
     )
 
 
@@ -1209,19 +1221,25 @@ def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str, probe:
     )
     launch_hints: list[str] = []
     release_hints: list[str] = []
+    launch_commands: list[str] = []
+    release_commands: list[str] = []
     if not main_module.exists():
         launch_hints.append("Restore src/bhaashik_py_client/__main__.py before attempting desktop launch.")
     if not ssf_repo.exists():
         launch_hints.append("Check out the sibling BhaashikSSFPyAPI repository for the default launch path.")
+        launch_commands.append("git clone https://github.com/bhaashik/BhaashikSSFPyAPI.git ../BhaashikSSFPyAPI")
     if not node_tool:
         release_hints.append("Install Node.js before running frontend and release workflows.")
     if not pnpm_tool:
         if corepack_tool:
             release_hints.append("Enable pnpm through corepack before running frontend and release workflows.")
+            release_commands.append("corepack enable")
+            release_commands.append("corepack prepare pnpm@10.7.0 --activate")
         else:
             release_hints.append("Install pnpm or corepack before running frontend and release workflows.")
     if not (pyside6_deploy_tool or pyinstaller_tool or pyinstaller_module):
         release_hints.append("Install pyside6-deploy or PyInstaller before running desktop packaging.")
+        release_commands.append("python -m pip install -e .[dev,release]")
     if not release_doc.exists():
         release_hints.append("Restore docs/release/packaging.md so the desktop release path remains documented.")
     if probe:
@@ -1247,12 +1265,15 @@ def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str, probe:
         )
         if not launch_probe_ok:
             launch_hints.append("Fix the PyClient integration bootstrap path so IntegrationService can initialize from the checkout.")
+            launch_commands.append("python -m pip install -e ../BhaashikSSFPyAPI -e ../BhaashikPyAlign")
         if not release_probe_ok:
             release_hints.append("Fix the frontend workspace path so a minimal packaging probe can see src/frontend/package.json.")
+            release_commands.append("corepack prepare pnpm@10.7.0 --activate && pnpm --dir src/frontend install")
 
     filtered_checks = checks
     filtered_ready_labels = [("launch_ready", launch_ready), ("release_ready", release_ready)]
     filtered_hints = launch_hints + release_hints
+    filtered_commands = launch_commands + release_commands
     if mode == "launch":
         allowed = {
             "launch_entry_exists",
@@ -1267,6 +1288,7 @@ def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str, probe:
         filtered_checks = [check for check in checks if check[0] in allowed]
         filtered_ready_labels = [("launch_ready", launch_ready)]
         filtered_hints = launch_hints
+        filtered_commands = launch_commands
     elif mode == "release":
         allowed = {
             "frontend_dir_exists",
@@ -1286,6 +1308,7 @@ def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str, probe:
         filtered_checks = [check for check in checks if check[0] in allowed]
         filtered_ready_labels = [("release_ready", release_ready)]
         filtered_hints = release_hints
+        filtered_commands = release_commands
 
     _render_readiness_report(
         project_id=project.project_id,
@@ -1293,4 +1316,5 @@ def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str, probe:
         checks=filtered_checks,
         ready_labels=filtered_ready_labels,
         hints=filtered_hints,
+        commands=filtered_commands,
     )
