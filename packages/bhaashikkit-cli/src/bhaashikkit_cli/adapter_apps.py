@@ -420,10 +420,154 @@ morph_app = build_project_adapter_app(
     help_text="BhaashikKit adapter CLI for the Bhaashik Morph project.",
 )
 
+align_app = build_project_adapter_app(
+    project_id="align",
+    help_text="BhaashikKit adapter CLI for the Bhaashik Align project.",
+)
+
 py_client_app = build_project_adapter_app(
     project_id="py-client",
     help_text="BhaashikKit adapter CLI for the Bhaashik Py Client project.",
 )
+
+
+@align_app.command("alignment-assets")
+def align_alignment_assets(
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Show the key examples, notebooks, docs, and sample alignment outputs."""
+    registry_service = _build_registry_service(projects_dir=projects_dir)
+    registry_service.load_projects_from_directory()
+    project = registry_service.get_project("align")
+    repo_root = _resolve_repo_path(project.repository_path)
+
+    examples_dir = repo_root / "examples"
+    notebooks_dir = repo_root / "notebooks"
+    install_doc = repo_root / "INSTALL.md"
+    test_report = repo_root / "TEST_REPORT.md"
+    output_dir = repo_root / "output"
+    sample_output = output_dir / "hindi_bhojpuri.A3.final"
+    reverse_sample_output = output_dir / "bhojpuri_hindi.A3.final"
+    gdfa_output = output_dir / "hindi_bhojpuri.gdfa.A3.final"
+
+    example_names = sorted(path.name for path in examples_dir.glob("*.py")) if examples_dir.exists() else []
+    notebook_names = sorted(path.name for path in notebooks_dir.iterdir()) if notebooks_dir.exists() else []
+
+    lines = [
+        f"project_id: {project.project_id}",
+        f"repository_path: {repo_root}",
+        f"examples_dir: {examples_dir}",
+        f"examples_dir_exists: {examples_dir.exists()}",
+        f"examples: {', '.join(example_names) if example_names else '-'}",
+        f"notebooks_dir: {notebooks_dir}",
+        f"notebooks_dir_exists: {notebooks_dir.exists()}",
+        f"notebooks: {', '.join(notebook_names) if notebook_names else '-'}",
+        f"install_doc: {install_doc}",
+        f"install_doc_exists: {install_doc.exists()}",
+        f"test_report: {test_report}",
+        f"test_report_exists: {test_report.exists()}",
+        f"output_dir: {output_dir}",
+        f"output_dir_exists: {output_dir.exists()}",
+        f"sample_output: {sample_output}",
+        f"sample_output_exists: {sample_output.exists()}",
+        f"reverse_sample_output: {reverse_sample_output}",
+        f"reverse_sample_output_exists: {reverse_sample_output.exists()}",
+        f"gdfa_output: {gdfa_output}",
+        f"gdfa_output_exists: {gdfa_output.exists()}",
+    ]
+    typer.echo("\n".join(lines))
+
+
+@align_app.command("sentence-demo")
+def align_sentence_demo(
+    src: str = typer.Option(
+        "the cat sat on the mat",
+        "--src",
+        help="Source sentence for the alignment demo.",
+    ),
+    tgt: str = typer.Option(
+        "le chat était sur le tapis",
+        "--tgt",
+        help="Target sentence for the alignment demo.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the sentence alignment command instead of only printing it.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the documented sentence-alignment demo."""
+    project = _load_project("align", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        argv=["python", "-m", "bhaashik.align.cli", "sentence", "--src", src, "--tgt", tgt],
+        execute=execute,
+        env={"PYTHONPATH": "."},
+    )
+
+
+@align_app.command("file-demo")
+def align_file_demo(
+    src_file: Path = typer.Option(
+        Path("data/corpus.eng.tok"),
+        "--src-file",
+        help="Source tokenized corpus path relative to the Align repository.",
+    ),
+    tgt_file: Path = typer.Option(
+        Path("data/corpus.fra.tok"),
+        "--tgt-file",
+        help="Target tokenized corpus path relative to the Align repository.",
+    ),
+    output_dir: Path = typer.Option(
+        Path("output"),
+        "--output-dir",
+        help="Output directory relative to the Align repository.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the file alignment command instead of only printing it.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the documented file-alignment workflow."""
+    project = _load_project("align", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        argv=[
+            "python",
+            "-m",
+            "bhaashik.align.cli",
+            "--log-level",
+            "INFO",
+            "--log-file",
+            "alignment.log",
+            "file",
+            "--src-file",
+            str(src_file),
+            "--tgt-file",
+            str(tgt_file),
+            "--output-dir",
+            str(output_dir),
+        ],
+        execute=execute,
+        env={"PYTHONPATH": "."},
+    )
 
 
 @morph_app.command("monodix-assets")

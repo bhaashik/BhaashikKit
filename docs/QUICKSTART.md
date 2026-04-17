@@ -39,6 +39,11 @@ Project-focused adapter entrypoints are also available for already assimilated
 projects:
 
 ```bash
+bk-align show
+bk-align alignment-assets
+bk-align sentence-demo
+bk-align file-demo
+bk-align checklist
 bk-morph show
 bk-morph monodix-assets
 bk-morph build-template-monodix

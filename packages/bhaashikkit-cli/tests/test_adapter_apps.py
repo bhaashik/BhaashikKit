@@ -2,10 +2,67 @@ from __future__ import annotations
 
 from typer.testing import CliRunner
 
-from bhaashikkit_cli.adapter_apps import morph_app, py_client_app
+from bhaashikkit_cli.adapter_apps import align_app, morph_app, py_client_app
 
 
 runner = CliRunner()
+
+
+def test_align_adapter_show_routes_to_project_metadata() -> None:
+    result = runner.invoke(align_app, ["show"])
+
+    assert result.exit_code == 0
+    assert "project_id: align" in result.stdout
+    assert "adapter_command: bk-align" in result.stdout
+    assert "import: bhaashik.align" in result.stdout
+
+
+def test_align_adapter_alignment_assets_surface_examples_and_outputs() -> None:
+    result = runner.invoke(align_app, ["alignment-assets"])
+
+    assert result.exit_code == 0
+    assert "project_id: align" in result.stdout
+    assert "examples_dir_exists: True" in result.stdout
+    assert "notebooks_dir_exists: True" in result.stdout
+    assert "install_doc_exists: True" in result.stdout
+    assert "test_report_exists: True" in result.stdout
+    assert "sample_output_exists: True" in result.stdout
+    assert "gdfa_output_exists: True" in result.stdout
+    assert "awesome_align_example.py" in result.stdout
+    assert "BhaashikPyAlign_API_Tutorial.ipynb" in result.stdout
+
+
+def test_align_adapter_sentence_demo_dry_run() -> None:
+    result = runner.invoke(align_app, ["sentence-demo"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert (
+        "python -m bhaashik.align.cli sentence --src 'the cat sat on the mat' --tgt 'le chat était sur le tapis'"
+        in result.stdout
+    )
+    assert "env: PYTHONPATH=." in result.stdout
+
+
+def test_align_adapter_file_demo_dry_run() -> None:
+    result = runner.invoke(align_app, ["file-demo"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "--log-level INFO --log-file alignment.log file" in result.stdout
+    assert "--src-file data/corpus.eng.tok --tgt-file data/corpus.fra.tok --output-dir output" in result.stdout
+    assert "env: PYTHONPATH=." in result.stdout
+
+
+def test_align_adapter_checklist_reports_ok_status() -> None:
+    result = runner.invoke(align_app, ["checklist"])
+
+    assert result.exit_code == 0
+    assert "project_id: align" in result.stdout
+    assert "health: ok" in result.stdout
+    assert "- profile_registry_alignment: True" in result.stdout
+    assert "- ui_metadata_present: True (desktop=False, web=False)" in result.stdout
+    assert "hint_count: 0" in result.stdout
 
 
 def test_morph_adapter_show_routes_to_project_metadata() -> None:

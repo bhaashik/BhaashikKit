@@ -24,8 +24,13 @@ status summaries.
 - `bhaashikkit-core` package exists
 - `bhaashikkit-cli` package exists
 - adapter CLI wrappers now exist for:
+  - `bk-align`
   - `bk-morph`
   - `bk-py-client`
+- `bk-align` now exposes alignment asset discovery for examples, notebooks,
+  install/test docs, and representative `A3.final` outputs
+- `bk-align` now exposes project-focused dry-run workflow helpers for the
+  documented sentence and file alignment flows
 - `bk-morph` now exposes offline monodix asset and upstream Apertium output
   discovery for the Morph/Apertium workflow boundary
 - `bk-morph` now exposes project-focused execution helpers for template monodix

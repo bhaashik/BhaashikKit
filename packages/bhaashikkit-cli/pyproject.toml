@@ -12,6 +12,7 @@ dependencies = [
 
 [project.scripts]
 bk = "bhaashikkit_cli.main:app"
+bk-align = "bhaashikkit_cli.adapter_apps:align_app"
 bk-morph = "bhaashikkit_cli.adapter_apps:morph_app"
 bk-py-client = "bhaashikkit_cli.adapter_apps:py_client_app"
 

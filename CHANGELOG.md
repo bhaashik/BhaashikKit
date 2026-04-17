@@ -7,8 +7,13 @@ All notable changes to BhaashikKit are recorded here.
 ### Added
 
 - adapter CLI entrypoints for assimilated projects:
+  - `bk-align`
   - `bk-morph`
   - `bk-py-client`
+- `bk-align alignment-assets` to surface the sibling alignment repository's
+  examples, notebooks, install/test docs, and representative `A3.final` outputs
+- `bk-align sentence-demo` and `bk-align file-demo` as project-focused wrappers
+  over the documented `bhaashik-align` sentence and file workflows
 - `bk-morph monodix-assets` to surface the offline monodix inputs, parity
   reports, and sibling `ApertiumDataCreator` output references
 - `bk-morph build-template-monodix` and `bk-morph validate-reference-dix`

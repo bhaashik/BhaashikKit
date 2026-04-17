@@ -4,6 +4,7 @@ The general CLI entrypoint is `bk`.
 
 Adapter entrypoints currently exposed:
 
+- `bk-align`
 - `bk-morph`
 - `bk-py-client`
 
@@ -36,6 +37,12 @@ bk show-project syntactic-transfer
 Adapter CLIs pin the project ID and reuse the same shared orchestration logic.
 
 ```bash
+bk-align show
+bk-align doctor
+bk-align alignment-assets
+bk-align sentence-demo
+bk-align file-demo --src-file data/corpus.eng.tok --tgt-file data/corpus.fra.tok
+bk-align checklist
 bk-morph show
 bk-morph doctor
 bk-morph monodix-assets
@@ -66,6 +73,12 @@ bk-py-client checklist
 bk-py-client status --profile runtime-desktop
 bk-py-client create-env --profile dev-conda
 ```
+
+`bk-align alignment-assets` surfaces the key sibling-repository examples,
+notebooks, install/test docs, and representative `A3.final` outputs for the
+alignment project. `bk-align sentence-demo` and `bk-align file-demo` render or
+execute the documented `bhaashik-align` sentence and file workflows directly
+from the repository checkout.
 
 `bk-morph monodix-assets` is the current BhaashikKit-facing bridge for the
 offline Apertium pipeline. It surfaces:
