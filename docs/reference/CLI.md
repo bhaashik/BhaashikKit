@@ -101,7 +101,9 @@ dictionary, with optional `--pyfoma`.
 entrypoint, linguistic assets, packaging metadata, and local tools expected for
 desktop launch and release work. It also prints remediation hints when key
 pieces are missing. With `--probe`, it also runs a lightweight UI import and
-desktop-build dry-run from the checkout.
+desktop-build dry-run from the checkout. Morph release readiness now keys off
+Python-side `PyInstaller` availability because the project invokes it through
+Python rather than a shell wrapper.
 
 `bk-py-client workspace-assets` surfaces the desktop-client repository assets
 that matter to BhaashikKit-driven operations:
@@ -136,7 +138,10 @@ launch and packaging work.
 checks, while `bk-py-client release-readiness` narrows it to frontend and
 packaging prerequisites. Both emit remediation hints when important pieces are
 missing. With `--probe`, they also run lightweight checkout-local probes for
-integration bootstrap or frontend workspace visibility.
+integration bootstrap or frontend workspace visibility. PyClient release
+readiness now distinguishes `node`, `corepack`, `pnpm`, `pyside6-deploy`, and
+Python-module `PyInstaller` availability so the fallback packaging paths are
+reported more accurately.
 
 `checklist` on each adapter reports a compact assimilation status view over
 repository presence, adapter declaration, native commands, profile alignment,

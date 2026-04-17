@@ -146,6 +146,7 @@ def test_morph_adapter_desktop_readiness_reports_assets_and_hints() -> None:
     assert "desktop_file_exists: True" in result.stdout
     assert "appdata_file_exists: True" in result.stdout
     assert "tool_python: True" in result.stdout
+    assert "module_pyinstaller:" in result.stdout
     assert "launch_ready: True" in result.stdout
     assert "release_ready:" in result.stdout
     assert "hint_count:" in result.stdout
@@ -300,7 +301,11 @@ def test_py_client_adapter_release_readiness_reports_targeted_checks() -> None:
     assert "project_id: py-client" in result.stdout
     assert "frontend_dir_exists: True" in result.stdout
     assert "release_packaging_doc_exists: True" in result.stdout
+    assert "tool_node:" in result.stdout
+    assert "tool_corepack:" in result.stdout
     assert "tool_pnpm:" in result.stdout
+    assert "module_pyside6:" in result.stdout
+    assert "module_pyinstaller:" in result.stdout
     assert "release_ready:" in result.stdout
     assert "launch_ready:" not in result.stdout
     assert "hint_count:" in result.stdout

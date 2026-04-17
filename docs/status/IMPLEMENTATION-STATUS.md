@@ -54,6 +54,8 @@ status summaries.
   sibling-project import path for local checkout execution
 - `bk-py-client integration-diagnostics --execute` now has regression coverage
   against the shared workspace layout
+- readiness checks now distinguish PATH tools from Python-module packaging
+  availability and Node/corepack frontend bootstrapping paths
 - adapter CLIs now expose project assimilation checklist summaries
 - adapter checklists now emit remediation hints when checks fail
 - `bk adapter-audit` now summarizes assimilation status across all projects

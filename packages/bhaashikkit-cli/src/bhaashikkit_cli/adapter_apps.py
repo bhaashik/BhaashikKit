@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.util
 import os
 import shlex
 import shutil
@@ -138,6 +139,10 @@ def _py_client_workspace_env(repo_root: Path) -> dict[str, str]:
         pythonpath_entries.append(str(pyalign_root))
 
     return {"PYTHONPATH": os.pathsep.join(pythonpath_entries)}
+
+
+def _python_module_available(module_name: str) -> bool:
+    return importlib.util.find_spec(module_name) is not None
 
 
 def _load_project(project_id: str, projects_dir: Path | None = None):
@@ -803,6 +808,7 @@ def morph_desktop_readiness(
     release_dir = repo_root / "release" / "linux" / "BhaashikMorphologician"
     python_tool = shutil.which("python")
     pyinstaller_tool = shutil.which("pyinstaller")
+    pyinstaller_module = _python_module_available("PyInstaller")
 
     checks = [
         ("ui_entry_exists", ui_entry.exists(), str(ui_entry)),
@@ -816,6 +822,7 @@ def morph_desktop_readiness(
         ("release_dir_exists", release_dir.exists(), str(release_dir)),
         ("tool_python", python_tool is not None, python_tool or "not found on PATH"),
         ("tool_pyinstaller", pyinstaller_tool is not None, pyinstaller_tool or "not found on PATH"),
+        ("module_pyinstaller", pyinstaller_module, "importlib.util.find_spec('PyInstaller')"),
     ]
     launch_ready = all([ui_entry.exists(), hindi_reference.exists(), mappings_dir.exists()])
     release_ready = all(
@@ -824,7 +831,7 @@ def morph_desktop_readiness(
             desktop_file.exists(),
             appdata_file.exists(),
             python_tool is not None,
-            pyinstaller_tool is not None,
+            pyinstaller_module,
         ]
     )
     hints: list[str] = []
@@ -832,8 +839,8 @@ def morph_desktop_readiness(
         hints.append("Restore src/bhaashik_morph/ui/app.py before attempting desktop launch.")
     if not hindi_reference.exists():
         hints.append("Restore input/hindi/apertium-hin.hin.dix before running the desktop client.")
-    if not (python_tool and pyinstaller_tool):
-        hints.append("Install desktop build tooling so python and pyinstaller are available on PATH.")
+    if not (python_tool and pyinstaller_module):
+        hints.append("Install desktop build tooling so python can import PyInstaller for the Morph build path.")
     if not icon_file.exists() or not desktop_file.exists() or not appdata_file.exists():
         hints.append("Restore the Linux packaging metadata under assets/ and packaging/linux/ before release assembly.")
     if probe:
@@ -1149,9 +1156,13 @@ def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str, probe:
     pyalign_repo = (repo_root.parent / "BhaashikPyAlign").resolve()
 
     python_tool = shutil.which("python")
+    node_tool = shutil.which("node")
+    corepack_tool = shutil.which("corepack")
     pnpm_tool = shutil.which("pnpm")
     pyside6_deploy_tool = shutil.which("pyside6-deploy")
     pyinstaller_tool = shutil.which("pyinstaller")
+    pyinstaller_module = _python_module_available("PyInstaller")
+    pyside6_module = _python_module_available("PySide6")
 
     checks = [
         ("launch_entry_exists", main_module.exists(), str(main_module)),
@@ -1165,6 +1176,8 @@ def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str, probe:
         ("sibling_ssf_repo_exists", ssf_repo.exists(), str(ssf_repo)),
         ("sibling_pyalign_repo_exists", pyalign_repo.exists(), str(pyalign_repo)),
         ("tool_python", python_tool is not None, python_tool or "not found on PATH"),
+        ("tool_node", node_tool is not None, node_tool or "not found on PATH"),
+        ("tool_corepack", corepack_tool is not None, corepack_tool or "not found on PATH"),
         ("tool_pnpm", pnpm_tool is not None, pnpm_tool or "not found on PATH"),
         (
             "tool_pyside6_deploy",
@@ -1172,6 +1185,8 @@ def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str, probe:
             pyside6_deploy_tool or "not found on PATH",
         ),
         ("tool_pyinstaller", pyinstaller_tool is not None, pyinstaller_tool or "not found on PATH"),
+        ("module_pyside6", pyside6_module, "importlib.util.find_spec('PySide6')"),
+        ("module_pyinstaller", pyinstaller_module, "importlib.util.find_spec('PyInstaller')"),
     ]
     launch_ready = all(
         [
@@ -1187,8 +1202,9 @@ def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str, probe:
             frontend_dir.exists(),
             release_doc.exists(),
             python_tool is not None,
-            pnpm_tool is not None,
-            pyside6_deploy_tool is not None or pyinstaller_tool is not None,
+            node_tool is not None,
+            pnpm_tool is not None or corepack_tool is not None,
+            pyside6_deploy_tool is not None or pyinstaller_tool is not None or pyinstaller_module,
         ]
     )
     launch_hints: list[str] = []
@@ -1197,10 +1213,15 @@ def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str, probe:
         launch_hints.append("Restore src/bhaashik_py_client/__main__.py before attempting desktop launch.")
     if not ssf_repo.exists():
         launch_hints.append("Check out the sibling BhaashikSSFPyAPI repository for the default launch path.")
+    if not node_tool:
+        release_hints.append("Install Node.js before running frontend and release workflows.")
     if not pnpm_tool:
-        release_hints.append("Install pnpm or enable it on PATH before running frontend and release workflows.")
-    if not (pyside6_deploy_tool or pyinstaller_tool):
-        release_hints.append("Install pyside6-deploy or pyinstaller before running desktop packaging.")
+        if corepack_tool:
+            release_hints.append("Enable pnpm through corepack before running frontend and release workflows.")
+        else:
+            release_hints.append("Install pnpm or corepack before running frontend and release workflows.")
+    if not (pyside6_deploy_tool or pyinstaller_tool or pyinstaller_module):
+        release_hints.append("Install pyside6-deploy or PyInstaller before running desktop packaging.")
     if not release_doc.exists():
         release_hints.append("Restore docs/release/packaging.md so the desktop release path remains documented.")
     if probe:
@@ -1253,9 +1274,13 @@ def _py_client_desktop_readiness(*, projects_dir: Path | None, mode: str, probe:
             "frontend_dist_exists",
             "release_packaging_doc_exists",
             "tool_python",
+            "tool_node",
+            "tool_corepack",
             "tool_pnpm",
             "tool_pyside6_deploy",
             "tool_pyinstaller",
+            "module_pyside6",
+            "module_pyinstaller",
             "release_probe_ok",
         }
         filtered_checks = [check for check in checks if check[0] in allowed]
