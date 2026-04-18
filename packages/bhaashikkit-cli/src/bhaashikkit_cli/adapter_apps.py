@@ -1974,7 +1974,7 @@ def py_client_lowres_data_readiness(
     bilingual_repo = (repo_root.parent / "BilingualEmbeddings").resolve()
     integration_matrix = repo_root / "docs" / "architecture" / "integration-matrix.md"
     env = _lowres_data_runtime_env(resolved_base)
-    artifact_inventory = lowres_repo / "logs" / "artifact_inventory.json"
+    artifact_inventory = resolved_base / "logs" / "artifact_inventory.json"
 
     checks = [
         ("canonical_root_absolute", resolved_base.is_absolute(), str(resolved_base)),
