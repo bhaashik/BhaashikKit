@@ -171,7 +171,8 @@ checkouts work directly from the shared repository layout. It now also exposes
 `bk-py-client lowres-data-readiness` so the UI layer can report whether it is
 aligned with the same shared `BHAASHIK_LOWRES_DATA_ROOT` used by the heavy
 data/model consumer repos and whether the canonical lowres-data
-`artifact_inventory.json` is available for UI-facing discovery. It now also
+`artifact_inventory.json` and the PyClient frontend bridge JSON are available
+for UI-facing discovery. It now also
 exposes `bk-py-client lowres-data-inventory` so the shared dataset/model
 inventory can be browsed directly from the adapter layer, and
 `bk-py-client export-lowres-inventory` so the frontend bridge JSON can be

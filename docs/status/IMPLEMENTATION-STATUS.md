@@ -69,7 +69,8 @@ status summaries.
 - `bk-py-client` now also exposes split launch-readiness and release-readiness
   views with remediation hints and optional lightweight probes
 - `bk-py-client` now also exposes lowres-data-readiness so the desktop/UI layer
-  can report alignment with the shared `BHAASHIK_LOWRES_DATA_ROOT` model
+  can report alignment with the shared `BHAASHIK_LOWRES_DATA_ROOT` model and
+  the presence of the frontend bridge JSON
 - `bk-py-client` now also exposes lowres-data-inventory so the shared
   downloader-owned dataset/model inventory can be browsed from the adapter layer
 - `bk-py-client` now also exposes export-lowres-inventory so the PyClient

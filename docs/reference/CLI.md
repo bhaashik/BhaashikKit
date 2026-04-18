@@ -211,7 +211,9 @@ reported more accurately, and it now emits concrete next commands such as
 aligned with the same shared `BHAASHIK_LOWRES_DATA_ROOT` policy used by
 `NLPLowResLangDataCollection`, `BhaashikLowsResLangTrans`, and
 `BilingualEmbeddings`, and whether the canonical lowres-data
-`artifact_inventory.json` is available for shared-resource discovery.
+`artifact_inventory.json` and PyClient's frontend bridge JSON are available for
+shared-resource discovery. Its remediation commands now prefer the one-step
+`bk-py-client sync-lowres-bridge` workflow.
 
 `bk-py-client lowres-data-inventory` renders or executes the PyClient-side
 inventory browser, which reads the canonical `artifact_inventory.json` and can

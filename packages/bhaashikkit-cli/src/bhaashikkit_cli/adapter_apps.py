@@ -2008,6 +2008,7 @@ def py_client_lowres_data_readiness(
     lrl_trans_repo = (repo_root.parent / "BhaashikLowsResLangTrans").resolve()
     bilingual_repo = (repo_root.parent / "BilingualEmbeddings").resolve()
     integration_matrix = repo_root / "docs" / "architecture" / "integration-matrix.md"
+    frontend_bridge = repo_root / "src" / "frontend" / "public" / "lowres-data-inventory.json"
     env = _lowres_data_runtime_env(resolved_base)
     artifact_inventory = resolved_base / "logs" / "artifact_inventory.json"
 
@@ -2018,6 +2019,7 @@ def py_client_lowres_data_readiness(
         ("bilingual_embeddings_repo_exists", bilingual_repo.exists(), str(bilingual_repo)),
         ("integration_matrix_exists", integration_matrix.exists(), str(integration_matrix)),
         ("artifact_inventory_exists", artifact_inventory.exists(), str(artifact_inventory)),
+        ("frontend_bridge_exists", frontend_bridge.exists(), str(frontend_bridge)),
         ("hf_home_under_base_dir", Path(env["HF_HOME"]).is_relative_to(resolved_base), env["HF_HOME"]),
         (
             "transformers_cache_under_base_dir",
@@ -2033,6 +2035,7 @@ def py_client_lowres_data_readiness(
             bilingual_repo.exists(),
             integration_matrix.exists(),
             artifact_inventory.exists(),
+            frontend_bridge.exists(),
         ]
     )
     hints = [
@@ -2042,6 +2045,7 @@ def py_client_lowres_data_readiness(
         "Use subprocess adapters for heavy translation and embeddings workflows rather than duplicating their downloads inside PyClient.",
     ]
     commands = [
+        f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-py-client sync-lowres-bridge --base-dir {resolved_base}",
         f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-lowres-data artifact-inventory --base-dir {resolved_base} --execute",
         f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-lowres-data verify-downloads --base-dir {resolved_base}",
         f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-py-client launch-readiness",

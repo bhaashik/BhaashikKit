@@ -475,7 +475,9 @@ def test_py_client_adapter_lowres_data_readiness_reports_shared_root_alignment()
     assert "bilingual_embeddings_repo_exists: True" in result.stdout
     assert "integration_matrix_exists: True" in result.stdout
     assert "artifact_inventory_exists: True" in result.stdout
+    assert "frontend_bridge_exists: True" in result.stdout
     assert "lowres_data_ready: True" in result.stdout
+    assert "bk-py-client sync-lowres-bridge" in result.stdout
     assert "BHAASHIK_LOWRES_DATA_ROOT" in result.stdout
 
 
