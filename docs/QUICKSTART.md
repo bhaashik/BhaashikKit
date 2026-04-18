@@ -79,7 +79,9 @@ bk-py-client release-readiness
 bk-py-client lowres-data-readiness
 bk-py-client lowres-data-inventory --kind model --present-only
 bk-py-client export-lowres-inventory
+bk-py-client export-integration-status
 bk-py-client sync-lowres-bridge
+bk-py-client sync-frontend-bridges
 bk-py-client launch-readiness --probe
 bk-py-client checklist
 bk-py-client status --profile runtime-desktop

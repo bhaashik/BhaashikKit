@@ -90,7 +90,9 @@ bk-py-client release-readiness
 bk-py-client lowres-data-readiness
 bk-py-client lowres-data-inventory --kind model --present-only
 bk-py-client export-lowres-inventory
+bk-py-client export-integration-status
 bk-py-client sync-lowres-bridge
+bk-py-client sync-frontend-bridges
 bk-py-client release-readiness --probe
 bk-py-client checklist
 bk-py-client status --profile runtime-desktop
@@ -223,10 +225,19 @@ filter by resource kind or currently present items.
 exporter so `src/frontend/public/lowres-data-inventory.json` can be refreshed
 from the live shared downloader root before frontend dev or packaging flows.
 
+`bk-py-client export-integration-status` renders or executes the PyClient
+integration-health bridge exporter so `src/frontend/public/integration-status.json`
+can be refreshed from the live Python integration layer.
+
 `bk-py-client sync-lowres-bridge` composes the two managed steps in order:
 regenerate the canonical shared `artifact_inventory.json` from
 `NLPLowResLangDataCollection`, then refresh PyClient's frontend bridge JSON from
 that updated inventory.
+
+`bk-py-client sync-frontend-bridges` is the broader successor workflow: it
+regenerates the canonical shared `artifact_inventory.json`, then refreshes both
+current PyClient frontend bridge JSON files (`lowres-data-inventory.json` and
+`integration-status.json`) from the live Python layer.
 
 `checklist` on each adapter reports a compact assimilation status view over
 repository presence, adapter declaration, native commands, profile alignment,

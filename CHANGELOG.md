@@ -62,8 +62,12 @@ All notable changes to BhaashikKit are recorded here.
   inventory through the PyClient integration service
 - `bk-py-client export-lowres-inventory` to refresh the PyClient frontend
   bridge JSON from the live shared inventory
+- `bk-py-client export-integration-status` to refresh the PyClient integration
+  health bridge JSON from the live Python layer
 - `bk-py-client sync-lowres-bridge` to regenerate lowres-data inventory and
   refresh the PyClient frontend bridge in one workflow
+- `bk-py-client sync-frontend-bridges` to regenerate lowres-data inventory and
+  refresh both current PyClient frontend bridge JSON files in one workflow
 - `checklist` on project adapter CLIs to summarize assimilation completeness
 - remediation hints on adapter `checklist` output when checks fail
 - `bk adapter-audit` to summarize adapter assimilation status across the registry

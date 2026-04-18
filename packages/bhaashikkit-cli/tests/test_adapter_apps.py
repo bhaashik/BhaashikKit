@@ -476,8 +476,9 @@ def test_py_client_adapter_lowres_data_readiness_reports_shared_root_alignment()
     assert "integration_matrix_exists: True" in result.stdout
     assert "artifact_inventory_exists: True" in result.stdout
     assert "frontend_bridge_exists: True" in result.stdout
+    assert "integration_bridge_exists: True" in result.stdout
     assert "lowres_data_ready: True" in result.stdout
-    assert "bk-py-client sync-lowres-bridge" in result.stdout
+    assert "bk-py-client sync-frontend-bridges" in result.stdout
     assert "BHAASHIK_LOWRES_DATA_ROOT" in result.stdout
 
 
@@ -505,6 +506,19 @@ def test_py_client_adapter_export_lowres_inventory_dry_run() -> None:
     assert f"BHAASHIK_LOWRES_DATA_ROOT={Path.home() / 'nlp_resources'}" in result.stdout
 
 
+def test_py_client_adapter_export_integration_status_dry_run() -> None:
+    result = runner.invoke(
+        py_client_app,
+        ["export-integration-status", "--output", "src/frontend/public/custom-status.json"],
+    )
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "src/scripts/export-integration-status.py" in result.stdout
+    assert "--output src/frontend/public/custom-status.json" in result.stdout
+    assert f"BHAASHIK_LOWRES_DATA_ROOT={Path.home() / 'nlp_resources'}" in result.stdout
+
+
 def test_py_client_adapter_sync_lowres_bridge_dry_run() -> None:
     result = runner.invoke(py_client_app, ["sync-lowres-bridge"])
 
@@ -514,6 +528,19 @@ def test_py_client_adapter_sync_lowres_bridge_dry_run() -> None:
     assert "step_2_label: export_frontend_bridge" in result.stdout
     assert "scripts/generate_artifact_inventory.py" in result.stdout
     assert "src/scripts/export-lowres-inventory.py" in result.stdout
+    assert "mode: dry-run" in result.stdout
+
+
+def test_py_client_adapter_sync_frontend_bridges_dry_run() -> None:
+    result = runner.invoke(py_client_app, ["sync-frontend-bridges"])
+
+    assert result.exit_code == 0
+    assert "workflow_steps: 3" in result.stdout
+    assert "step_1_label: refresh_artifact_inventory" in result.stdout
+    assert "step_2_label: export_lowres_inventory_bridge" in result.stdout
+    assert "step_3_label: export_integration_status_bridge" in result.stdout
+    assert "src/scripts/export-lowres-inventory.py" in result.stdout
+    assert "src/scripts/export-integration-status.py" in result.stdout
     assert "mode: dry-run" in result.stdout
 
 

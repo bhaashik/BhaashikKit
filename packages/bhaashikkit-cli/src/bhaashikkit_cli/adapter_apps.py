@@ -2009,6 +2009,7 @@ def py_client_lowres_data_readiness(
     bilingual_repo = (repo_root.parent / "BilingualEmbeddings").resolve()
     integration_matrix = repo_root / "docs" / "architecture" / "integration-matrix.md"
     frontend_bridge = repo_root / "src" / "frontend" / "public" / "lowres-data-inventory.json"
+    integration_bridge = repo_root / "src" / "frontend" / "public" / "integration-status.json"
     env = _lowres_data_runtime_env(resolved_base)
     artifact_inventory = resolved_base / "logs" / "artifact_inventory.json"
 
@@ -2020,6 +2021,7 @@ def py_client_lowres_data_readiness(
         ("integration_matrix_exists", integration_matrix.exists(), str(integration_matrix)),
         ("artifact_inventory_exists", artifact_inventory.exists(), str(artifact_inventory)),
         ("frontend_bridge_exists", frontend_bridge.exists(), str(frontend_bridge)),
+        ("integration_bridge_exists", integration_bridge.exists(), str(integration_bridge)),
         ("hf_home_under_base_dir", Path(env["HF_HOME"]).is_relative_to(resolved_base), env["HF_HOME"]),
         (
             "transformers_cache_under_base_dir",
@@ -2036,6 +2038,7 @@ def py_client_lowres_data_readiness(
             integration_matrix.exists(),
             artifact_inventory.exists(),
             frontend_bridge.exists(),
+            integration_bridge.exists(),
         ]
     )
     hints = [
@@ -2045,7 +2048,7 @@ def py_client_lowres_data_readiness(
         "Use subprocess adapters for heavy translation and embeddings workflows rather than duplicating their downloads inside PyClient.",
     ]
     commands = [
-        f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-py-client sync-lowres-bridge --base-dir {resolved_base}",
+        f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-py-client sync-frontend-bridges --base-dir {resolved_base}",
         f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-lowres-data artifact-inventory --base-dir {resolved_base} --execute",
         f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-lowres-data verify-downloads --base-dir {resolved_base}",
         f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-py-client launch-readiness",
@@ -2154,6 +2157,48 @@ def py_client_export_lowres_inventory(
     )
 
 
+@py_client_app.command("export-integration-status")
+def py_client_export_integration_status(
+    output: Path | None = typer.Option(
+        None,
+        "--output",
+        help="Optional output path for the frontend integration-status JSON.",
+    ),
+    base_dir: Path | None = typer.Option(
+        None,
+        "--base-dir",
+        help="Canonical shared downloader root. Defaults to ~/nlp_resources.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the exporter instead of only printing the command.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the PyClient frontend integration-health bridge export."""
+    project = _load_project("py-client", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    resolved_base = _lowres_data_base_dir(base_dir)
+    argv = ["python", "src/scripts/export-integration-status.py"]
+    if output is not None:
+        argv.extend(["--output", str(output)])
+    env = _py_client_workspace_env(repo_root) | {
+        "BASE_DIR": str(resolved_base),
+        "BHAASHIK_LOWRES_DATA_ROOT": str(resolved_base),
+    }
+    _run_project_command(
+        repo_root=repo_root,
+        argv=argv,
+        execute=execute,
+        env=env,
+    )
+
+
 @py_client_app.command("sync-lowres-bridge")
 def py_client_sync_lowres_bridge(
     output: Path | None = typer.Option(
@@ -2202,6 +2247,76 @@ def py_client_sync_lowres_bridge(
             "export_frontend_bridge",
             py_client_repo,
             export_argv,
+            py_client_env,
+        ),
+    ]
+    _run_cross_repo_workflow(steps=steps, execute=execute)
+
+
+@py_client_app.command("sync-frontend-bridges")
+def py_client_sync_frontend_bridges(
+    output_dir: Path | None = typer.Option(
+        None,
+        "--output-dir",
+        help="Optional frontend public directory override for exported bridge JSON files.",
+    ),
+    base_dir: Path | None = typer.Option(
+        None,
+        "--base-dir",
+        help="Canonical shared downloader root. Defaults to ~/nlp_resources.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the full refresh workflow instead of only printing the steps.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Refresh the shared artifact inventory plus all current PyClient frontend bridge JSON files."""
+    py_client_project = _load_project("py-client", projects_dir=projects_dir)
+    lowres_project = _load_project("lowres-data", projects_dir=projects_dir)
+    py_client_repo = _resolve_repo_path(py_client_project.repository_path)
+    lowres_repo = _resolve_repo_path(lowres_project.repository_path)
+    resolved_base = _lowres_data_base_dir(base_dir)
+    lowres_env = _lowres_data_runtime_env(resolved_base)
+    py_client_env = _py_client_workspace_env(py_client_repo) | {
+        "BASE_DIR": str(resolved_base),
+        "BHAASHIK_LOWRES_DATA_ROOT": str(resolved_base),
+    }
+    frontend_public = output_dir or Path("src/frontend/public")
+    lowres_export_argv = [
+        "python",
+        "src/scripts/export-lowres-inventory.py",
+        "--output",
+        str(frontend_public / "lowres-data-inventory.json"),
+    ]
+    integration_export_argv = [
+        "python",
+        "src/scripts/export-integration-status.py",
+        "--output",
+        str(frontend_public / "integration-status.json"),
+    ]
+    steps = [
+        (
+            "refresh_artifact_inventory",
+            lowres_repo,
+            ["python", "scripts/generate_artifact_inventory.py"],
+            lowres_env,
+        ),
+        (
+            "export_lowres_inventory_bridge",
+            py_client_repo,
+            lowres_export_argv,
+            py_client_env,
+        ),
+        (
+            "export_integration_status_bridge",
+            py_client_repo,
+            integration_export_argv,
             py_client_env,
         ),
     ]
