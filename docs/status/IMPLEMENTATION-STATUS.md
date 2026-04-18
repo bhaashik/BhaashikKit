@@ -33,6 +33,9 @@ status summaries.
   system-check workflow helpers, plugin-host readiness reporting, and explicit
   PyClient desktop-handoff readiness checks against the new host protocol and
   PyClient bridge-manifest files
+- `bk-django` now also exposes a reproducible PyClient bridge launch/check flow
+  so the first real cross-repo Django plugin path can be exercised without
+  manual environment exports
 - `bk-lowres-data` now exposes storage-asset discovery, canonical base-dir
   resolution, wrapped download/verification commands, and artifact-policy
   readiness reporting for the heavy data/model acquisition project

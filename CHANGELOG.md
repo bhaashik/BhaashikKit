@@ -18,6 +18,9 @@ All notable changes to BhaashikKit are recorded here.
   explicit
 - Django host protocol support around `DCE_PLUGIN_APPS` and `DCE_PLUGIN_URLS`,
   plus PyClient-side bridge metadata under `Django/web-host-bridge.toml`
+- a reproducible host-side `run-py-client-bridge.sh` helper and matching
+  `bk-django run-py-client-bridge` / `bk-django check-py-client-bridge`
+  commands for the first actual cross-repo Django plugin path
 - `bk-lowres-data storage-assets`, `resolve-base-dir`, `download-all`,
   `download-nllb`, `verify-downloads`, `artifact-inventory`,
   `artifact-readiness`, and

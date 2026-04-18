@@ -298,6 +298,7 @@ def test_django_adapter_host_assets_surface_generic_host_layout() -> None:
     assert "static_dir_exists: True" in result.stdout
     assert "environment_main_yml_exists: True" in result.stdout
     assert "manage_environments_script_exists: True" in result.stdout
+    assert "py_client_bridge_script_exists: True" in result.stdout
     assert "plugin_protocol_doc_exists: True" in result.stdout
     assert "backend_dir_exists: False" in result.stdout
     assert "frontend_dir_exists: False" in result.stdout
@@ -324,6 +325,27 @@ def test_django_adapter_check_host_dry_run() -> None:
     assert "DJANGO_SETTINGS_MODULE=DjangoCoreMainWebSite.settings" in result.stdout
 
 
+def test_django_adapter_run_py_client_bridge_dry_run() -> None:
+    result = runner.invoke(django_app, ["run-py-client-bridge", "--port", "8010"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "python manage.py runserver 8010" in result.stdout
+    assert "DCE_PLUGIN_APPS=bhaashik_py_client.django_bridge" in result.stdout
+    assert "DCE_PLUGIN_URLS=tools/py-client=bhaashik_py_client.django_bridge.urls" in result.stdout
+    assert "BhaashikPyClient/src" in result.stdout
+
+
+def test_django_adapter_check_py_client_bridge_dry_run() -> None:
+    result = runner.invoke(django_app, ["check-py-client-bridge"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "python manage.py check" in result.stdout
+    assert "DCE_PLUGIN_APPS=bhaashik_py_client.django_bridge" in result.stdout
+    assert "DCE_PLUGIN_URLS=tools/py-client=bhaashik_py_client.django_bridge.urls" in result.stdout
+
+
 def test_django_adapter_plugin_readiness_reports_current_host_gap() -> None:
     result = runner.invoke(django_app, ["plugin-readiness"])
 
@@ -335,6 +357,7 @@ def test_django_adapter_plugin_readiness_reports_current_host_gap() -> None:
     assert "templates_dir_exists: True" in result.stdout
     assert "environment_main_yml_exists: True" in result.stdout
     assert "plugin_protocol_doc_exists: True" in result.stdout
+    assert "py_client_bridge_script_exists: True" in result.stdout
     assert "apps_dir_exists: False" in result.stdout
     assert "generic_host_ready: True" in result.stdout
     assert "plugin_host_ready: False" in result.stdout
@@ -355,6 +378,7 @@ def test_django_adapter_py_client_bridge_readiness_reports_desktop_handoff_state
     assert "py_client_django_bridge_exists: True" in result.stdout
     assert "py_client_plugin_app_exists: True" in result.stdout
     assert "py_client_plugin_urls_exists: True" in result.stdout
+    assert "py_client_bridge_script_exists: True" in result.stdout
     assert "py_client_lowres_bridge_exists: True" in result.stdout
     assert "py_client_integration_bridge_exists: True" in result.stdout
     assert "bridge_declared: True" in result.stdout

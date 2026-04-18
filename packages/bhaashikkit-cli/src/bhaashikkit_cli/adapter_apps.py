@@ -203,6 +203,18 @@ def _django_host_env(repo_root: Path) -> dict[str, str]:
     return env
 
 
+def _django_py_client_bridge_env(repo_root: Path) -> dict[str, str]:
+    env = _django_host_env(repo_root)
+    pythonpath_entries = [str(Path("."))]
+    py_client_src = repo_root.parent / "BhaashikPyClient" / "src"
+    if py_client_src.exists():
+        pythonpath_entries.append(str(py_client_src))
+    env["PYTHONPATH"] = os.pathsep.join(pythonpath_entries)
+    env["DCE_PLUGIN_APPS"] = "bhaashik_py_client.django_bridge"
+    env["DCE_PLUGIN_URLS"] = "tools/py-client=bhaashik_py_client.django_bridge.urls"
+    return env
+
+
 def _lowres_data_base_dir(base_dir: Path | None = None) -> Path:
     if base_dir is not None:
         return base_dir.expanduser().resolve()
@@ -539,6 +551,7 @@ def django_host_assets(
     environment_main = repo_root / "environment-main.yml"
     environment_yml = repo_root / "environment.yml"
     environment_manager = repo_root / "manage-environments.sh"
+    py_client_bridge_script = repo_root / "run-py-client-bridge.sh"
     project_toml = repo_root / "DjangoCoreExtensibleProject.toml"
     plugin_protocol = repo_root / "PLUGIN-HOST-PROTOCOL.md"
     readme = repo_root / "README.md"
@@ -576,6 +589,8 @@ def django_host_assets(
         f"environment_yml_exists: {environment_yml.exists()}",
         f"manage_environments_script: {environment_manager}",
         f"manage_environments_script_exists: {environment_manager.exists()}",
+        f"py_client_bridge_script: {py_client_bridge_script}",
+        f"py_client_bridge_script_exists: {py_client_bridge_script.exists()}",
         f"project_toml: {project_toml}",
         f"project_toml_exists: {project_toml.exists()}",
         f"plugin_protocol_doc: {plugin_protocol}",
@@ -651,6 +666,55 @@ def django_check_host(
     )
 
 
+@django_app.command("run-py-client-bridge")
+def django_run_py_client_bridge(
+    port: int = typer.Option(8000, "--port", min=1, help="Port to use for the Django dev server."),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the bridge-backed Django dev server instead of only printing the command.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the Django host with the PyClient bridge plugin mounted."""
+    project = _load_project("django", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        argv=["python", "manage.py", "runserver", str(port)],
+        execute=execute,
+        env=_django_py_client_bridge_env(repo_root),
+    )
+
+
+@django_app.command("check-py-client-bridge")
+def django_check_py_client_bridge(
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run Django system checks with the PyClient bridge plugin mounted.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute Django system checks with the PyClient bridge plugin mounted."""
+    project = _load_project("django", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        argv=["python", "manage.py", "check"],
+        execute=execute,
+        env=_django_py_client_bridge_env(repo_root),
+    )
+
+
 @django_app.command("plugin-readiness")
 def django_plugin_readiness(
     probe: bool = typer.Option(
@@ -678,6 +742,7 @@ def django_plugin_readiness(
     static_dir = repo_root / "static"
     environment_main = repo_root / "environment-main.yml"
     environment_manager = repo_root / "manage-environments.sh"
+    py_client_bridge_script = repo_root / "run-py-client-bridge.sh"
     project_toml = repo_root / "DjangoCoreExtensibleProject.toml"
     plugin_protocol = repo_root / "PLUGIN-HOST-PROTOCOL.md"
     backend_dir = repo_root / "backend"
@@ -697,6 +762,7 @@ def django_plugin_readiness(
         ("static_dir_exists", static_dir.exists(), str(static_dir)),
         ("environment_main_yml_exists", environment_main.exists(), str(environment_main)),
         ("manage_environments_script_exists", environment_manager.exists(), str(environment_manager)),
+        ("py_client_bridge_script_exists", py_client_bridge_script.exists(), str(py_client_bridge_script)),
         ("project_toml_exists", project_toml.exists(), str(project_toml)),
         ("plugin_protocol_doc_exists", plugin_protocol.exists(), str(plugin_protocol)),
         ("tool_python", python_tool is not None, python_tool or "not found on PATH"),
@@ -718,6 +784,7 @@ def django_plugin_readiness(
             static_dir.exists(),
             environment_main.exists(),
             environment_manager.exists(),
+            py_client_bridge_script.exists(),
             plugin_protocol.exists(),
         ]
     )
@@ -737,6 +804,8 @@ def django_plugin_readiness(
         [
             "bk-django check-host",
             "bk-django runserver --port 8000",
+            "bk-django check-py-client-bridge",
+            "bk-django run-py-client-bridge --port 8000",
         ]
     )
 
@@ -794,6 +863,7 @@ def django_py_client_bridge_readiness(
     py_client_django_bridge = py_client_django_dir / "web-host-bridge.toml"
     py_client_plugin_app = py_client_root / "src" / "bhaashik_py_client" / "django_bridge" / "apps.py"
     py_client_plugin_urls = py_client_root / "src" / "bhaashik_py_client" / "django_bridge" / "urls.py"
+    py_client_bridge_script = repo_root / "run-py-client-bridge.sh"
     lowres_bridge = py_client_root / "src" / "frontend" / "public" / "lowres-data-inventory.json"
     integration_bridge = py_client_root / "src" / "frontend" / "public" / "integration-status.json"
     manage_py = repo_root / "manage.py"
@@ -809,6 +879,7 @@ def django_py_client_bridge_readiness(
         ("py_client_django_bridge_exists", py_client_django_bridge.exists(), str(py_client_django_bridge)),
         ("py_client_plugin_app_exists", py_client_plugin_app.exists(), str(py_client_plugin_app)),
         ("py_client_plugin_urls_exists", py_client_plugin_urls.exists(), str(py_client_plugin_urls)),
+        ("py_client_bridge_script_exists", py_client_bridge_script.exists(), str(py_client_bridge_script)),
         ("py_client_lowres_bridge_exists", lowres_bridge.exists(), str(lowres_bridge)),
         ("py_client_integration_bridge_exists", integration_bridge.exists(), str(integration_bridge)),
     ]
@@ -824,6 +895,7 @@ def django_py_client_bridge_readiness(
             py_client_django_bridge.exists(),
             py_client_plugin_app.exists(),
             py_client_plugin_urls.exists(),
+            py_client_bridge_script.exists(),
             lowres_bridge.exists(),
             integration_bridge.exists(),
         ]
@@ -837,6 +909,7 @@ def django_py_client_bridge_readiness(
             py_client_django_bridge.exists(),
             py_client_plugin_app.exists(),
             py_client_plugin_urls.exists(),
+            py_client_bridge_script.exists(),
         ]
     )
     hints = [
@@ -848,7 +921,8 @@ def django_py_client_bridge_readiness(
     commands = [
         "bk-py-client sync-frontend-bridges",
         "bk-py-client lowres-data-readiness",
-        "bk-django check-host",
+        "bk-django check-py-client-bridge",
+        "bk-django run-py-client-bridge --port 8000",
     ]
     _render_readiness_report(
         project_id=project.project_id,

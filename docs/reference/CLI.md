@@ -58,6 +58,8 @@ bk-django doctor
 bk-django host-assets
 bk-django runserver --port 8000
 bk-django check-host
+bk-django run-py-client-bridge --port 8000
+bk-django check-py-client-bridge
 bk-django plugin-readiness
 bk-django plugin-readiness --probe
 bk-django py-client-bridge-readiness
@@ -149,6 +151,11 @@ integration should target the Django host while desktop packaging and wrapping
 continue to flow through PyClient. The current host-side protocol is driven by
 `DCE_PLUGIN_APPS` and `DCE_PLUGIN_URLS`, while the desktop-side handoff is
 declared in `BhaashikPyClient/Django/web-host-bridge.toml`.
+
+`bk-django run-py-client-bridge` and `bk-django check-py-client-bridge` turn
+that protocol into a reproducible cross-repo dev path by injecting the PyClient
+bridge plugin app, the matching plugin URL mount, and the sibling
+`../BhaashikPyClient/src` import path automatically.
 
 `bk-lowres-data storage-assets` surfaces the config, runtime helper, and
 download/verification scripts that currently define heavy artifact acquisition.
