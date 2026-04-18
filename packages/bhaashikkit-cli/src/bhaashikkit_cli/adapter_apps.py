@@ -207,8 +207,14 @@ def _django_py_client_bridge_env(repo_root: Path) -> dict[str, str]:
     env = _django_host_env(repo_root)
     pythonpath_entries = [str(Path("."))]
     py_client_src = repo_root.parent / "BhaashikPyClient" / "src"
+    ssf_src = repo_root.parent / "BhaashikSSFPyAPI" / "src"
+    pyalign_root = repo_root.parent / "BhaashikPyAlign"
     if py_client_src.exists():
         pythonpath_entries.append(str(py_client_src))
+    if ssf_src.exists():
+        pythonpath_entries.append(str(ssf_src))
+    if pyalign_root.exists():
+        pythonpath_entries.append(str(pyalign_root))
     env["PYTHONPATH"] = os.pathsep.join(pythonpath_entries)
     env["DCE_PLUGIN_APPS"] = "bhaashik_py_client.django_bridge"
     env["DCE_PLUGIN_URLS"] = "tools/py-client=bhaashik_py_client.django_bridge.urls"

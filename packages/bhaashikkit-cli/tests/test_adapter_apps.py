@@ -334,6 +334,8 @@ def test_django_adapter_run_py_client_bridge_dry_run() -> None:
     assert "DCE_PLUGIN_APPS=bhaashik_py_client.django_bridge" in result.stdout
     assert "DCE_PLUGIN_URLS=tools/py-client=bhaashik_py_client.django_bridge.urls" in result.stdout
     assert "BhaashikPyClient/src" in result.stdout
+    assert "BhaashikSSFPyAPI/src" in result.stdout
+    assert "BhaashikPyAlign" in result.stdout
 
 
 def test_django_adapter_check_py_client_bridge_dry_run() -> None:
@@ -344,6 +346,8 @@ def test_django_adapter_check_py_client_bridge_dry_run() -> None:
     assert "python manage.py check" in result.stdout
     assert "DCE_PLUGIN_APPS=bhaashik_py_client.django_bridge" in result.stdout
     assert "DCE_PLUGIN_URLS=tools/py-client=bhaashik_py_client.django_bridge.urls" in result.stdout
+    assert "BhaashikSSFPyAPI/src" in result.stdout
+    assert "BhaashikPyAlign" in result.stdout
 
 
 def test_django_adapter_plugin_readiness_reports_current_host_gap() -> None:
