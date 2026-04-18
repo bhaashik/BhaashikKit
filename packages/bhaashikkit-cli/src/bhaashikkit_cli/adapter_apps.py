@@ -94,6 +94,41 @@ def _run_project_workflow(
     typer.echo("mode: execute")
 
 
+def _run_cross_repo_workflow(
+    *,
+    steps: list[tuple[str, Path, list[str], dict[str, str] | None]],
+    execute: bool,
+) -> None:
+    typer.echo(f"workflow_steps: {len(steps)}")
+    for index, (label, cwd, argv, env) in enumerate(steps, start=1):
+        command = " ".join(shlex.quote(arg) for arg in argv)
+        typer.echo(f"step_{index}_label: {label}")
+        typer.echo(f"step_{index}_cwd: {cwd}")
+        typer.echo(f"step_{index}_command: {command}")
+        if env:
+            typer.echo(
+                f"step_{index}_env: {', '.join(f'{key}={value}' for key, value in sorted(env.items()))}"
+            )
+
+    if not execute:
+        typer.echo("mode: dry-run")
+        return
+
+    for index, (label, cwd, argv, env) in enumerate(steps, start=1):
+        typer.echo(f"running_step: {index}/{len(steps)} ({label})")
+        result = ProcessRunner().run(ProcessRequest(argv=argv, cwd=cwd, env=env or {}))
+        typer.echo(f"step_{index}_ok: {result.ok}")
+        typer.echo(f"step_{index}_returncode: {result.returncode}")
+        if result.stdout:
+            typer.echo(f"step_{index}_stdout: {result.stdout.strip()}")
+        if result.stderr:
+            typer.echo(f"step_{index}_stderr: {result.stderr.strip()}")
+        if not result.ok:
+            raise typer.Exit(code=1)
+
+    typer.echo("mode: execute")
+
+
 def _render_readiness_report(
     *,
     project_id: str,
@@ -2113,6 +2148,60 @@ def py_client_export_lowres_inventory(
         execute=execute,
         env=env,
     )
+
+
+@py_client_app.command("sync-lowres-bridge")
+def py_client_sync_lowres_bridge(
+    output: Path | None = typer.Option(
+        None,
+        "--output",
+        help="Optional output path for the frontend bridge JSON.",
+    ),
+    base_dir: Path | None = typer.Option(
+        None,
+        "--base-dir",
+        help="Canonical shared downloader root. Defaults to ~/nlp_resources.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the full refresh workflow instead of only printing the steps.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Refresh lowres-data inventory and the PyClient frontend bridge in one workflow."""
+    py_client_project = _load_project("py-client", projects_dir=projects_dir)
+    lowres_project = _load_project("lowres-data", projects_dir=projects_dir)
+    py_client_repo = _resolve_repo_path(py_client_project.repository_path)
+    lowres_repo = _resolve_repo_path(lowres_project.repository_path)
+    resolved_base = _lowres_data_base_dir(base_dir)
+    lowres_env = _lowres_data_runtime_env(resolved_base)
+    py_client_env = _py_client_workspace_env(py_client_repo) | {
+        "BASE_DIR": str(resolved_base),
+        "BHAASHIK_LOWRES_DATA_ROOT": str(resolved_base),
+    }
+    export_argv = ["python", "src/scripts/export-lowres-inventory.py"]
+    if output is not None:
+        export_argv.extend(["--output", str(output)])
+    steps = [
+        (
+            "refresh_artifact_inventory",
+            lowres_repo,
+            ["python", "scripts/generate_artifact_inventory.py"],
+            lowres_env,
+        ),
+        (
+            "export_frontend_bridge",
+            py_client_repo,
+            export_argv,
+            py_client_env,
+        ),
+    ]
+    _run_cross_repo_workflow(steps=steps, execute=execute)
 
 
 @py_client_app.command("frontend-build")

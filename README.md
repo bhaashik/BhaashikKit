@@ -175,7 +175,9 @@ data/model consumer repos and whether the canonical lowres-data
 exposes `bk-py-client lowres-data-inventory` so the shared dataset/model
 inventory can be browsed directly from the adapter layer, and
 `bk-py-client export-lowres-inventory` so the frontend bridge JSON can be
-refreshed from BhaashikKit.
+refreshed from BhaashikKit. It also now exposes `bk-py-client sync-lowres-bridge`
+to regenerate the shared artifact inventory and refresh the frontend bridge in
+one managed workflow.
 
 Adapter and project-integration status can now be reviewed across the registry
 through `bk adapter-audit`, while each adapter `checklist` command emits

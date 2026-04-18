@@ -74,6 +74,8 @@ status summaries.
   downloader-owned dataset/model inventory can be browsed from the adapter layer
 - `bk-py-client` now also exposes export-lowres-inventory so the PyClient
   frontend bridge JSON can be refreshed from BhaashikKit
+- `bk-py-client` now also exposes sync-lowres-bridge so lowres-data inventory
+  regeneration and PyClient frontend bridge refresh can run as one workflow
 - `bk-py-client` launch and integration commands now use a workspace-aware
   sibling-project import path for local checkout execution
 - `bk-py-client integration-diagnostics --execute` now has regression coverage

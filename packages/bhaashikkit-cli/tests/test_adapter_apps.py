@@ -503,6 +503,18 @@ def test_py_client_adapter_export_lowres_inventory_dry_run() -> None:
     assert f"BHAASHIK_LOWRES_DATA_ROOT={Path.home() / 'nlp_resources'}" in result.stdout
 
 
+def test_py_client_adapter_sync_lowres_bridge_dry_run() -> None:
+    result = runner.invoke(py_client_app, ["sync-lowres-bridge"])
+
+    assert result.exit_code == 0
+    assert "workflow_steps: 2" in result.stdout
+    assert "step_1_label: refresh_artifact_inventory" in result.stdout
+    assert "step_2_label: export_frontend_bridge" in result.stdout
+    assert "scripts/generate_artifact_inventory.py" in result.stdout
+    assert "src/scripts/export-lowres-inventory.py" in result.stdout
+    assert "mode: dry-run" in result.stdout
+
+
 def test_py_client_adapter_frontend_build_dry_run() -> None:
     result = runner.invoke(py_client_app, ["frontend-build"])
 
