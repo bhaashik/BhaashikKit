@@ -353,6 +353,8 @@ def test_django_adapter_py_client_bridge_readiness_reports_desktop_handoff_state
     assert "py_client_django_dir_exists: True" in result.stdout
     assert "py_client_django_readme_exists: True" in result.stdout
     assert "py_client_django_bridge_exists: True" in result.stdout
+    assert "py_client_plugin_app_exists: True" in result.stdout
+    assert "py_client_plugin_urls_exists: True" in result.stdout
     assert "py_client_lowres_bridge_exists: True" in result.stdout
     assert "py_client_integration_bridge_exists: True" in result.stdout
     assert "bridge_declared: True" in result.stdout

@@ -792,6 +792,8 @@ def django_py_client_bridge_readiness(
     py_client_django_dir = py_client_root / "Django"
     py_client_django_readme = py_client_django_dir / "README.md"
     py_client_django_bridge = py_client_django_dir / "web-host-bridge.toml"
+    py_client_plugin_app = py_client_root / "src" / "bhaashik_py_client" / "django_bridge" / "apps.py"
+    py_client_plugin_urls = py_client_root / "src" / "bhaashik_py_client" / "django_bridge" / "urls.py"
     lowres_bridge = py_client_root / "src" / "frontend" / "public" / "lowres-data-inventory.json"
     integration_bridge = py_client_root / "src" / "frontend" / "public" / "integration-status.json"
     manage_py = repo_root / "manage.py"
@@ -805,6 +807,8 @@ def django_py_client_bridge_readiness(
         ("py_client_django_dir_exists", py_client_django_dir.exists(), str(py_client_django_dir)),
         ("py_client_django_readme_exists", py_client_django_readme.exists(), str(py_client_django_readme)),
         ("py_client_django_bridge_exists", py_client_django_bridge.exists(), str(py_client_django_bridge)),
+        ("py_client_plugin_app_exists", py_client_plugin_app.exists(), str(py_client_plugin_app)),
+        ("py_client_plugin_urls_exists", py_client_plugin_urls.exists(), str(py_client_plugin_urls)),
         ("py_client_lowres_bridge_exists", lowres_bridge.exists(), str(lowres_bridge)),
         ("py_client_integration_bridge_exists", integration_bridge.exists(), str(integration_bridge)),
     ]
@@ -818,6 +822,8 @@ def django_py_client_bridge_readiness(
             py_client_django_dir.exists(),
             py_client_django_readme.exists(),
             py_client_django_bridge.exists(),
+            py_client_plugin_app.exists(),
+            py_client_plugin_urls.exists(),
             lowres_bridge.exists(),
             integration_bridge.exists(),
         ]
@@ -829,6 +835,8 @@ def django_py_client_bridge_readiness(
             py_client_django_dir.exists(),
             py_client_django_readme.exists(),
             py_client_django_bridge.exists(),
+            py_client_plugin_app.exists(),
+            py_client_plugin_urls.exists(),
         ]
     )
     hints = [
