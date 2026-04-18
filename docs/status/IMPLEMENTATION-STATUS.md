@@ -31,7 +31,8 @@ status summaries.
   - `bk-py-client`
 - `bk-django` now exposes generic Django-host asset discovery, dev-server and
   system-check workflow helpers, plugin-host readiness reporting, and explicit
-  PyClient desktop-handoff readiness checks
+  PyClient desktop-handoff readiness checks against the new host protocol and
+  PyClient bridge-manifest files
 - `bk-lowres-data` now exposes storage-asset discovery, canonical base-dir
   resolution, wrapped download/verification commands, and artifact-policy
   readiness reporting for the heavy data/model acquisition project

@@ -137,7 +137,9 @@ from the still-incomplete plugin-host target shape. It also exposes
 `bk-django py-client-bridge-readiness` so the web-host and desktop-handoff
 relationship stays explicit: web-app integration should flow through the Django
 host, while standalone desktop wrapping should continue to flow through
-`BhaashikPyClient`.
+`BhaashikPyClient`. The current host-side protocol is now configuration-driven
+through `DCE_PLUGIN_APPS` and `DCE_PLUGIN_URLS`, and the desktop-side handoff
+is declared in `BhaashikPyClient/Django/web-host-bridge.toml`.
 
 For `bk-lowres-data`, BhaashikKit now treats `NLPLowResLangDataCollection` as
 the first heavy-artifact owner adapter. It exposes `bk-lowres-data storage-assets`,

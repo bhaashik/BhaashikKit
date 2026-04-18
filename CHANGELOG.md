@@ -16,6 +16,8 @@ All notable changes to BhaashikKit are recorded here.
   `py-client-bridge-readiness` as the first Django-host assimilation surface,
   keeping the host generic-first while making the PyClient desktop handoff
   explicit
+- Django host protocol support around `DCE_PLUGIN_APPS` and `DCE_PLUGIN_URLS`,
+  plus PyClient-side bridge metadata under `Django/web-host-bridge.toml`
 - `bk-lowres-data storage-assets`, `resolve-base-dir`, `download-all`,
   `download-nllb`, `verify-downloads`, `artifact-inventory`,
   `artifact-readiness`, and

@@ -292,11 +292,13 @@ def test_django_adapter_host_assets_surface_generic_host_layout() -> None:
     assert "manage_py_exists: True" in result.stdout
     assert "settings_py_exists: True" in result.stdout
     assert "urls_py_exists: True" in result.stdout
+    assert "plugin_host_py_exists: True" in result.stdout
     assert "main_app_dir_exists: True" in result.stdout
     assert "templates_dir_exists: True" in result.stdout
     assert "static_dir_exists: True" in result.stdout
     assert "environment_main_yml_exists: True" in result.stdout
     assert "manage_environments_script_exists: True" in result.stdout
+    assert "plugin_protocol_doc_exists: True" in result.stdout
     assert "backend_dir_exists: False" in result.stdout
     assert "frontend_dir_exists: False" in result.stdout
     assert "apps_dir_exists: False" in result.stdout
@@ -329,8 +331,10 @@ def test_django_adapter_plugin_readiness_reports_current_host_gap() -> None:
     assert "project_id: django" in result.stdout
     assert "manage_py_exists: True" in result.stdout
     assert "main_app_dir_exists: True" in result.stdout
+    assert "plugin_host_py_exists: True" in result.stdout
     assert "templates_dir_exists: True" in result.stdout
     assert "environment_main_yml_exists: True" in result.stdout
+    assert "plugin_protocol_doc_exists: True" in result.stdout
     assert "apps_dir_exists: False" in result.stdout
     assert "generic_host_ready: True" in result.stdout
     assert "plugin_host_ready: False" in result.stdout
@@ -347,6 +351,8 @@ def test_django_adapter_py_client_bridge_readiness_reports_desktop_handoff_state
     assert "py_client_repo_exists: True" in result.stdout
     assert "py_client_integration_matrix_exists: True" in result.stdout
     assert "py_client_django_dir_exists: True" in result.stdout
+    assert "py_client_django_readme_exists: True" in result.stdout
+    assert "py_client_django_bridge_exists: True" in result.stdout
     assert "py_client_lowres_bridge_exists: True" in result.stdout
     assert "py_client_integration_bridge_exists: True" in result.stdout
     assert "bridge_declared: True" in result.stdout

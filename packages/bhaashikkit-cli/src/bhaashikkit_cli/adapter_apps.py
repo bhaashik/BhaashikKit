@@ -529,6 +529,7 @@ def django_host_assets(
     manage_py = repo_root / "manage.py"
     settings_py = repo_root / "DjangoCoreMainWebSite" / "settings.py"
     urls_py = repo_root / "DjangoCoreMainWebSite" / "urls.py"
+    plugin_host_py = repo_root / "DjangoCoreMainWebSite" / "plugin_host.py"
     asgi_py = repo_root / "DjangoCoreMainWebSite" / "asgi.py"
     wsgi_py = repo_root / "DjangoCoreMainWebSite" / "wsgi.py"
     main_app = repo_root / "main"
@@ -539,6 +540,7 @@ def django_host_assets(
     environment_yml = repo_root / "environment.yml"
     environment_manager = repo_root / "manage-environments.sh"
     project_toml = repo_root / "DjangoCoreExtensibleProject.toml"
+    plugin_protocol = repo_root / "PLUGIN-HOST-PROTOCOL.md"
     readme = repo_root / "README.md"
     backend_dir = repo_root / "backend"
     frontend_dir = repo_root / "frontend"
@@ -554,6 +556,8 @@ def django_host_assets(
         f"settings_py_exists: {settings_py.exists()}",
         f"urls_py: {urls_py}",
         f"urls_py_exists: {urls_py.exists()}",
+        f"plugin_host_py: {plugin_host_py}",
+        f"plugin_host_py_exists: {plugin_host_py.exists()}",
         f"asgi_py: {asgi_py}",
         f"asgi_py_exists: {asgi_py.exists()}",
         f"wsgi_py: {wsgi_py}",
@@ -574,6 +578,8 @@ def django_host_assets(
         f"manage_environments_script_exists: {environment_manager.exists()}",
         f"project_toml: {project_toml}",
         f"project_toml_exists: {project_toml.exists()}",
+        f"plugin_protocol_doc: {plugin_protocol}",
+        f"plugin_protocol_doc_exists: {plugin_protocol.exists()}",
         f"readme: {readme}",
         f"readme_exists: {readme.exists()}",
         f"backend_dir: {backend_dir}",
@@ -665,6 +671,7 @@ def django_plugin_readiness(
     manage_py = repo_root / "manage.py"
     settings_py = repo_root / "DjangoCoreMainWebSite" / "settings.py"
     urls_py = repo_root / "DjangoCoreMainWebSite" / "urls.py"
+    plugin_host_py = repo_root / "DjangoCoreMainWebSite" / "plugin_host.py"
     main_app = repo_root / "main"
     main_app_config = main_app / "apps.py"
     templates_dir = repo_root / "templates"
@@ -672,6 +679,7 @@ def django_plugin_readiness(
     environment_main = repo_root / "environment-main.yml"
     environment_manager = repo_root / "manage-environments.sh"
     project_toml = repo_root / "DjangoCoreExtensibleProject.toml"
+    plugin_protocol = repo_root / "PLUGIN-HOST-PROTOCOL.md"
     backend_dir = repo_root / "backend"
     frontend_dir = repo_root / "frontend"
     apps_dir = repo_root / "apps"
@@ -682,6 +690,7 @@ def django_plugin_readiness(
         ("manage_py_exists", manage_py.exists(), str(manage_py)),
         ("settings_py_exists", settings_py.exists(), str(settings_py)),
         ("urls_py_exists", urls_py.exists(), str(urls_py)),
+        ("plugin_host_py_exists", plugin_host_py.exists(), str(plugin_host_py)),
         ("main_app_dir_exists", main_app.exists(), str(main_app)),
         ("main_app_config_exists", main_app_config.exists(), str(main_app_config)),
         ("templates_dir_exists", templates_dir.exists(), str(templates_dir)),
@@ -689,6 +698,7 @@ def django_plugin_readiness(
         ("environment_main_yml_exists", environment_main.exists(), str(environment_main)),
         ("manage_environments_script_exists", environment_manager.exists(), str(environment_manager)),
         ("project_toml_exists", project_toml.exists(), str(project_toml)),
+        ("plugin_protocol_doc_exists", plugin_protocol.exists(), str(plugin_protocol)),
         ("tool_python", python_tool is not None, python_tool or "not found on PATH"),
         ("module_django", django_module, "importlib.util.find_spec('django')"),
         ("backend_dir_exists", backend_dir.exists(), str(backend_dir)),
@@ -701,12 +711,14 @@ def django_plugin_readiness(
             manage_py.exists(),
             settings_py.exists(),
             urls_py.exists(),
+            plugin_host_py.exists(),
             main_app.exists(),
             main_app_config.exists(),
             templates_dir.exists(),
             static_dir.exists(),
             environment_main.exists(),
             environment_manager.exists(),
+            plugin_protocol.exists(),
         ]
     )
     plugin_host_ready = all([generic_host_ready, apps_dir.exists()])
@@ -778,6 +790,8 @@ def django_py_client_bridge_readiness(
     py_client_root = (repo_root.parent / "BhaashikPyClient").resolve()
     py_client_integration_matrix = py_client_root / "docs" / "architecture" / "integration-matrix.md"
     py_client_django_dir = py_client_root / "Django"
+    py_client_django_readme = py_client_django_dir / "README.md"
+    py_client_django_bridge = py_client_django_dir / "web-host-bridge.toml"
     lowres_bridge = py_client_root / "src" / "frontend" / "public" / "lowres-data-inventory.json"
     integration_bridge = py_client_root / "src" / "frontend" / "public" / "integration-status.json"
     manage_py = repo_root / "manage.py"
@@ -789,6 +803,8 @@ def django_py_client_bridge_readiness(
         ("py_client_repo_exists", py_client_root.exists(), str(py_client_root)),
         ("py_client_integration_matrix_exists", py_client_integration_matrix.exists(), str(py_client_integration_matrix)),
         ("py_client_django_dir_exists", py_client_django_dir.exists(), str(py_client_django_dir)),
+        ("py_client_django_readme_exists", py_client_django_readme.exists(), str(py_client_django_readme)),
+        ("py_client_django_bridge_exists", py_client_django_bridge.exists(), str(py_client_django_bridge)),
         ("py_client_lowres_bridge_exists", lowres_bridge.exists(), str(lowres_bridge)),
         ("py_client_integration_bridge_exists", integration_bridge.exists(), str(integration_bridge)),
     ]
@@ -800,6 +816,8 @@ def django_py_client_bridge_readiness(
             py_client_root.exists(),
             py_client_integration_matrix.exists(),
             py_client_django_dir.exists(),
+            py_client_django_readme.exists(),
+            py_client_django_bridge.exists(),
             lowres_bridge.exists(),
             integration_bridge.exists(),
         ]
@@ -809,6 +827,8 @@ def django_py_client_bridge_readiness(
             py_client_root.exists(),
             py_client_integration_matrix.exists(),
             py_client_django_dir.exists(),
+            py_client_django_readme.exists(),
+            py_client_django_bridge.exists(),
         ]
     )
     hints = [
