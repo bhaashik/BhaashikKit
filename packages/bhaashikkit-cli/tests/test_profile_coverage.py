@@ -43,6 +43,7 @@ def test_list_env_profiles_includes_full_initial_wave_coverage() -> None:
     result = runner.invoke(app, ["list-env-profiles", "--details"])
 
     assert result.exit_code == 0
+    assert "django\truntime-django\tconda\t3.12\tdjango-main-runtime\t../DjangoCoreExtensibleProject/environment-main.yml" in result.stdout
     assert "morph\tdev-conda\tconda\t3.11\tbhaashik-morph\t../BhaashikMorphologician/pyproject.toml" in result.stdout
     assert "kg\tdev-uv\tuv\t3.11\tbhaashik-kg\t../BhaashikKG/pyproject.toml" in result.stdout
     assert "py-client\truntime-desktop\tconda\t3.13\tbhaashik-py-client-runtime\t../BhaashikPyClient/pyproject.toml" in result.stdout
@@ -50,6 +51,14 @@ def test_list_env_profiles_includes_full_initial_wave_coverage() -> None:
 
 
 def test_show_env_profile_supports_new_initial_wave_profiles() -> None:
+    result = runner.invoke(app, ["show-env-profile", "django", "runtime-django"])
+
+    assert result.exit_code == 0
+    assert "project_id: django" in result.stdout
+    assert "profile_id: runtime-django" in result.stdout
+    assert "backend: conda" in result.stdout
+    assert "commands_verify: conda run -p {env_root} python ../DjangoCoreExtensibleProject/manage.py check" in result.stdout
+
     result = runner.invoke(app, ["show-env-profile", "syntactic-transfer", "dev-uv"])
 
     assert result.exit_code == 0

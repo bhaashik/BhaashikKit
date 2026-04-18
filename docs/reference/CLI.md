@@ -5,6 +5,7 @@ The general CLI entrypoint is `bk`.
 Adapter entrypoints currently exposed:
 
 - `bk-align`
+- `bk-django`
 - `bk-lowres-data`
 - `bk-morph`
 - `bk-py-client`
@@ -52,6 +53,17 @@ bk-align core-readiness
 bk-align neural-readiness
 bk-align refinement-readiness --probe
 bk-align checklist
+bk-django show
+bk-django doctor
+bk-django host-assets
+bk-django runserver --port 8000
+bk-django check-host
+bk-django plugin-readiness
+bk-django plugin-readiness --probe
+bk-django py-client-bridge-readiness
+bk-django checklist
+bk-django show-profile runtime-django
+bk-django install --profile dev-conda
 bk-lowres-data show
 bk-lowres-data storage-assets
 bk-lowres-data resolve-base-dir
@@ -116,6 +128,25 @@ CLI and SSF integration path.
 `bk-align refinement-readiness` narrow that report to the most actionable slices
 and distinguish missing core package imports such as `sortedcontainers` from
 neural extras or SSF integration gaps.
+
+`bk-django host-assets` surfaces the current generic Django-host checkout shape:
+`manage.py`, `DjangoCoreMainWebSite`, the `main` app, templates/static roots,
+environment manifests, and the environment-management helper script. It also
+surfaces the mismatch between the current root-level Django checkout and the
+backend/frontend/apps split described in some repo docs, because BhaashikKit
+should model the active host shape rather than the aspirational one.
+
+`bk-django runserver` and `bk-django check-host` render or execute the generic
+Django dev-server and system-check paths with the repo-root `PYTHONPATH` and
+`DJANGO_SETTINGS_MODULE` bootstrap set explicitly.
+
+`bk-django plugin-readiness` reports whether the host is ready in two separate
+senses: as a generic Django host today, and as a true plugin-style multi-app
+host in the future. That keeps the generic reusable pieces separate from the
+still-pending app/plugin refactor. `bk-django py-client-bridge-readiness`
+reports the current handoff contract to `BhaashikPyClient`, where web-app
+integration should target the Django host while desktop packaging and wrapping
+continue to flow through PyClient.
 
 `bk-lowres-data storage-assets` surfaces the config, runtime helper, and
 download/verification scripts that currently define heavy artifact acquisition.

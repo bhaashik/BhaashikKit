@@ -192,6 +192,17 @@ def _align_workspace_env(repo_root: Path) -> dict[str, str]:
     return {"PYTHONPATH": os.pathsep.join(pythonpath_entries)}
 
 
+def _django_host_env(repo_root: Path) -> dict[str, str]:
+    env = {
+        "PYTHONPATH": str(Path(".")),
+        "DJANGO_SETTINGS_MODULE": "DjangoCoreMainWebSite.settings",
+    }
+    py_client_root = (repo_root.parent / "BhaashikPyClient").resolve()
+    if py_client_root.exists():
+        env["BHAASHIK_PY_CLIENT_ROOT"] = str(py_client_root)
+    return env
+
+
 def _lowres_data_base_dir(base_dir: Path | None = None) -> Path:
     if base_dir is not None:
         return base_dir.expanduser().resolve()
@@ -496,6 +507,332 @@ py_client_app = build_project_adapter_app(
     project_id="py-client",
     help_text="BhaashikKit adapter CLI for the Bhaashik Py Client project.",
 )
+
+django_app = build_project_adapter_app(
+    project_id="django",
+    help_text="BhaashikKit adapter CLI for the Django Core Extensible host project.",
+)
+
+
+@django_app.command("host-assets")
+def django_host_assets(
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Show the key generic-host assets for the Django multi-app website repository."""
+    project = _load_project("django", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+
+    manage_py = repo_root / "manage.py"
+    settings_py = repo_root / "DjangoCoreMainWebSite" / "settings.py"
+    urls_py = repo_root / "DjangoCoreMainWebSite" / "urls.py"
+    asgi_py = repo_root / "DjangoCoreMainWebSite" / "asgi.py"
+    wsgi_py = repo_root / "DjangoCoreMainWebSite" / "wsgi.py"
+    main_app = repo_root / "main"
+    main_app_config = main_app / "apps.py"
+    templates_dir = repo_root / "templates"
+    static_dir = repo_root / "static"
+    environment_main = repo_root / "environment-main.yml"
+    environment_yml = repo_root / "environment.yml"
+    environment_manager = repo_root / "manage-environments.sh"
+    project_toml = repo_root / "DjangoCoreExtensibleProject.toml"
+    readme = repo_root / "README.md"
+    backend_dir = repo_root / "backend"
+    frontend_dir = repo_root / "frontend"
+    apps_dir = repo_root / "apps"
+    py_client_root = (repo_root.parent / "BhaashikPyClient").resolve()
+
+    lines = [
+        f"project_id: {project.project_id}",
+        f"repository_path: {repo_root}",
+        f"manage_py: {manage_py}",
+        f"manage_py_exists: {manage_py.exists()}",
+        f"settings_py: {settings_py}",
+        f"settings_py_exists: {settings_py.exists()}",
+        f"urls_py: {urls_py}",
+        f"urls_py_exists: {urls_py.exists()}",
+        f"asgi_py: {asgi_py}",
+        f"asgi_py_exists: {asgi_py.exists()}",
+        f"wsgi_py: {wsgi_py}",
+        f"wsgi_py_exists: {wsgi_py.exists()}",
+        f"main_app_dir: {main_app}",
+        f"main_app_dir_exists: {main_app.exists()}",
+        f"main_app_config: {main_app_config}",
+        f"main_app_config_exists: {main_app_config.exists()}",
+        f"templates_dir: {templates_dir}",
+        f"templates_dir_exists: {templates_dir.exists()}",
+        f"static_dir: {static_dir}",
+        f"static_dir_exists: {static_dir.exists()}",
+        f"environment_main_yml: {environment_main}",
+        f"environment_main_yml_exists: {environment_main.exists()}",
+        f"environment_yml: {environment_yml}",
+        f"environment_yml_exists: {environment_yml.exists()}",
+        f"manage_environments_script: {environment_manager}",
+        f"manage_environments_script_exists: {environment_manager.exists()}",
+        f"project_toml: {project_toml}",
+        f"project_toml_exists: {project_toml.exists()}",
+        f"readme: {readme}",
+        f"readme_exists: {readme.exists()}",
+        f"backend_dir: {backend_dir}",
+        f"backend_dir_exists: {backend_dir.exists()}",
+        f"frontend_dir: {frontend_dir}",
+        f"frontend_dir_exists: {frontend_dir.exists()}",
+        f"apps_dir: {apps_dir}",
+        f"apps_dir_exists: {apps_dir.exists()}",
+        f"py_client_repo: {py_client_root}",
+        f"py_client_repo_exists: {py_client_root.exists()}",
+    ]
+    typer.echo("\n".join(lines))
+
+
+@django_app.command("runserver")
+def django_runserver(
+    port: int = typer.Option(8000, "--port", min=1, help="Port to use for the Django dev server."),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the Django dev server instead of only printing the command.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the generic Django-host development server command."""
+    project = _load_project("django", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        argv=["python", "manage.py", "runserver", str(port)],
+        execute=execute,
+        env=_django_host_env(repo_root),
+    )
+
+
+@django_app.command("check-host")
+def django_check_host(
+    deploy: bool = typer.Option(
+        False,
+        "--deploy",
+        help="Include Django's deployment-oriented system checks.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the Django system checks instead of only printing the command.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the generic Django-host system checks."""
+    project = _load_project("django", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    argv = ["python", "manage.py", "check"]
+    if deploy:
+        argv.append("--deploy")
+    _run_project_command(
+        repo_root=repo_root,
+        argv=argv,
+        execute=execute,
+        env=_django_host_env(repo_root),
+    )
+
+
+@django_app.command("plugin-readiness")
+def django_plugin_readiness(
+    probe: bool = typer.Option(
+        False,
+        "--probe",
+        help="Run lightweight Django import probes in addition to static checks.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Report whether the current checkout looks ready as a generic Django plugin host."""
+    project = _load_project("django", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+
+    manage_py = repo_root / "manage.py"
+    settings_py = repo_root / "DjangoCoreMainWebSite" / "settings.py"
+    urls_py = repo_root / "DjangoCoreMainWebSite" / "urls.py"
+    main_app = repo_root / "main"
+    main_app_config = main_app / "apps.py"
+    templates_dir = repo_root / "templates"
+    static_dir = repo_root / "static"
+    environment_main = repo_root / "environment-main.yml"
+    environment_manager = repo_root / "manage-environments.sh"
+    project_toml = repo_root / "DjangoCoreExtensibleProject.toml"
+    backend_dir = repo_root / "backend"
+    frontend_dir = repo_root / "frontend"
+    apps_dir = repo_root / "apps"
+    python_tool = shutil.which("python")
+    django_module = _python_module_available("django")
+
+    checks = [
+        ("manage_py_exists", manage_py.exists(), str(manage_py)),
+        ("settings_py_exists", settings_py.exists(), str(settings_py)),
+        ("urls_py_exists", urls_py.exists(), str(urls_py)),
+        ("main_app_dir_exists", main_app.exists(), str(main_app)),
+        ("main_app_config_exists", main_app_config.exists(), str(main_app_config)),
+        ("templates_dir_exists", templates_dir.exists(), str(templates_dir)),
+        ("static_dir_exists", static_dir.exists(), str(static_dir)),
+        ("environment_main_yml_exists", environment_main.exists(), str(environment_main)),
+        ("manage_environments_script_exists", environment_manager.exists(), str(environment_manager)),
+        ("project_toml_exists", project_toml.exists(), str(project_toml)),
+        ("tool_python", python_tool is not None, python_tool or "not found on PATH"),
+        ("module_django", django_module, "importlib.util.find_spec('django')"),
+        ("backend_dir_exists", backend_dir.exists(), str(backend_dir)),
+        ("frontend_dir_exists", frontend_dir.exists(), str(frontend_dir)),
+        ("apps_dir_exists", apps_dir.exists(), str(apps_dir)),
+    ]
+
+    generic_host_ready = all(
+        [
+            manage_py.exists(),
+            settings_py.exists(),
+            urls_py.exists(),
+            main_app.exists(),
+            main_app_config.exists(),
+            templates_dir.exists(),
+            static_dir.exists(),
+            environment_main.exists(),
+            environment_manager.exists(),
+        ]
+    )
+    plugin_host_ready = all([generic_host_ready, apps_dir.exists()])
+    documented_split_matches_repo = all([backend_dir.exists(), frontend_dir.exists()])
+
+    hints: list[str] = []
+    commands: list[str] = []
+    if not django_module:
+        hints.append("Install Django and the host dependencies before relying on manage.py checks from this checkout.")
+        commands.append("bk-django install --profile dev-conda")
+    if not apps_dir.exists():
+        hints.append("The repo is currently a single-root Django host; add a stable apps/ plugin layout before treating it as a true multi-app plugin host.")
+    if not documented_split_matches_repo:
+        hints.append("Keep the generic host contract aligned with the real repo layout; the current README-style backend/frontend split is not the active checkout structure.")
+    commands.extend(
+        [
+            "bk-django check-host",
+            "bk-django runserver --port 8000",
+        ]
+    )
+
+    if probe:
+        settings_probe_ok, settings_probe_detail = _probe_command(
+            repo_root=repo_root,
+            argv=["python", "-c", "import DjangoCoreMainWebSite.settings"],
+            env=_django_host_env(repo_root),
+        )
+        manage_probe_ok, manage_probe_detail = _probe_command(
+            repo_root=repo_root,
+            argv=["python", "manage.py", "check"],
+            env=_django_host_env(repo_root),
+        )
+        checks.extend(
+            [
+                ("settings_probe_ok", settings_probe_ok, settings_probe_detail),
+                ("manage_check_probe_ok", manage_probe_ok, manage_probe_detail),
+            ]
+        )
+        if not settings_probe_ok:
+            hints.append("Fix the Django checkout bootstrap so DjangoCoreMainWebSite.settings can be imported from the repo root.")
+        if not manage_probe_ok:
+            hints.append("Fix the host dependency/bootstrap path so python manage.py check succeeds.")
+
+    _render_readiness_report(
+        project_id=project.project_id,
+        repo_root=repo_root,
+        checks=checks,
+        ready_labels=[
+            ("generic_host_ready", generic_host_ready),
+            ("plugin_host_ready", plugin_host_ready),
+            ("documented_split_matches_repo", documented_split_matches_repo),
+        ],
+        hints=hints,
+        commands=commands,
+    )
+
+
+@django_app.command("py-client-bridge-readiness")
+def django_py_client_bridge_readiness(
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Report whether the Django host is aligned with PyClient as the desktop handoff layer."""
+    project = _load_project("django", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    py_client_root = (repo_root.parent / "BhaashikPyClient").resolve()
+    py_client_integration_matrix = py_client_root / "docs" / "architecture" / "integration-matrix.md"
+    py_client_django_dir = py_client_root / "Django"
+    lowres_bridge = py_client_root / "src" / "frontend" / "public" / "lowres-data-inventory.json"
+    integration_bridge = py_client_root / "src" / "frontend" / "public" / "integration-status.json"
+    manage_py = repo_root / "manage.py"
+    settings_py = repo_root / "DjangoCoreMainWebSite" / "settings.py"
+
+    checks = [
+        ("django_manage_py_exists", manage_py.exists(), str(manage_py)),
+        ("django_settings_py_exists", settings_py.exists(), str(settings_py)),
+        ("py_client_repo_exists", py_client_root.exists(), str(py_client_root)),
+        ("py_client_integration_matrix_exists", py_client_integration_matrix.exists(), str(py_client_integration_matrix)),
+        ("py_client_django_dir_exists", py_client_django_dir.exists(), str(py_client_django_dir)),
+        ("py_client_lowres_bridge_exists", lowres_bridge.exists(), str(lowres_bridge)),
+        ("py_client_integration_bridge_exists", integration_bridge.exists(), str(integration_bridge)),
+    ]
+
+    desktop_handoff_ready = all(
+        [
+            manage_py.exists(),
+            settings_py.exists(),
+            py_client_root.exists(),
+            py_client_integration_matrix.exists(),
+            py_client_django_dir.exists(),
+            lowres_bridge.exists(),
+            integration_bridge.exists(),
+        ]
+    )
+    bridge_declared = all(
+        [
+            py_client_root.exists(),
+            py_client_integration_matrix.exists(),
+            py_client_django_dir.exists(),
+        ]
+    )
+    hints = [
+        "Keep DjangoCoreExtensibleProject generic-first; Bhaashik-specific web integrations should layer on top instead of redefining the host as a domain-specific app.",
+        "Route standalone desktop packaging through BhaashikPyClient rather than adding a separate desktop packaging stack inside the Django host repo.",
+        "Treat PyClient's frontend bridge files as the current structured handoff surface for desktop-facing status and shared artifact visibility.",
+        "Let web-app integrations target this Django host, while PyClient remains the desktop shell that can wrap or surface those web experiences.",
+    ]
+    commands = [
+        "bk-py-client sync-frontend-bridges",
+        "bk-py-client lowres-data-readiness",
+        "bk-django check-host",
+    ]
+    _render_readiness_report(
+        project_id=project.project_id,
+        repo_root=repo_root,
+        checks=checks,
+        ready_labels=[
+            ("bridge_declared", bridge_declared),
+            ("desktop_handoff_ready", desktop_handoff_ready),
+        ],
+        hints=hints,
+        commands=commands,
+    )
 
 
 @lowres_data_app.command("storage-assets")

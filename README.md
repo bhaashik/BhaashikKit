@@ -22,6 +22,7 @@ Current implementation scope:
   persisted environment state, install-run history, and combined status views
 - adapter CLI entrypoints for selected assimilated projects:
   - `bk-align`
+  - `bk-django`
   - `bk-lowres-data`
   - `bk-morph`
   - `bk-py-client`
@@ -109,6 +110,7 @@ The `bk` CLI currently supports:
 Project adapter CLIs currently exposed:
 
 - `bk-align`
+- `bk-django`
 - `bk-lowres-data`
 - `bk-morph`
 - `bk-py-client`
@@ -125,6 +127,17 @@ readiness paths are visible from BhaashikKit as well. It now also exposes split
 `bk-align core-readiness`, `bk-align neural-readiness`, and
 `bk-align refinement-readiness` views so missing core package dependencies are
 distinguished from neural-model or SSF-bootstrap gaps.
+
+For `bk-django`, BhaashikKit now treats `DjangoCoreExtensibleProject` as a
+generic Django multi-app host first and a Bhaashik integration surface second.
+It exposes `bk-django host-assets`, `bk-django runserver`, and
+`bk-django check-host` for the real host checkout, plus
+`bk-django plugin-readiness` to distinguish the current generic host baseline
+from the still-incomplete plugin-host target shape. It also exposes
+`bk-django py-client-bridge-readiness` so the web-host and desktop-handoff
+relationship stays explicit: web-app integration should flow through the Django
+host, while standalone desktop wrapping should continue to flow through
+`BhaashikPyClient`.
 
 For `bk-lowres-data`, BhaashikKit now treats `NLPLowResLangDataCollection` as
 the first heavy-artifact owner adapter. It exposes `bk-lowres-data storage-assets`,

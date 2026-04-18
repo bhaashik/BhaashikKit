@@ -25,9 +25,13 @@ status summaries.
 - `bhaashikkit-cli` package exists
 - adapter CLI wrappers now exist for:
   - `bk-align`
+  - `bk-django`
   - `bk-lowres-data`
   - `bk-morph`
   - `bk-py-client`
+- `bk-django` now exposes generic Django-host asset discovery, dev-server and
+  system-check workflow helpers, plugin-host readiness reporting, and explicit
+  PyClient desktop-handoff readiness checks
 - `bk-lowres-data` now exposes storage-asset discovery, canonical base-dir
   resolution, wrapped download/verification commands, and artifact-policy
   readiness reporting for the heavy data/model acquisition project
@@ -169,7 +173,6 @@ canonical namespace work:
 ## Not Implemented Yet
 
 - desktop GUI
-- Django integration
 - portable single-executable desktop distribution
 - full data artifact management
 - richer backend-native environment introspection and mutation

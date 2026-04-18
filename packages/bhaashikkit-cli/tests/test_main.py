@@ -80,9 +80,10 @@ def test_adapter_audit_reports_assimilated_project_summary() -> None:
     result = runner.invoke(app, ["adapter-audit"])
 
     assert result.exit_code == 0
-    assert "projects_checked: 8" in result.stdout
-    assert "projects_ok: 8" in result.stdout
+    assert "projects_checked: 9" in result.stdout
+    assert "projects_ok: 9" in result.stdout
     assert "projects_needing_work: 0" in result.stdout
+    assert "- django: ok:6/6" in result.stdout
     assert "- morph: ok:6/6" in result.stdout
     assert "- py-client: ok:6/6" in result.stdout
     assert "- kg: ok:6/6" in result.stdout

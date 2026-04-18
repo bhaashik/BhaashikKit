@@ -51,6 +51,13 @@ bk-align workflow-readiness --probe
 bk-align core-readiness
 bk-align neural-readiness
 bk-align refinement-readiness --probe
+bk-django show
+bk-django host-assets
+bk-django runserver --port 8000
+bk-django check-host
+bk-django plugin-readiness
+bk-django py-client-bridge-readiness
+bk-django checklist
 bk-lowres-data storage-assets
 bk-lowres-data resolve-base-dir
 bk-lowres-data download-all
@@ -180,6 +187,5 @@ Implemented:
 Not implemented yet:
 
 - desktop GUI
-- Django integration
 - richer backend-native environment management
 - release packaging for end users

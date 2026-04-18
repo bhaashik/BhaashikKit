@@ -8,9 +8,14 @@ All notable changes to BhaashikKit are recorded here.
 
 - adapter CLI entrypoints for assimilated projects:
   - `bk-align`
+  - `bk-django`
   - `bk-lowres-data`
   - `bk-morph`
   - `bk-py-client`
+- `bk-django host-assets`, `runserver`, `check-host`, `plugin-readiness`, and
+  `py-client-bridge-readiness` as the first Django-host assimilation surface,
+  keeping the host generic-first while making the PyClient desktop handoff
+  explicit
 - `bk-lowres-data storage-assets`, `resolve-base-dir`, `download-all`,
   `download-nllb`, `verify-downloads`, `artifact-inventory`,
   `artifact-readiness`, and

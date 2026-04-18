@@ -4,7 +4,7 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from bhaashikkit_cli.adapter_apps import align_app, lowres_data_app, morph_app, py_client_app
+from bhaashikkit_cli.adapter_apps import align_app, django_app, lowres_data_app, morph_app, py_client_app
 
 
 runner = CliRunner()
@@ -272,6 +272,96 @@ def test_align_adapter_checklist_reports_ok_status() -> None:
     assert "health: ok" in result.stdout
     assert "- profile_registry_alignment: True" in result.stdout
     assert "- ui_metadata_present: True (desktop=False, web=False)" in result.stdout
+    assert "hint_count: 0" in result.stdout
+
+
+def test_django_adapter_show_routes_to_project_metadata() -> None:
+    result = runner.invoke(django_app, ["show"])
+
+    assert result.exit_code == 0
+    assert "project_id: django" in result.stdout
+    assert "adapter_command: bk-django" in result.stdout
+    assert "import: django_core_extensible_project" in result.stdout
+
+
+def test_django_adapter_host_assets_surface_generic_host_layout() -> None:
+    result = runner.invoke(django_app, ["host-assets"])
+
+    assert result.exit_code == 0
+    assert "project_id: django" in result.stdout
+    assert "manage_py_exists: True" in result.stdout
+    assert "settings_py_exists: True" in result.stdout
+    assert "urls_py_exists: True" in result.stdout
+    assert "main_app_dir_exists: True" in result.stdout
+    assert "templates_dir_exists: True" in result.stdout
+    assert "static_dir_exists: True" in result.stdout
+    assert "environment_main_yml_exists: True" in result.stdout
+    assert "manage_environments_script_exists: True" in result.stdout
+    assert "backend_dir_exists: False" in result.stdout
+    assert "frontend_dir_exists: False" in result.stdout
+    assert "apps_dir_exists: False" in result.stdout
+    assert "py_client_repo_exists: True" in result.stdout
+
+
+def test_django_adapter_runserver_dry_run() -> None:
+    result = runner.invoke(django_app, ["runserver", "--port", "8100"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "python manage.py runserver 8100" in result.stdout
+    assert "DJANGO_SETTINGS_MODULE=DjangoCoreMainWebSite.settings" in result.stdout
+    assert "PYTHONPATH=." in result.stdout
+
+
+def test_django_adapter_check_host_dry_run() -> None:
+    result = runner.invoke(django_app, ["check-host", "--deploy"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "python manage.py check --deploy" in result.stdout
+    assert "DJANGO_SETTINGS_MODULE=DjangoCoreMainWebSite.settings" in result.stdout
+
+
+def test_django_adapter_plugin_readiness_reports_current_host_gap() -> None:
+    result = runner.invoke(django_app, ["plugin-readiness"])
+
+    assert result.exit_code == 0
+    assert "project_id: django" in result.stdout
+    assert "manage_py_exists: True" in result.stdout
+    assert "main_app_dir_exists: True" in result.stdout
+    assert "templates_dir_exists: True" in result.stdout
+    assert "environment_main_yml_exists: True" in result.stdout
+    assert "apps_dir_exists: False" in result.stdout
+    assert "generic_host_ready: True" in result.stdout
+    assert "plugin_host_ready: False" in result.stdout
+    assert "documented_split_matches_repo: False" in result.stdout
+    assert "hint_count:" in result.stdout
+    assert "command_count:" in result.stdout
+
+
+def test_django_adapter_py_client_bridge_readiness_reports_desktop_handoff_state() -> None:
+    result = runner.invoke(django_app, ["py-client-bridge-readiness"])
+
+    assert result.exit_code == 0
+    assert "project_id: django" in result.stdout
+    assert "py_client_repo_exists: True" in result.stdout
+    assert "py_client_integration_matrix_exists: True" in result.stdout
+    assert "py_client_django_dir_exists: True" in result.stdout
+    assert "py_client_lowres_bridge_exists: True" in result.stdout
+    assert "py_client_integration_bridge_exists: True" in result.stdout
+    assert "bridge_declared: True" in result.stdout
+    assert "desktop_handoff_ready: True" in result.stdout
+    assert "bk-py-client sync-frontend-bridges" in result.stdout
+
+
+def test_django_adapter_checklist_reports_ok_status() -> None:
+    result = runner.invoke(django_app, ["checklist"])
+
+    assert result.exit_code == 0
+    assert "project_id: django" in result.stdout
+    assert "health: ok" in result.stdout
+    assert "- profile_registry_alignment: True" in result.stdout
+    assert "- ui_metadata_present: True (desktop=False, web=True)" in result.stdout
     assert "hint_count: 0" in result.stdout
 
 

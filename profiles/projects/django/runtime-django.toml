@@ -1,0 +1,49 @@
+schema_version = "0.1"
+project_id = "django"
+profile_id = "runtime-django"
+backend = "conda"
+python = "3.12"
+root_dir = ".bhaashikkit/envs/django/runtime-django"
+environment_name = "django-main-runtime"
+manager_file = "../DjangoCoreExtensibleProject/environment-main.yml"
+description = "Runtime-oriented Django host profile focused on serving and integration checks, with desktop packaging expected to flow through BhaashikPyClient instead of this host repo."
+platforms = ["linux-64", "osx-64", "win-64"]
+tags = ["runtime", "conda", "django", "web", "host"]
+
+[resolver]
+channels = ["conda-forge", "defaults"]
+conda_packages = [
+  "python=3.12",
+  "pip",
+  "postgresql",
+  "pillow",
+  "psycopg2",
+]
+python_packages = [
+  "Django==5.0.7",
+  "django-crispy-forms==2.3",
+  "crispy-bootstrap4==2024.1",
+  "django-tinymce==4.1.0",
+  "django-froala-editor==4.2.2",
+  "django-simple-captcha==0.6.0",
+  "djangorestframework==3.15.2",
+  "gunicorn==22.0.0",
+  "whitenoise==6.7.0",
+]
+
+[commands]
+create = [
+  "conda create -p {env_root} python=3.12 pip -y",
+]
+sync = [
+  "conda install -p {env_root} -c conda-forge -y postgresql pillow psycopg2",
+  "conda run -p {env_root} pip install Django==5.0.7 django-crispy-forms==2.3 crispy-bootstrap4==2024.1 django-tinymce==4.1.0 django-froala-editor==4.2.2 django-simple-captcha==0.6.0 djangorestframework==3.15.2 gunicorn==22.0.0 whitenoise==6.7.0",
+]
+verify = [
+  "conda run -p {env_root} python ../DjangoCoreExtensibleProject/manage.py check",
+  "conda run -p {env_root} python -c \"import django; from django.core.wsgi import get_wsgi_application; print('django-runtime-ok')\"",
+]
+
+[variables]
+DJANGO_SETTINGS_MODULE = "DjangoCoreMainWebSite.settings"
+PYTHONPATH = "../DjangoCoreExtensibleProject"

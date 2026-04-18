@@ -1,0 +1,52 @@
+schema_version = "0.1"
+project_id = "django"
+profile_id = "dev-conda"
+backend = "conda"
+python = "3.12"
+root_dir = ".bhaashikkit/envs/django/dev-conda"
+environment_name = "django-main-backend"
+manager_file = "../DjangoCoreExtensibleProject/environment-main.yml"
+description = "Conda-first development profile for the generic Django host, following the sibling repo's environment-main baseline while keeping the host reusable beyond Bhaashik-specific plugins."
+platforms = ["linux-64", "osx-64", "win-64"]
+tags = ["dev", "conda", "django", "web", "host"]
+
+[resolver]
+channels = ["conda-forge", "defaults"]
+conda_packages = [
+  "python=3.12",
+  "pip",
+  "setuptools",
+  "wheel",
+  "postgresql",
+  "pillow",
+  "psycopg2",
+]
+python_packages = [
+  "Django==5.0.7",
+  "django-crispy-forms==2.3",
+  "crispy-bootstrap4==2024.1",
+  "django-tinymce==4.1.0",
+  "django-froala-editor==4.2.2",
+  "django-simple-captcha==0.6.0",
+  "djangorestframework==3.15.2",
+  "django-cors-headers==4.4.0",
+  "pytest==8.3.3",
+  "pytest-django==4.9.0",
+]
+
+[commands]
+create = [
+  "conda create -p {env_root} python=3.12 pip setuptools wheel -y",
+]
+sync = [
+  "conda install -p {env_root} -c conda-forge -y postgresql pillow psycopg2",
+  "conda run -p {env_root} pip install Django==5.0.7 django-crispy-forms==2.3 crispy-bootstrap4==2024.1 django-tinymce==4.1.0 django-froala-editor==4.2.2 django-simple-captcha==0.6.0 djangorestframework==3.15.2 django-cors-headers==4.4.0 pytest==8.3.3 pytest-django==4.9.0",
+]
+verify = [
+  "conda run -p {env_root} python -c \"import django; print(django.get_version())\"",
+  "conda run -p {env_root} python ../DjangoCoreExtensibleProject/manage.py check",
+]
+
+[variables]
+DJANGO_SETTINGS_MODULE = "DjangoCoreMainWebSite.settings"
+PYTHONPATH = "../DjangoCoreExtensibleProject"

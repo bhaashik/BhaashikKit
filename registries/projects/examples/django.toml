@@ -1,0 +1,55 @@
+schema_version = "0.1"
+project_id = "django"
+display_name = "Django Core Extensible Project"
+description = "Generic multi-app Django host intended to integrate plugin-style web apps, with Bhaashik-specific integrations layered on top rather than baked into the host core."
+maturity = "active"
+notebooks = false
+tags = ["django", "web", "host", "plugins", "multi-app"]
+
+[repository]
+name = "DjangoCoreExtensibleProject"
+path = "../DjangoCoreExtensibleProject"
+url = "https://github.com/bhaashik/DjangoCoreExtensibleProject"
+
+[package]
+distribution_name = "django-core-extensible-project"
+import_name = "django_core_extensible_project"
+
+[commands]
+native = ["manage.py", "manage-environments.sh"]
+adapter = "bk-django"
+
+[aliases]
+distribution_names = []
+import_names = ["DjangoCoreMainWebSite"]
+native_commands = ["runserver", "check"]
+
+[python]
+supported_versions = ["3.12"]
+
+[data_packages]
+required = []
+optional = []
+
+[layout]
+config_paths = ["DjangoCoreMainWebSite", "main"]
+resource_paths = ["templates", "static", "main/templates", "main/static"]
+notebook_paths = []
+example_paths = []
+managed_data_paths = ["db.sqlite3"]
+
+[ui]
+desktop = false
+web = true
+
+[[profiles]]
+profile_id = "dev-conda"
+backend = "conda"
+python = "3.12"
+optional = false
+
+[[profiles]]
+profile_id = "runtime-django"
+backend = "conda"
+python = "3.12"
+optional = true
