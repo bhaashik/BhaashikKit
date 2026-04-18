@@ -72,6 +72,8 @@ status summaries.
   can report alignment with the shared `BHAASHIK_LOWRES_DATA_ROOT` model
 - `bk-py-client` now also exposes lowres-data-inventory so the shared
   downloader-owned dataset/model inventory can be browsed from the adapter layer
+- `bk-py-client` now also exposes export-lowres-inventory so the PyClient
+  frontend bridge JSON can be refreshed from BhaashikKit
 - `bk-py-client` launch and integration commands now use a workspace-aware
   sibling-project import path for local checkout execution
 - `bk-py-client integration-diagnostics --execute` now has regression coverage

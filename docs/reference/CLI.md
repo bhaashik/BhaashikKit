@@ -89,6 +89,7 @@ bk-py-client launch-readiness
 bk-py-client release-readiness
 bk-py-client lowres-data-readiness
 bk-py-client lowres-data-inventory --kind model --present-only
+bk-py-client export-lowres-inventory
 bk-py-client release-readiness --probe
 bk-py-client checklist
 bk-py-client status --profile runtime-desktop
@@ -214,6 +215,10 @@ aligned with the same shared `BHAASHIK_LOWRES_DATA_ROOT` policy used by
 `bk-py-client lowres-data-inventory` renders or executes the PyClient-side
 inventory browser, which reads the canonical `artifact_inventory.json` and can
 filter by resource kind or currently present items.
+
+`bk-py-client export-lowres-inventory` renders or executes the PyClient bridge
+exporter so `src/frontend/public/lowres-data-inventory.json` can be refreshed
+from the live shared downloader root before frontend dev or packaging flows.
 
 `checklist` on each adapter reports a compact assimilation status view over
 repository presence, adapter declaration, native commands, profile alignment,

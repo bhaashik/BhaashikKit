@@ -173,7 +173,9 @@ aligned with the same shared `BHAASHIK_LOWRES_DATA_ROOT` used by the heavy
 data/model consumer repos and whether the canonical lowres-data
 `artifact_inventory.json` is available for UI-facing discovery. It now also
 exposes `bk-py-client lowres-data-inventory` so the shared dataset/model
-inventory can be browsed directly from the adapter layer.
+inventory can be browsed directly from the adapter layer, and
+`bk-py-client export-lowres-inventory` so the frontend bridge JSON can be
+refreshed from BhaashikKit.
 
 Adapter and project-integration status can now be reviewed across the registry
 through `bk adapter-audit`, while each adapter `checklist` command emits

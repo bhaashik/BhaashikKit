@@ -2073,6 +2073,48 @@ def py_client_lowres_data_inventory(
     )
 
 
+@py_client_app.command("export-lowres-inventory")
+def py_client_export_lowres_inventory(
+    output: Path | None = typer.Option(
+        None,
+        "--output",
+        help="Optional output path for the frontend bridge JSON.",
+    ),
+    base_dir: Path | None = typer.Option(
+        None,
+        "--base-dir",
+        help="Canonical shared downloader root. Defaults to ~/nlp_resources.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the exporter instead of only printing the command.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the PyClient frontend bridge export for shared lowres data."""
+    project = _load_project("py-client", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    resolved_base = _lowres_data_base_dir(base_dir)
+    argv = ["python", "src/scripts/export-lowres-inventory.py"]
+    if output is not None:
+        argv.extend(["--output", str(output)])
+    env = _py_client_workspace_env(repo_root) | {
+        "BASE_DIR": str(resolved_base),
+        "BHAASHIK_LOWRES_DATA_ROOT": str(resolved_base),
+    }
+    _run_project_command(
+        repo_root=repo_root,
+        argv=argv,
+        execute=execute,
+        env=env,
+    )
+
+
 @py_client_app.command("frontend-build")
 def py_client_frontend_build(
     execute: bool = typer.Option(

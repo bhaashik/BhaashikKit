@@ -490,6 +490,19 @@ def test_py_client_adapter_lowres_data_inventory_dry_run() -> None:
     assert f"BHAASHIK_LOWRES_DATA_ROOT={Path.home() / 'nlp_resources'}" in result.stdout
 
 
+def test_py_client_adapter_export_lowres_inventory_dry_run() -> None:
+    result = runner.invoke(
+        py_client_app,
+        ["export-lowres-inventory", "--output", "src/frontend/public/custom-inventory.json"],
+    )
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "src/scripts/export-lowres-inventory.py" in result.stdout
+    assert "--output src/frontend/public/custom-inventory.json" in result.stdout
+    assert f"BHAASHIK_LOWRES_DATA_ROOT={Path.home() / 'nlp_resources'}" in result.stdout
+
+
 def test_py_client_adapter_frontend_build_dry_run() -> None:
     result = runner.invoke(py_client_app, ["frontend-build"])
 

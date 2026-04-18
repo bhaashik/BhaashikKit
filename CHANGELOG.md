@@ -60,6 +60,8 @@ All notable changes to BhaashikKit are recorded here.
   shared lowres-data ownership model
 - `bk-py-client lowres-data-inventory` to browse the shared lowres artifact
   inventory through the PyClient integration service
+- `bk-py-client export-lowres-inventory` to refresh the PyClient frontend
+  bridge JSON from the live shared inventory
 - `checklist` on project adapter CLIs to summarize assimilation completeness
 - remediation hints on adapter `checklist` output when checks fail
 - `bk adapter-audit` to summarize adapter assimilation status across the registry
