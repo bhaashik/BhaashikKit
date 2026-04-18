@@ -2021,6 +2021,58 @@ def py_client_lowres_data_readiness(
     )
 
 
+@py_client_app.command("lowres-data-inventory")
+def py_client_lowres_data_inventory(
+    kind: str | None = typer.Option(
+        None,
+        "--kind",
+        help="Optional resource kind filter (for example: dataset or model).",
+    ),
+    present_only: bool = typer.Option(
+        False,
+        "--present-only",
+        help="Show only resources currently present in the shared inventory.",
+    ),
+    base_dir: Path | None = typer.Option(
+        None,
+        "--base-dir",
+        help="Canonical shared downloader root. Defaults to ~/nlp_resources.",
+    ),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the inventory reader instead of only printing the command.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute PyClient's shared lowres-data inventory browser."""
+    project = _load_project("py-client", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    resolved_base = _lowres_data_base_dir(base_dir)
+    argv = [
+        "python",
+        "-c",
+        (
+            "from bhaashik_py_client.services import IntegrationService; "
+            f"print(IntegrationService().format_lowres_data_inventory(kind={kind!r}, present_only={present_only!r}))"
+        ),
+    ]
+    env = _py_client_workspace_env(repo_root) | {
+        "BASE_DIR": str(resolved_base),
+        "BHAASHIK_LOWRES_DATA_ROOT": str(resolved_base),
+    }
+    _run_project_command(
+        repo_root=repo_root,
+        argv=argv,
+        execute=execute,
+        env=env,
+    )
+
+
 @py_client_app.command("frontend-build")
 def py_client_frontend_build(
     execute: bool = typer.Option(

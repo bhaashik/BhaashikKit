@@ -474,9 +474,20 @@ def test_py_client_adapter_lowres_data_readiness_reports_shared_root_alignment()
     assert "lrl_trans_repo_exists: True" in result.stdout
     assert "bilingual_embeddings_repo_exists: True" in result.stdout
     assert "integration_matrix_exists: True" in result.stdout
-    assert "artifact_inventory_exists: False" in result.stdout
-    assert "lowres_data_ready: False" in result.stdout
+    assert "artifact_inventory_exists: True" in result.stdout
+    assert "lowres_data_ready: True" in result.stdout
     assert "BHAASHIK_LOWRES_DATA_ROOT" in result.stdout
+
+
+def test_py_client_adapter_lowres_data_inventory_dry_run() -> None:
+    result = runner.invoke(py_client_app, ["lowres-data-inventory", "--kind", "model", "--present-only"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "format_lowres_data_inventory(" in result.stdout
+    assert "present_only=True" in result.stdout
+    assert "model" in result.stdout
+    assert f"BHAASHIK_LOWRES_DATA_ROOT={Path.home() / 'nlp_resources'}" in result.stdout
 
 
 def test_py_client_adapter_frontend_build_dry_run() -> None:

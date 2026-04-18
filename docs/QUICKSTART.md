@@ -77,6 +77,7 @@ bk-py-client desktop-readiness
 bk-py-client launch-readiness
 bk-py-client release-readiness
 bk-py-client lowres-data-readiness
+bk-py-client lowres-data-inventory --kind model --present-only
 bk-py-client launch-readiness --probe
 bk-py-client checklist
 bk-py-client status --profile runtime-desktop

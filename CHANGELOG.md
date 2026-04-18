@@ -58,6 +58,8 @@ All notable changes to BhaashikKit are recorded here.
   as split desktop preflight views with remediation hints
 - `bk-py-client lowres-data-readiness` to connect the desktop/UI layer to the
   shared lowres-data ownership model
+- `bk-py-client lowres-data-inventory` to browse the shared lowres artifact
+  inventory through the PyClient integration service
 - `checklist` on project adapter CLIs to summarize assimilation completeness
 - remediation hints on adapter `checklist` output when checks fail
 - `bk adapter-audit` to summarize adapter assimilation status across the registry

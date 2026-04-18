@@ -70,6 +70,8 @@ status summaries.
   views with remediation hints and optional lightweight probes
 - `bk-py-client` now also exposes lowres-data-readiness so the desktop/UI layer
   can report alignment with the shared `BHAASHIK_LOWRES_DATA_ROOT` model
+- `bk-py-client` now also exposes lowres-data-inventory so the shared
+  downloader-owned dataset/model inventory can be browsed from the adapter layer
 - `bk-py-client` launch and integration commands now use a workspace-aware
   sibling-project import path for local checkout execution
 - `bk-py-client integration-diagnostics --execute` now has regression coverage

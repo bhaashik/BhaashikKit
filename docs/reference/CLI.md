@@ -88,6 +88,7 @@ bk-py-client desktop-readiness
 bk-py-client launch-readiness
 bk-py-client release-readiness
 bk-py-client lowres-data-readiness
+bk-py-client lowres-data-inventory --kind model --present-only
 bk-py-client release-readiness --probe
 bk-py-client checklist
 bk-py-client status --profile runtime-desktop
@@ -209,6 +210,10 @@ aligned with the same shared `BHAASHIK_LOWRES_DATA_ROOT` policy used by
 `NLPLowResLangDataCollection`, `BhaashikLowsResLangTrans`, and
 `BilingualEmbeddings`, and whether the canonical lowres-data
 `artifact_inventory.json` is available for shared-resource discovery.
+
+`bk-py-client lowres-data-inventory` renders or executes the PyClient-side
+inventory browser, which reads the canonical `artifact_inventory.json` and can
+filter by resource kind or currently present items.
 
 `checklist` on each adapter reports a compact assimilation status view over
 repository presence, adapter declaration, native commands, profile alignment,
