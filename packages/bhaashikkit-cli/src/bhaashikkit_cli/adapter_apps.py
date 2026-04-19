@@ -248,6 +248,18 @@ def _django_ssf_bridge_env(repo_root: Path) -> dict[str, str]:
     return env
 
 
+def _django_morph_bridge_env(repo_root: Path) -> dict[str, str]:
+    env = _django_host_env(repo_root)
+    pythonpath_entries = [str(Path("."))]
+    morph_src = repo_root.parent / "BhaashikMorphologician" / "src"
+    if morph_src.exists():
+        pythonpath_entries.append(str(morph_src))
+    env["PYTHONPATH"] = os.pathsep.join(pythonpath_entries)
+    env["DCE_PLUGIN_APPS"] = "bhaashik.morph.django_bridge"
+    env["DCE_PLUGIN_URLS"] = "tools/morph=bhaashik.morph.django_bridge.urls"
+    return env
+
+
 def _lowres_data_base_dir(base_dir: Path | None = None) -> Path:
     if base_dir is not None:
         return base_dir.expanduser().resolve()
@@ -587,6 +599,7 @@ def django_host_assets(
     py_client_bridge_script = repo_root / "run-py-client-bridge.sh"
     align_bridge_script = repo_root / "run-align-bridge.sh"
     ssf_bridge_script = repo_root / "run-ssf-bridge.sh"
+    morph_bridge_script = repo_root / "run-morph-bridge.sh"
     project_toml = repo_root / "DjangoCoreExtensibleProject.toml"
     plugin_protocol = repo_root / "PLUGIN-HOST-PROTOCOL.md"
     readme = repo_root / "README.md"
@@ -596,6 +609,7 @@ def django_host_assets(
     py_client_root = (repo_root.parent / "BhaashikPyClient").resolve()
     align_root = (repo_root.parent / "BhaashikPyAlign").resolve()
     ssf_root = (repo_root.parent / "BhaashikSSFPyAPI").resolve()
+    morph_root = (repo_root.parent / "BhaashikMorphologician").resolve()
 
     lines = [
         f"project_id: {project.project_id}",
@@ -632,6 +646,8 @@ def django_host_assets(
         f"align_bridge_script_exists: {align_bridge_script.exists()}",
         f"ssf_bridge_script: {ssf_bridge_script}",
         f"ssf_bridge_script_exists: {ssf_bridge_script.exists()}",
+        f"morph_bridge_script: {morph_bridge_script}",
+        f"morph_bridge_script_exists: {morph_bridge_script.exists()}",
         f"project_toml: {project_toml}",
         f"project_toml_exists: {project_toml.exists()}",
         f"plugin_protocol_doc: {plugin_protocol}",
@@ -650,6 +666,8 @@ def django_host_assets(
         f"align_repo_exists: {align_root.exists()}",
         f"ssf_repo: {ssf_root}",
         f"ssf_repo_exists: {ssf_root.exists()}",
+        f"morph_repo: {morph_root}",
+        f"morph_repo_exists: {morph_root.exists()}",
     ]
     typer.echo("\n".join(lines))
 
@@ -858,6 +876,55 @@ def django_check_ssf_bridge(
     )
 
 
+@django_app.command("run-morph-bridge")
+def django_run_morph_bridge(
+    port: int = typer.Option(8000, "--port", min=1, help="Port to use for the Django dev server."),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the bridge-backed Django dev server instead of only printing the command.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the Django host with the Morph bridge plugin mounted."""
+    project = _load_project("django", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        argv=["python", "manage.py", "runserver", str(port)],
+        execute=execute,
+        env=_django_morph_bridge_env(repo_root),
+    )
+
+
+@django_app.command("check-morph-bridge")
+def django_check_morph_bridge(
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run Django system checks with the Morph bridge plugin mounted.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute Django system checks with the Morph bridge plugin mounted."""
+    project = _load_project("django", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        argv=["python", "manage.py", "check"],
+        execute=execute,
+        env=_django_morph_bridge_env(repo_root),
+    )
+
+
 @django_app.command("plugin-readiness")
 def django_plugin_readiness(
     probe: bool = typer.Option(
@@ -888,6 +955,7 @@ def django_plugin_readiness(
     py_client_bridge_script = repo_root / "run-py-client-bridge.sh"
     align_bridge_script = repo_root / "run-align-bridge.sh"
     ssf_bridge_script = repo_root / "run-ssf-bridge.sh"
+    morph_bridge_script = repo_root / "run-morph-bridge.sh"
     project_toml = repo_root / "DjangoCoreExtensibleProject.toml"
     plugin_protocol = repo_root / "PLUGIN-HOST-PROTOCOL.md"
     backend_dir = repo_root / "backend"
@@ -910,6 +978,7 @@ def django_plugin_readiness(
         ("py_client_bridge_script_exists", py_client_bridge_script.exists(), str(py_client_bridge_script)),
         ("align_bridge_script_exists", align_bridge_script.exists(), str(align_bridge_script)),
         ("ssf_bridge_script_exists", ssf_bridge_script.exists(), str(ssf_bridge_script)),
+        ("morph_bridge_script_exists", morph_bridge_script.exists(), str(morph_bridge_script)),
         ("project_toml_exists", project_toml.exists(), str(project_toml)),
         ("plugin_protocol_doc_exists", plugin_protocol.exists(), str(plugin_protocol)),
         ("tool_python", python_tool is not None, python_tool or "not found on PATH"),
@@ -934,6 +1003,7 @@ def django_plugin_readiness(
             py_client_bridge_script.exists(),
             align_bridge_script.exists(),
             ssf_bridge_script.exists(),
+            morph_bridge_script.exists(),
             plugin_protocol.exists(),
         ]
     )
@@ -959,6 +1029,8 @@ def django_plugin_readiness(
             "bk-django run-align-bridge --port 8000",
             "bk-django check-ssf-bridge",
             "bk-django run-ssf-bridge --port 8000",
+            "bk-django check-morph-bridge",
+            "bk-django run-morph-bridge --port 8000",
         ]
     )
 
@@ -1170,6 +1242,99 @@ def django_ssf_bridge_readiness(
     commands = [
         "bk-django check-ssf-bridge",
         "bk-django run-ssf-bridge --port 8000",
+    ]
+    _render_readiness_report(
+        project_id=project.project_id,
+        repo_root=repo_root,
+        checks=checks,
+        ready_labels=[
+            ("bridge_declared", bridge_declared),
+            ("hosted_surface_ready", hosted_surface_ready),
+        ],
+        hints=hints,
+        commands=commands,
+    )
+
+
+@django_app.command("morph-bridge-readiness")
+def django_morph_bridge_readiness(
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Report whether the Django host is aligned with BhaashikMorphologician as a hosted web plugin."""
+    project = _load_project("django", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    morph_root = (repo_root.parent / "BhaashikMorphologician").resolve()
+    morph_readme = morph_root / "README.md"
+    morph_django_dir = morph_root / "Django"
+    morph_django_readme = morph_django_dir / "README.md"
+    morph_django_bridge = morph_django_dir / "web-host-bridge.toml"
+    morph_plugin_app = morph_root / "src" / "bhaashik" / "morph" / "django_bridge" / "apps.py"
+    morph_plugin_urls = morph_root / "src" / "bhaashik" / "morph" / "django_bridge" / "urls.py"
+    morph_dashboard = (
+        morph_root
+        / "src"
+        / "bhaashik"
+        / "morph"
+        / "django_bridge"
+        / "templates"
+        / "bhaashik"
+        / "morph"
+        / "django_bridge"
+        / "dashboard.html"
+    )
+    morph_sample_runtime = morph_root / "tests" / "fixtures" / "sample_runtime.dix"
+    morph_bridge_script = repo_root / "run-morph-bridge.sh"
+    manage_py = repo_root / "manage.py"
+    settings_py = repo_root / "DjangoCoreMainWebSite" / "settings.py"
+
+    checks = [
+        ("django_manage_py_exists", manage_py.exists(), str(manage_py)),
+        ("django_settings_py_exists", settings_py.exists(), str(settings_py)),
+        ("morph_repo_exists", morph_root.exists(), str(morph_root)),
+        ("morph_readme_exists", morph_readme.exists(), str(morph_readme)),
+        ("morph_django_dir_exists", morph_django_dir.exists(), str(morph_django_dir)),
+        ("morph_django_readme_exists", morph_django_readme.exists(), str(morph_django_readme)),
+        ("morph_django_bridge_exists", morph_django_bridge.exists(), str(morph_django_bridge)),
+        ("morph_plugin_app_exists", morph_plugin_app.exists(), str(morph_plugin_app)),
+        ("morph_plugin_urls_exists", morph_plugin_urls.exists(), str(morph_plugin_urls)),
+        ("morph_dashboard_exists", morph_dashboard.exists(), str(morph_dashboard)),
+        ("morph_sample_runtime_exists", morph_sample_runtime.exists(), str(morph_sample_runtime)),
+        ("morph_bridge_script_exists", morph_bridge_script.exists(), str(morph_bridge_script)),
+    ]
+
+    bridge_declared = all(
+        [
+            morph_root.exists(),
+            morph_readme.exists(),
+            morph_django_dir.exists(),
+            morph_django_readme.exists(),
+            morph_django_bridge.exists(),
+            morph_plugin_app.exists(),
+            morph_plugin_urls.exists(),
+            morph_bridge_script.exists(),
+        ]
+    )
+    hosted_surface_ready = all(
+        [
+            bridge_declared,
+            manage_py.exists(),
+            settings_py.exists(),
+            morph_dashboard.exists(),
+            morph_sample_runtime.exists(),
+        ]
+    )
+    hints = [
+        "Keep the Django host generic-first; Morph should expose a plugin surface instead of duplicating host logic.",
+        "Use the Morph bridge for lightweight notation and runtime previews while heavier build and packaging workflows stay in the Morph CLI.",
+        "Leave standalone desktop wrapping to BhaashikPyClient even when Morph exposes a hosted web surface.",
+    ]
+    commands = [
+        "bk-django check-morph-bridge",
+        "bk-django run-morph-bridge --port 8000",
     ]
     _render_readiness_report(
         project_id=project.project_id,

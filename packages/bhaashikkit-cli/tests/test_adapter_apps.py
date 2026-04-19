@@ -301,6 +301,7 @@ def test_django_adapter_host_assets_surface_generic_host_layout() -> None:
     assert "py_client_bridge_script_exists: True" in result.stdout
     assert "align_bridge_script_exists: True" in result.stdout
     assert "ssf_bridge_script_exists: True" in result.stdout
+    assert "morph_bridge_script_exists: True" in result.stdout
     assert "plugin_protocol_doc_exists: True" in result.stdout
     assert "backend_dir_exists: False" in result.stdout
     assert "frontend_dir_exists: False" in result.stdout
@@ -308,6 +309,7 @@ def test_django_adapter_host_assets_surface_generic_host_layout() -> None:
     assert "py_client_repo_exists: True" in result.stdout
     assert "align_repo_exists: True" in result.stdout
     assert "ssf_repo_exists: True" in result.stdout
+    assert "morph_repo_exists: True" in result.stdout
 
 
 def test_django_adapter_runserver_dry_run() -> None:
@@ -398,6 +400,28 @@ def test_django_adapter_check_ssf_bridge_dry_run() -> None:
     assert "BhaashikSSFPyAPI/src" in result.stdout
 
 
+def test_django_adapter_run_morph_bridge_dry_run() -> None:
+    result = runner.invoke(django_app, ["run-morph-bridge", "--port", "8013"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "python manage.py runserver 8013" in result.stdout
+    assert "DCE_PLUGIN_APPS=bhaashik.morph.django_bridge" in result.stdout
+    assert "DCE_PLUGIN_URLS=tools/morph=bhaashik.morph.django_bridge.urls" in result.stdout
+    assert "BhaashikMorphologician/src" in result.stdout
+
+
+def test_django_adapter_check_morph_bridge_dry_run() -> None:
+    result = runner.invoke(django_app, ["check-morph-bridge"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "python manage.py check" in result.stdout
+    assert "DCE_PLUGIN_APPS=bhaashik.morph.django_bridge" in result.stdout
+    assert "DCE_PLUGIN_URLS=tools/morph=bhaashik.morph.django_bridge.urls" in result.stdout
+    assert "BhaashikMorphologician/src" in result.stdout
+
+
 def test_django_adapter_plugin_readiness_reports_current_host_gap() -> None:
     result = runner.invoke(django_app, ["plugin-readiness"])
 
@@ -474,6 +498,25 @@ def test_django_adapter_ssf_bridge_readiness_reports_hosted_surface_state() -> N
     assert "bridge_declared: True" in result.stdout
     assert "hosted_surface_ready: True" in result.stdout
     assert "bk-django check-ssf-bridge" in result.stdout
+
+
+def test_django_adapter_morph_bridge_readiness_reports_hosted_surface_state() -> None:
+    result = runner.invoke(django_app, ["morph-bridge-readiness"])
+
+    assert result.exit_code == 0
+    assert "project_id: django" in result.stdout
+    assert "morph_repo_exists: True" in result.stdout
+    assert "morph_django_dir_exists: True" in result.stdout
+    assert "morph_django_readme_exists: True" in result.stdout
+    assert "morph_django_bridge_exists: True" in result.stdout
+    assert "morph_plugin_app_exists: True" in result.stdout
+    assert "morph_plugin_urls_exists: True" in result.stdout
+    assert "morph_dashboard_exists: True" in result.stdout
+    assert "morph_sample_runtime_exists: True" in result.stdout
+    assert "morph_bridge_script_exists: True" in result.stdout
+    assert "bridge_declared: True" in result.stdout
+    assert "hosted_surface_ready: True" in result.stdout
+    assert "bk-django check-morph-bridge" in result.stdout
 
 
 def test_django_adapter_checklist_reports_ok_status() -> None:

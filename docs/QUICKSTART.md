@@ -62,6 +62,9 @@ bk-django align-bridge-readiness
 bk-django run-ssf-bridge --port 8000
 bk-django check-ssf-bridge
 bk-django ssf-bridge-readiness
+bk-django run-morph-bridge --port 8000
+bk-django check-morph-bridge
+bk-django morph-bridge-readiness
 bk-django py-client-bridge-readiness
 bk-django checklist
 bk-lowres-data storage-assets

@@ -33,7 +33,7 @@ optional = []
 
 [ui]
 desktop = true
-web = false
+web = true
 
 [[profiles]]
 profile_id = "dev-conda"

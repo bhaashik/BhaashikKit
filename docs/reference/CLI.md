@@ -66,6 +66,9 @@ bk-django align-bridge-readiness
 bk-django run-ssf-bridge --port 8000
 bk-django check-ssf-bridge
 bk-django ssf-bridge-readiness
+bk-django run-morph-bridge --port 8000
+bk-django check-morph-bridge
+bk-django morph-bridge-readiness
 bk-django plugin-readiness
 bk-django plugin-readiness --probe
 bk-django py-client-bridge-readiness
@@ -172,6 +175,11 @@ assets, and hosted dashboard.
 `bk-django run-ssf-bridge` and `bk-django check-ssf-bridge` mirror the mounted
 `BhaashikSSFPyAPI` plugin flow, while `bk-django ssf-bridge-readiness`
 validates the declared bridge files, sample SSF assets, and hosted dashboard.
+
+`bk-django run-morph-bridge` and `bk-django check-morph-bridge` mirror the
+mounted `BhaashikMorphologician` plugin flow, while
+`bk-django morph-bridge-readiness` validates the declared bridge files, sample
+runtime assets, and hosted dashboard.
 
 `bk-lowres-data storage-assets` surfaces the config, runtime helper, and
 download/verification scripts that currently define heavy artifact acquisition.
