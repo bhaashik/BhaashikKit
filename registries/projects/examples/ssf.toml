@@ -46,7 +46,7 @@ managed_data_paths = ["input", "output"]
 
 [ui]
 desktop = false
-web = false
+web = true
 
 [[profiles]]
 profile_id = "dev-conda"

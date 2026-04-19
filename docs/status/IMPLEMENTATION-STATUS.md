@@ -56,6 +56,10 @@ status summaries.
   mountable Django bridge in the sibling `BhaashikPyAlign` repo
 - `bk-django` now also exposes runnable Align-bridge host commands and
   readiness reporting alongside the existing PyClient bridge workflow
+- `ssf` is now also modeled as exposing a hosted web surface through a
+  mountable Django bridge in the sibling `BhaashikSSFPyAPI` repo
+- `bk-django` now also exposes runnable SSF-bridge host commands and
+  readiness reporting alongside the existing PyClient and Align bridge flows
 - `bk-morph` now exposes offline monodix asset and upstream Apertium output
   discovery for the Morph/Apertium workflow boundary
 - `bk-morph` now exposes project-focused execution helpers for template monodix

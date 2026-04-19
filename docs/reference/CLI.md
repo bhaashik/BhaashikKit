@@ -63,6 +63,9 @@ bk-django check-py-client-bridge
 bk-django run-align-bridge --port 8000
 bk-django check-align-bridge
 bk-django align-bridge-readiness
+bk-django run-ssf-bridge --port 8000
+bk-django check-ssf-bridge
+bk-django ssf-bridge-readiness
 bk-django plugin-readiness
 bk-django plugin-readiness --probe
 bk-django py-client-bridge-readiness
@@ -160,6 +163,15 @@ declared in `BhaashikPyClient/Django/web-host-bridge.toml`.
 that protocol into a reproducible cross-repo dev path by injecting the PyClient
 bridge plugin app, the matching plugin URL mount, and the sibling
 `../BhaashikPyClient/src` import path automatically.
+
+`bk-django run-align-bridge` and `bk-django check-align-bridge` do the same for
+the mounted `BhaashikPyAlign` plugin surface, while
+`bk-django align-bridge-readiness` validates the declared bridge files, sample
+assets, and hosted dashboard.
+
+`bk-django run-ssf-bridge` and `bk-django check-ssf-bridge` mirror the mounted
+`BhaashikSSFPyAPI` plugin flow, while `bk-django ssf-bridge-readiness`
+validates the declared bridge files, sample SSF assets, and hosted dashboard.
 
 `bk-lowres-data storage-assets` surfaces the config, runtime helper, and
 download/verification scripts that currently define heavy artifact acquisition.

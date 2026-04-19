@@ -236,6 +236,18 @@ def _django_align_bridge_env(repo_root: Path) -> dict[str, str]:
     return env
 
 
+def _django_ssf_bridge_env(repo_root: Path) -> dict[str, str]:
+    env = _django_host_env(repo_root)
+    pythonpath_entries = [str(Path("."))]
+    ssf_src = repo_root.parent / "BhaashikSSFPyAPI" / "src"
+    if ssf_src.exists():
+        pythonpath_entries.append(str(ssf_src))
+    env["PYTHONPATH"] = os.pathsep.join(pythonpath_entries)
+    env["DCE_PLUGIN_APPS"] = "bhaashik.ssf.django_bridge"
+    env["DCE_PLUGIN_URLS"] = "tools/ssf=bhaashik.ssf.django_bridge.urls"
+    return env
+
+
 def _lowres_data_base_dir(base_dir: Path | None = None) -> Path:
     if base_dir is not None:
         return base_dir.expanduser().resolve()
@@ -574,6 +586,7 @@ def django_host_assets(
     environment_manager = repo_root / "manage-environments.sh"
     py_client_bridge_script = repo_root / "run-py-client-bridge.sh"
     align_bridge_script = repo_root / "run-align-bridge.sh"
+    ssf_bridge_script = repo_root / "run-ssf-bridge.sh"
     project_toml = repo_root / "DjangoCoreExtensibleProject.toml"
     plugin_protocol = repo_root / "PLUGIN-HOST-PROTOCOL.md"
     readme = repo_root / "README.md"
@@ -582,6 +595,7 @@ def django_host_assets(
     apps_dir = repo_root / "apps"
     py_client_root = (repo_root.parent / "BhaashikPyClient").resolve()
     align_root = (repo_root.parent / "BhaashikPyAlign").resolve()
+    ssf_root = (repo_root.parent / "BhaashikSSFPyAPI").resolve()
 
     lines = [
         f"project_id: {project.project_id}",
@@ -616,6 +630,8 @@ def django_host_assets(
         f"py_client_bridge_script_exists: {py_client_bridge_script.exists()}",
         f"align_bridge_script: {align_bridge_script}",
         f"align_bridge_script_exists: {align_bridge_script.exists()}",
+        f"ssf_bridge_script: {ssf_bridge_script}",
+        f"ssf_bridge_script_exists: {ssf_bridge_script.exists()}",
         f"project_toml: {project_toml}",
         f"project_toml_exists: {project_toml.exists()}",
         f"plugin_protocol_doc: {plugin_protocol}",
@@ -632,6 +648,8 @@ def django_host_assets(
         f"py_client_repo_exists: {py_client_root.exists()}",
         f"align_repo: {align_root}",
         f"align_repo_exists: {align_root.exists()}",
+        f"ssf_repo: {ssf_root}",
+        f"ssf_repo_exists: {ssf_root.exists()}",
     ]
     typer.echo("\n".join(lines))
 
@@ -791,6 +809,55 @@ def django_check_align_bridge(
     )
 
 
+@django_app.command("run-ssf-bridge")
+def django_run_ssf_bridge(
+    port: int = typer.Option(8000, "--port", min=1, help="Port to use for the Django dev server."),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the bridge-backed Django dev server instead of only printing the command.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the Django host with the SSF bridge plugin mounted."""
+    project = _load_project("django", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        argv=["python", "manage.py", "runserver", str(port)],
+        execute=execute,
+        env=_django_ssf_bridge_env(repo_root),
+    )
+
+
+@django_app.command("check-ssf-bridge")
+def django_check_ssf_bridge(
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run Django system checks with the SSF bridge plugin mounted.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute Django system checks with the SSF bridge plugin mounted."""
+    project = _load_project("django", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        argv=["python", "manage.py", "check"],
+        execute=execute,
+        env=_django_ssf_bridge_env(repo_root),
+    )
+
+
 @django_app.command("plugin-readiness")
 def django_plugin_readiness(
     probe: bool = typer.Option(
@@ -820,6 +887,7 @@ def django_plugin_readiness(
     environment_manager = repo_root / "manage-environments.sh"
     py_client_bridge_script = repo_root / "run-py-client-bridge.sh"
     align_bridge_script = repo_root / "run-align-bridge.sh"
+    ssf_bridge_script = repo_root / "run-ssf-bridge.sh"
     project_toml = repo_root / "DjangoCoreExtensibleProject.toml"
     plugin_protocol = repo_root / "PLUGIN-HOST-PROTOCOL.md"
     backend_dir = repo_root / "backend"
@@ -841,6 +909,7 @@ def django_plugin_readiness(
         ("manage_environments_script_exists", environment_manager.exists(), str(environment_manager)),
         ("py_client_bridge_script_exists", py_client_bridge_script.exists(), str(py_client_bridge_script)),
         ("align_bridge_script_exists", align_bridge_script.exists(), str(align_bridge_script)),
+        ("ssf_bridge_script_exists", ssf_bridge_script.exists(), str(ssf_bridge_script)),
         ("project_toml_exists", project_toml.exists(), str(project_toml)),
         ("plugin_protocol_doc_exists", plugin_protocol.exists(), str(plugin_protocol)),
         ("tool_python", python_tool is not None, python_tool or "not found on PATH"),
@@ -864,6 +933,7 @@ def django_plugin_readiness(
             environment_manager.exists(),
             py_client_bridge_script.exists(),
             align_bridge_script.exists(),
+            ssf_bridge_script.exists(),
             plugin_protocol.exists(),
         ]
     )
@@ -887,6 +957,8 @@ def django_plugin_readiness(
             "bk-django run-py-client-bridge --port 8000",
             "bk-django check-align-bridge",
             "bk-django run-align-bridge --port 8000",
+            "bk-django check-ssf-bridge",
+            "bk-django run-ssf-bridge --port 8000",
         ]
     )
 
@@ -1005,6 +1077,99 @@ def django_align_bridge_readiness(
         "bk-align alignment-assets",
         "bk-django check-align-bridge",
         "bk-django run-align-bridge --port 8000",
+    ]
+    _render_readiness_report(
+        project_id=project.project_id,
+        repo_root=repo_root,
+        checks=checks,
+        ready_labels=[
+            ("bridge_declared", bridge_declared),
+            ("hosted_surface_ready", hosted_surface_ready),
+        ],
+        hints=hints,
+        commands=commands,
+    )
+
+
+@django_app.command("ssf-bridge-readiness")
+def django_ssf_bridge_readiness(
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Report whether the Django host is aligned with BhaashikSSFPyAPI as a hosted web plugin."""
+    project = _load_project("django", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    ssf_root = (repo_root.parent / "BhaashikSSFPyAPI").resolve()
+    ssf_readme = ssf_root / "README.md"
+    ssf_django_dir = ssf_root / "Django"
+    ssf_django_readme = ssf_django_dir / "README.md"
+    ssf_django_bridge = ssf_django_dir / "web-host-bridge.toml"
+    ssf_plugin_app = ssf_root / "src" / "bhaashik" / "ssf" / "django_bridge" / "apps.py"
+    ssf_plugin_urls = ssf_root / "src" / "bhaashik" / "ssf" / "django_bridge" / "urls.py"
+    ssf_dashboard = (
+        ssf_root
+        / "src"
+        / "bhaashik"
+        / "ssf"
+        / "django_bridge"
+        / "templates"
+        / "bhaashik"
+        / "ssf"
+        / "django_bridge"
+        / "dashboard.html"
+    )
+    ssf_sample = ssf_root / "tests" / "data" / "simple_sentence.ssf"
+    ssf_bridge_script = repo_root / "run-ssf-bridge.sh"
+    manage_py = repo_root / "manage.py"
+    settings_py = repo_root / "DjangoCoreMainWebSite" / "settings.py"
+
+    checks = [
+        ("django_manage_py_exists", manage_py.exists(), str(manage_py)),
+        ("django_settings_py_exists", settings_py.exists(), str(settings_py)),
+        ("ssf_repo_exists", ssf_root.exists(), str(ssf_root)),
+        ("ssf_readme_exists", ssf_readme.exists(), str(ssf_readme)),
+        ("ssf_django_dir_exists", ssf_django_dir.exists(), str(ssf_django_dir)),
+        ("ssf_django_readme_exists", ssf_django_readme.exists(), str(ssf_django_readme)),
+        ("ssf_django_bridge_exists", ssf_django_bridge.exists(), str(ssf_django_bridge)),
+        ("ssf_plugin_app_exists", ssf_plugin_app.exists(), str(ssf_plugin_app)),
+        ("ssf_plugin_urls_exists", ssf_plugin_urls.exists(), str(ssf_plugin_urls)),
+        ("ssf_dashboard_exists", ssf_dashboard.exists(), str(ssf_dashboard)),
+        ("ssf_sample_exists", ssf_sample.exists(), str(ssf_sample)),
+        ("ssf_bridge_script_exists", ssf_bridge_script.exists(), str(ssf_bridge_script)),
+    ]
+
+    bridge_declared = all(
+        [
+            ssf_root.exists(),
+            ssf_readme.exists(),
+            ssf_django_dir.exists(),
+            ssf_django_readme.exists(),
+            ssf_django_bridge.exists(),
+            ssf_plugin_app.exists(),
+            ssf_plugin_urls.exists(),
+            ssf_bridge_script.exists(),
+        ]
+    )
+    hosted_surface_ready = all(
+        [
+            bridge_declared,
+            manage_py.exists(),
+            settings_py.exists(),
+            ssf_dashboard.exists(),
+            ssf_sample.exists(),
+        ]
+    )
+    hints = [
+        "Keep the Django host generic-first; SSF should expose a plugin surface instead of duplicating host logic.",
+        "Use the SSF bridge for lightweight parser and conversion views while heavier corpus workflows stay in the SSF CLI and scripts.",
+        "Leave desktop wrapping to BhaashikPyClient even when the underlying web surface is hosted through Django.",
+    ]
+    commands = [
+        "bk-django check-ssf-bridge",
+        "bk-django run-ssf-bridge --port 8000",
     ]
     _render_readiness_report(
         project_id=project.project_id,

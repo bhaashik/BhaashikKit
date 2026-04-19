@@ -145,9 +145,11 @@ through `DCE_PLUGIN_APPS` and `DCE_PLUGIN_URLS`, and the desktop-side handoff
  also carries reproducible `run-py-client-bridge.sh` and
  `run-align-bridge.sh` helpers, and BhaashikKit can render the same flows
  through `bk-django run-py-client-bridge`, `bk-django check-py-client-bridge`,
- `bk-django run-align-bridge`, and `bk-django check-align-bridge`. It also now
- exposes `bk-django align-bridge-readiness` alongside the PyClient bridge
- readiness report.
+ `bk-django run-align-bridge`, `bk-django check-align-bridge`,
+ `bk-django run-ssf-bridge`, and `bk-django check-ssf-bridge`. It also now
+ exposes `bk-django align-bridge-readiness` and
+ `bk-django ssf-bridge-readiness` alongside the PyClient bridge readiness
+ report.
 
 For `bk-lowres-data`, BhaashikKit now treats `NLPLowResLangDataCollection` as
 the first heavy-artifact owner adapter. It exposes `bk-lowres-data storage-assets`,

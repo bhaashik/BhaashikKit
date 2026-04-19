@@ -300,12 +300,14 @@ def test_django_adapter_host_assets_surface_generic_host_layout() -> None:
     assert "manage_environments_script_exists: True" in result.stdout
     assert "py_client_bridge_script_exists: True" in result.stdout
     assert "align_bridge_script_exists: True" in result.stdout
+    assert "ssf_bridge_script_exists: True" in result.stdout
     assert "plugin_protocol_doc_exists: True" in result.stdout
     assert "backend_dir_exists: False" in result.stdout
     assert "frontend_dir_exists: False" in result.stdout
     assert "apps_dir_exists: False" in result.stdout
     assert "py_client_repo_exists: True" in result.stdout
     assert "align_repo_exists: True" in result.stdout
+    assert "ssf_repo_exists: True" in result.stdout
 
 
 def test_django_adapter_runserver_dry_run() -> None:
@@ -374,6 +376,28 @@ def test_django_adapter_check_align_bridge_dry_run() -> None:
     assert "BhaashikPyAlign" in result.stdout
 
 
+def test_django_adapter_run_ssf_bridge_dry_run() -> None:
+    result = runner.invoke(django_app, ["run-ssf-bridge", "--port", "8012"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "python manage.py runserver 8012" in result.stdout
+    assert "DCE_PLUGIN_APPS=bhaashik.ssf.django_bridge" in result.stdout
+    assert "DCE_PLUGIN_URLS=tools/ssf=bhaashik.ssf.django_bridge.urls" in result.stdout
+    assert "BhaashikSSFPyAPI/src" in result.stdout
+
+
+def test_django_adapter_check_ssf_bridge_dry_run() -> None:
+    result = runner.invoke(django_app, ["check-ssf-bridge"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "python manage.py check" in result.stdout
+    assert "DCE_PLUGIN_APPS=bhaashik.ssf.django_bridge" in result.stdout
+    assert "DCE_PLUGIN_URLS=tools/ssf=bhaashik.ssf.django_bridge.urls" in result.stdout
+    assert "BhaashikSSFPyAPI/src" in result.stdout
+
+
 def test_django_adapter_plugin_readiness_reports_current_host_gap() -> None:
     result = runner.invoke(django_app, ["plugin-readiness"])
 
@@ -431,6 +455,25 @@ def test_django_adapter_align_bridge_readiness_reports_hosted_surface_state() ->
     assert "bridge_declared: True" in result.stdout
     assert "hosted_surface_ready: True" in result.stdout
     assert "bk-django check-align-bridge" in result.stdout
+
+
+def test_django_adapter_ssf_bridge_readiness_reports_hosted_surface_state() -> None:
+    result = runner.invoke(django_app, ["ssf-bridge-readiness"])
+
+    assert result.exit_code == 0
+    assert "project_id: django" in result.stdout
+    assert "ssf_repo_exists: True" in result.stdout
+    assert "ssf_django_dir_exists: True" in result.stdout
+    assert "ssf_django_readme_exists: True" in result.stdout
+    assert "ssf_django_bridge_exists: True" in result.stdout
+    assert "ssf_plugin_app_exists: True" in result.stdout
+    assert "ssf_plugin_urls_exists: True" in result.stdout
+    assert "ssf_dashboard_exists: True" in result.stdout
+    assert "ssf_sample_exists: True" in result.stdout
+    assert "ssf_bridge_script_exists: True" in result.stdout
+    assert "bridge_declared: True" in result.stdout
+    assert "hosted_surface_ready: True" in result.stdout
+    assert "bk-django check-ssf-bridge" in result.stdout
 
 
 def test_django_adapter_checklist_reports_ok_status() -> None:

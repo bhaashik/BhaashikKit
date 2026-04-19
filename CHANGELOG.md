@@ -41,6 +41,9 @@ All notable changes to BhaashikKit are recorded here.
 - Align registry UI metadata now marks the hosted Django bridge web surface
 - `bk-django run-align-bridge`, `check-align-bridge`, and
   `align-bridge-readiness` for the mounted `BhaashikPyAlign` plugin flow
+- SSF registry UI metadata now marks the hosted Django bridge web surface
+- `bk-django run-ssf-bridge`, `check-ssf-bridge`, and
+  `ssf-bridge-readiness` for the mounted `BhaashikSSFPyAPI` plugin flow
 - `bk-morph monodix-assets` to surface the offline monodix inputs, parity
   reports, and sibling `ApertiumDataCreator` output references
 - `bk-morph build-template-monodix` and `bk-morph validate-reference-dix`
