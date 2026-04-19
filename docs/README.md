@@ -27,6 +27,7 @@ This documentation set is split by purpose and depth.
 - [ADR-003 Environments, Installation, And Tooling](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/architecture/ADR-003-environments-installation-and-tooling.md)
 - [ADR-004 CLI, UI, Data, And Integration Model](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/architecture/ADR-004-cli-ui-data-and-integration-model.md)
 - [Foundation Plan](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/planning/BHAASHIKKIT-FOUNDATION-PLAN.md)
+- [Consolidation And Safe-Usable-State Plan](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/planning/CONSOLIDATION-AND-SAFE-STATE-PLAN.md)
 - [Initial Project ID And Naming Audit](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/audits/INITIAL-PROJECT-ID-NAMING-AUDIT.md)
 
 ## Release Tracking

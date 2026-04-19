@@ -68,6 +68,13 @@ Canonical package direction:
 Legacy distribution names, import names, and native commands are preserved in
 registry alias metadata so the transition can remain compatibility-first.
 
+The current consolidation plan tightens this further:
+
+- the family name should appear once at the top level
+- short stems are preferred when they stay recognisable
+- structure should be used before repetition
+- legacy names should move into explicit compatibility layers
+
 ## Current Environment Direction
 
 The current projects already use Conda heavily, so Conda remains a supported

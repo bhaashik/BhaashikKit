@@ -1,6 +1,6 @@
 # Implementation Status
 
-Last updated: `2026-04-16`
+Last updated: `2026-04-19`
 
 ## Summary
 
@@ -230,8 +230,10 @@ Environment profiles currently present across the initial wave:
 
 The next sensible steps after the current state are:
 
-- remove command duplication by moving more logic into backend-native services
-- build actual data package download and unpack execution
-- improve status reporting into a more actionable health model
-- add stronger validation so registry-declared environment profiles and
-  versioned profile files cannot drift apart
+- execute the consolidation and safe-usable-state plan in
+  [docs/planning/CONSOLIDATION-AND-SAFE-STATE-PLAN.md](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/planning/CONSOLIDATION-AND-SAFE-STATE-PLAN.md)
+- normalize current-vs-legacy repo structure across the active ecosystem
+- move remaining compatibility material into explicit legacy layers
+- tighten CLI, GUI, and web help so the supported workflow is self-guiding
+- continue improving status reporting and registry/profile validation once the
+  structural split is in place
