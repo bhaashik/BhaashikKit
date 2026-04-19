@@ -232,6 +232,8 @@ The next sensible steps after the current state are:
 
 - execute the consolidation and safe-usable-state plan in
   [docs/planning/CONSOLIDATION-AND-SAFE-STATE-PLAN.md](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/planning/CONSOLIDATION-AND-SAFE-STATE-PLAN.md)
+- work through the repo inventory and naming map in
+  [docs/planning/REPO-INVENTORY.md](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/planning/REPO-INVENTORY.md)
 - normalize current-vs-legacy repo structure across the active ecosystem
 - move remaining compatibility material into explicit legacy layers
 - tighten CLI, GUI, and web help so the supported workflow is self-guiding
