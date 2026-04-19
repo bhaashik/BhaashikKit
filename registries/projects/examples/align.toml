@@ -40,7 +40,7 @@ managed_data_paths = ["tmp"]
 
 [ui]
 desktop = false
-web = false
+web = true
 
 [[profiles]]
 profile_id = "dev-conda"

@@ -52,6 +52,10 @@ status summaries.
   SSF-backed alignment paths
 - `bk-align` now also exposes split core, neural, and refinement readiness
   views so package-dependency failures are separated from neural or SSF gaps
+- `bk-align` is now also modeled as exposing a hosted web surface through a
+  mountable Django bridge in the sibling `BhaashikPyAlign` repo
+- `bk-django` now also exposes runnable Align-bridge host commands and
+  readiness reporting alongside the existing PyClient bridge workflow
 - `bk-morph` now exposes offline monodix asset and upstream Apertium output
   discovery for the Morph/Apertium workflow boundary
 - `bk-morph` now exposes project-focused execution helpers for template monodix

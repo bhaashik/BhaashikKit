@@ -221,6 +221,21 @@ def _django_py_client_bridge_env(repo_root: Path) -> dict[str, str]:
     return env
 
 
+def _django_align_bridge_env(repo_root: Path) -> dict[str, str]:
+    env = _django_host_env(repo_root)
+    pythonpath_entries = [str(Path("."))]
+    pyalign_root = repo_root.parent / "BhaashikPyAlign"
+    ssf_src = repo_root.parent / "BhaashikSSFPyAPI" / "src"
+    if pyalign_root.exists():
+        pythonpath_entries.append(str(pyalign_root))
+    if ssf_src.exists():
+        pythonpath_entries.append(str(ssf_src))
+    env["PYTHONPATH"] = os.pathsep.join(pythonpath_entries)
+    env["DCE_PLUGIN_APPS"] = "bhaashik_py_align.django_bridge"
+    env["DCE_PLUGIN_URLS"] = "tools/align=bhaashik_py_align.django_bridge.urls"
+    return env
+
+
 def _lowres_data_base_dir(base_dir: Path | None = None) -> Path:
     if base_dir is not None:
         return base_dir.expanduser().resolve()
@@ -558,6 +573,7 @@ def django_host_assets(
     environment_yml = repo_root / "environment.yml"
     environment_manager = repo_root / "manage-environments.sh"
     py_client_bridge_script = repo_root / "run-py-client-bridge.sh"
+    align_bridge_script = repo_root / "run-align-bridge.sh"
     project_toml = repo_root / "DjangoCoreExtensibleProject.toml"
     plugin_protocol = repo_root / "PLUGIN-HOST-PROTOCOL.md"
     readme = repo_root / "README.md"
@@ -565,6 +581,7 @@ def django_host_assets(
     frontend_dir = repo_root / "frontend"
     apps_dir = repo_root / "apps"
     py_client_root = (repo_root.parent / "BhaashikPyClient").resolve()
+    align_root = (repo_root.parent / "BhaashikPyAlign").resolve()
 
     lines = [
         f"project_id: {project.project_id}",
@@ -597,6 +614,8 @@ def django_host_assets(
         f"manage_environments_script_exists: {environment_manager.exists()}",
         f"py_client_bridge_script: {py_client_bridge_script}",
         f"py_client_bridge_script_exists: {py_client_bridge_script.exists()}",
+        f"align_bridge_script: {align_bridge_script}",
+        f"align_bridge_script_exists: {align_bridge_script.exists()}",
         f"project_toml: {project_toml}",
         f"project_toml_exists: {project_toml.exists()}",
         f"plugin_protocol_doc: {plugin_protocol}",
@@ -611,6 +630,8 @@ def django_host_assets(
         f"apps_dir_exists: {apps_dir.exists()}",
         f"py_client_repo: {py_client_root}",
         f"py_client_repo_exists: {py_client_root.exists()}",
+        f"align_repo: {align_root}",
+        f"align_repo_exists: {align_root.exists()}",
     ]
     typer.echo("\n".join(lines))
 
@@ -721,6 +742,55 @@ def django_check_py_client_bridge(
     )
 
 
+@django_app.command("run-align-bridge")
+def django_run_align_bridge(
+    port: int = typer.Option(8000, "--port", min=1, help="Port to use for the Django dev server."),
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run the bridge-backed Django dev server instead of only printing the command.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute the Django host with the Align bridge plugin mounted."""
+    project = _load_project("django", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        argv=["python", "manage.py", "runserver", str(port)],
+        execute=execute,
+        env=_django_align_bridge_env(repo_root),
+    )
+
+
+@django_app.command("check-align-bridge")
+def django_check_align_bridge(
+    execute: bool = typer.Option(
+        False,
+        "--execute",
+        help="Run Django system checks with the Align bridge plugin mounted.",
+    ),
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Render or execute Django system checks with the Align bridge plugin mounted."""
+    project = _load_project("django", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    _run_project_command(
+        repo_root=repo_root,
+        argv=["python", "manage.py", "check"],
+        execute=execute,
+        env=_django_align_bridge_env(repo_root),
+    )
+
+
 @django_app.command("plugin-readiness")
 def django_plugin_readiness(
     probe: bool = typer.Option(
@@ -749,6 +819,7 @@ def django_plugin_readiness(
     environment_main = repo_root / "environment-main.yml"
     environment_manager = repo_root / "manage-environments.sh"
     py_client_bridge_script = repo_root / "run-py-client-bridge.sh"
+    align_bridge_script = repo_root / "run-align-bridge.sh"
     project_toml = repo_root / "DjangoCoreExtensibleProject.toml"
     plugin_protocol = repo_root / "PLUGIN-HOST-PROTOCOL.md"
     backend_dir = repo_root / "backend"
@@ -769,6 +840,7 @@ def django_plugin_readiness(
         ("environment_main_yml_exists", environment_main.exists(), str(environment_main)),
         ("manage_environments_script_exists", environment_manager.exists(), str(environment_manager)),
         ("py_client_bridge_script_exists", py_client_bridge_script.exists(), str(py_client_bridge_script)),
+        ("align_bridge_script_exists", align_bridge_script.exists(), str(align_bridge_script)),
         ("project_toml_exists", project_toml.exists(), str(project_toml)),
         ("plugin_protocol_doc_exists", plugin_protocol.exists(), str(plugin_protocol)),
         ("tool_python", python_tool is not None, python_tool or "not found on PATH"),
@@ -791,6 +863,7 @@ def django_plugin_readiness(
             environment_main.exists(),
             environment_manager.exists(),
             py_client_bridge_script.exists(),
+            align_bridge_script.exists(),
             plugin_protocol.exists(),
         ]
     )
@@ -812,6 +885,8 @@ def django_plugin_readiness(
             "bk-django runserver --port 8000",
             "bk-django check-py-client-bridge",
             "bk-django run-py-client-bridge --port 8000",
+            "bk-django check-align-bridge",
+            "bk-django run-align-bridge --port 8000",
         ]
     )
 
@@ -845,6 +920,99 @@ def django_plugin_readiness(
             ("generic_host_ready", generic_host_ready),
             ("plugin_host_ready", plugin_host_ready),
             ("documented_split_matches_repo", documented_split_matches_repo),
+        ],
+        hints=hints,
+        commands=commands,
+    )
+
+
+@django_app.command("align-bridge-readiness")
+def django_align_bridge_readiness(
+    projects_dir: Path | None = typer.Option(
+        None,
+        "--projects-dir",
+        help="Directory containing project registry TOML entries.",
+    ),
+) -> None:
+    """Report whether the Django host is aligned with BhaashikPyAlign as a hosted web plugin."""
+    project = _load_project("django", projects_dir=projects_dir)
+    repo_root = _resolve_repo_path(project.repository_path)
+    align_root = (repo_root.parent / "BhaashikPyAlign").resolve()
+    align_readme = align_root / "README.md"
+    align_django_dir = align_root / "Django"
+    align_django_readme = align_django_dir / "README.md"
+    align_django_bridge = align_django_dir / "web-host-bridge.toml"
+    align_plugin_app = align_root / "bhaashik_py_align" / "django_bridge" / "apps.py"
+    align_plugin_urls = align_root / "bhaashik_py_align" / "django_bridge" / "urls.py"
+    align_dashboard = (
+        align_root
+        / "bhaashik_py_align"
+        / "django_bridge"
+        / "templates"
+        / "bhaashik_py_align"
+        / "django_bridge"
+        / "dashboard.html"
+    )
+    align_sample_input = align_root / "input" / "hin-bho.A3.final"
+    align_sample_output = align_root / "output" / "hindi_bhojpuri.A3.final"
+    align_bridge_script = repo_root / "run-align-bridge.sh"
+    manage_py = repo_root / "manage.py"
+    settings_py = repo_root / "DjangoCoreMainWebSite" / "settings.py"
+
+    checks = [
+        ("django_manage_py_exists", manage_py.exists(), str(manage_py)),
+        ("django_settings_py_exists", settings_py.exists(), str(settings_py)),
+        ("align_repo_exists", align_root.exists(), str(align_root)),
+        ("align_readme_exists", align_readme.exists(), str(align_readme)),
+        ("align_django_dir_exists", align_django_dir.exists(), str(align_django_dir)),
+        ("align_django_readme_exists", align_django_readme.exists(), str(align_django_readme)),
+        ("align_django_bridge_exists", align_django_bridge.exists(), str(align_django_bridge)),
+        ("align_plugin_app_exists", align_plugin_app.exists(), str(align_plugin_app)),
+        ("align_plugin_urls_exists", align_plugin_urls.exists(), str(align_plugin_urls)),
+        ("align_dashboard_exists", align_dashboard.exists(), str(align_dashboard)),
+        ("align_sample_input_exists", align_sample_input.exists(), str(align_sample_input)),
+        ("align_sample_output_exists", align_sample_output.exists(), str(align_sample_output)),
+        ("align_bridge_script_exists", align_bridge_script.exists(), str(align_bridge_script)),
+    ]
+
+    bridge_declared = all(
+        [
+            align_root.exists(),
+            align_readme.exists(),
+            align_django_dir.exists(),
+            align_django_readme.exists(),
+            align_django_bridge.exists(),
+            align_plugin_app.exists(),
+            align_plugin_urls.exists(),
+            align_bridge_script.exists(),
+        ]
+    )
+    hosted_surface_ready = all(
+        [
+            bridge_declared,
+            manage_py.exists(),
+            settings_py.exists(),
+            align_dashboard.exists(),
+            align_sample_input.exists(),
+        ]
+    )
+    hints = [
+        "Keep the Django host generic-first; Align should expose a plugin surface instead of becoming a host-specific fork.",
+        "Let the Align bridge focus on hosted alignment views while standalone desktop packaging stays with BhaashikPyClient.",
+        "Use lightweight sample data and bridge payloads here; heavier alignment workflows should remain in the core Align CLI and library surfaces.",
+    ]
+    commands = [
+        "bk-align alignment-assets",
+        "bk-django check-align-bridge",
+        "bk-django run-align-bridge --port 8000",
+    ]
+    _render_readiness_report(
+        project_id=project.project_id,
+        repo_root=repo_root,
+        checks=checks,
+        ready_labels=[
+            ("bridge_declared", bridge_declared),
+            ("hosted_surface_ready", hosted_surface_ready),
         ],
         hints=hints,
         commands=commands,

@@ -60,6 +60,9 @@ bk-django runserver --port 8000
 bk-django check-host
 bk-django run-py-client-bridge --port 8000
 bk-django check-py-client-bridge
+bk-django run-align-bridge --port 8000
+bk-django check-align-bridge
+bk-django align-bridge-readiness
 bk-django plugin-readiness
 bk-django plugin-readiness --probe
 bk-django py-client-bridge-readiness
@@ -129,7 +132,8 @@ CLI and SSF integration path.
 `bk-align core-readiness`, `bk-align neural-readiness`, and
 `bk-align refinement-readiness` narrow that report to the most actionable slices
 and distinguish missing core package imports such as `sortedcontainers` from
-neural extras or SSF integration gaps.
+neural extras or SSF integration gaps. The project metadata now also treats
+Align as exposing a hosted web surface through its Django bridge.
 
 `bk-django host-assets` surfaces the current generic Django-host checkout shape:
 `manage.py`, `DjangoCoreMainWebSite`, the `main` app, templates/static roots,
@@ -465,3 +469,8 @@ Current CLI behavior is intentionally conservative:
 - data-package download and unpack are available, but still remain intentionally
   simple compared to a full artifact manager
 - status summaries are operational summaries, not yet full health diagnostics
+tracks the runnable PyClient and Align bridge helpers plus sibling repo
+presence. `bk-django run-align-bridge` and `bk-django check-align-bridge`
+mirror the host-side BhaashikPyAlign plugin flow, while
+`bk-django align-bridge-readiness` validates the declared bridge files, sample
+assets, and hosted dashboard surface.

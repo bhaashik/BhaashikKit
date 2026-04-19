@@ -38,6 +38,9 @@ All notable changes to BhaashikKit are recorded here.
 - split `bk-align core-readiness`, `bk-align neural-readiness`, and
   `bk-align refinement-readiness` views with more accurate core-dependency
   detection around checkout-local imports
+- Align registry UI metadata now marks the hosted Django bridge web surface
+- `bk-django run-align-bridge`, `check-align-bridge`, and
+  `align-bridge-readiness` for the mounted `BhaashikPyAlign` plugin flow
 - `bk-morph monodix-assets` to surface the offline monodix inputs, parity
   reports, and sibling `ApertiumDataCreator` output references
 - `bk-morph build-template-monodix` and `bk-morph validate-reference-dix`

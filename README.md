@@ -126,7 +126,9 @@ so the tokenization, directory alignment, SSF-backed refinement, and dependency
 readiness paths are visible from BhaashikKit as well. It now also exposes split
 `bk-align core-readiness`, `bk-align neural-readiness`, and
 `bk-align refinement-readiness` views so missing core package dependencies are
-distinguished from neural-model or SSF-bootstrap gaps.
+distinguished from neural-model or SSF-bootstrap gaps. Its registry metadata
+now also marks Align as having a hosted web surface, because
+`BhaashikPyAlign` now carries a mountable Django bridge app.
 
 For `bk-django`, BhaashikKit now treats `DjangoCoreExtensibleProject` as a
 generic Django multi-app host first and a Bhaashik integration surface second.
@@ -140,9 +142,12 @@ host, while standalone desktop wrapping should continue to flow through
 `BhaashikPyClient`. The current host-side protocol is now configuration-driven
 through `DCE_PLUGIN_APPS` and `DCE_PLUGIN_URLS`, and the desktop-side handoff
  is declared in `BhaashikPyClient/Django/web-host-bridge.toml`. The host now
- also carries a reproducible `run-py-client-bridge.sh` helper, and BhaashikKit
- can render the same flow through `bk-django run-py-client-bridge` and
- `bk-django check-py-client-bridge`.
+ also carries reproducible `run-py-client-bridge.sh` and
+ `run-align-bridge.sh` helpers, and BhaashikKit can render the same flows
+ through `bk-django run-py-client-bridge`, `bk-django check-py-client-bridge`,
+ `bk-django run-align-bridge`, and `bk-django check-align-bridge`. It also now
+ exposes `bk-django align-bridge-readiness` alongside the PyClient bridge
+ readiness report.
 
 For `bk-lowres-data`, BhaashikKit now treats `NLPLowResLangDataCollection` as
 the first heavy-artifact owner adapter. It exposes `bk-lowres-data storage-assets`,

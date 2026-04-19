@@ -271,7 +271,7 @@ def test_align_adapter_checklist_reports_ok_status() -> None:
     assert "project_id: align" in result.stdout
     assert "health: ok" in result.stdout
     assert "- profile_registry_alignment: True" in result.stdout
-    assert "- ui_metadata_present: True (desktop=False, web=False)" in result.stdout
+    assert "- ui_metadata_present: True (desktop=False, web=True)" in result.stdout
     assert "hint_count: 0" in result.stdout
 
 
@@ -299,11 +299,13 @@ def test_django_adapter_host_assets_surface_generic_host_layout() -> None:
     assert "environment_main_yml_exists: True" in result.stdout
     assert "manage_environments_script_exists: True" in result.stdout
     assert "py_client_bridge_script_exists: True" in result.stdout
+    assert "align_bridge_script_exists: True" in result.stdout
     assert "plugin_protocol_doc_exists: True" in result.stdout
     assert "backend_dir_exists: False" in result.stdout
     assert "frontend_dir_exists: False" in result.stdout
     assert "apps_dir_exists: False" in result.stdout
     assert "py_client_repo_exists: True" in result.stdout
+    assert "align_repo_exists: True" in result.stdout
 
 
 def test_django_adapter_runserver_dry_run() -> None:
@@ -350,6 +352,28 @@ def test_django_adapter_check_py_client_bridge_dry_run() -> None:
     assert "BhaashikPyAlign" in result.stdout
 
 
+def test_django_adapter_run_align_bridge_dry_run() -> None:
+    result = runner.invoke(django_app, ["run-align-bridge", "--port", "8011"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "python manage.py runserver 8011" in result.stdout
+    assert "DCE_PLUGIN_APPS=bhaashik_py_align.django_bridge" in result.stdout
+    assert "DCE_PLUGIN_URLS=tools/align=bhaashik_py_align.django_bridge.urls" in result.stdout
+    assert "BhaashikPyAlign" in result.stdout
+
+
+def test_django_adapter_check_align_bridge_dry_run() -> None:
+    result = runner.invoke(django_app, ["check-align-bridge"])
+
+    assert result.exit_code == 0
+    assert "mode: dry-run" in result.stdout
+    assert "python manage.py check" in result.stdout
+    assert "DCE_PLUGIN_APPS=bhaashik_py_align.django_bridge" in result.stdout
+    assert "DCE_PLUGIN_URLS=tools/align=bhaashik_py_align.django_bridge.urls" in result.stdout
+    assert "BhaashikPyAlign" in result.stdout
+
+
 def test_django_adapter_plugin_readiness_reports_current_host_gap() -> None:
     result = runner.invoke(django_app, ["plugin-readiness"])
 
@@ -388,6 +412,25 @@ def test_django_adapter_py_client_bridge_readiness_reports_desktop_handoff_state
     assert "bridge_declared: True" in result.stdout
     assert "desktop_handoff_ready: True" in result.stdout
     assert "bk-py-client sync-frontend-bridges" in result.stdout
+
+
+def test_django_adapter_align_bridge_readiness_reports_hosted_surface_state() -> None:
+    result = runner.invoke(django_app, ["align-bridge-readiness"])
+
+    assert result.exit_code == 0
+    assert "project_id: django" in result.stdout
+    assert "align_repo_exists: True" in result.stdout
+    assert "align_django_dir_exists: True" in result.stdout
+    assert "align_django_readme_exists: True" in result.stdout
+    assert "align_django_bridge_exists: True" in result.stdout
+    assert "align_plugin_app_exists: True" in result.stdout
+    assert "align_plugin_urls_exists: True" in result.stdout
+    assert "align_dashboard_exists: True" in result.stdout
+    assert "align_sample_input_exists: True" in result.stdout
+    assert "align_bridge_script_exists: True" in result.stdout
+    assert "bridge_declared: True" in result.stdout
+    assert "hosted_surface_ready: True" in result.stdout
+    assert "bk-django check-align-bridge" in result.stdout
 
 
 def test_django_adapter_checklist_reports_ok_status() -> None:
