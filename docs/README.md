@@ -29,6 +29,7 @@ This documentation set is split by purpose and depth.
 - [Foundation Plan](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/planning/BHAASHIKKIT-FOUNDATION-PLAN.md)
 - [Consolidation And Safe-Usable-State Plan](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/planning/CONSOLIDATION-AND-SAFE-STATE-PLAN.md)
 - [Repo Inventory And Naming Map](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/planning/REPO-INVENTORY.md)
+- [Root Classification For BhaashikKit](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/planning/ROOT-CLASSIFICATION.md)
 - [Initial Project ID And Naming Audit](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/audits/INITIAL-PROJECT-ID-NAMING-AUDIT.md)
 
 ## Release Tracking
