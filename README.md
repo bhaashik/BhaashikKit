@@ -23,7 +23,7 @@ Current implementation scope:
 - adapter CLI entrypoints for selected assimilated projects:
   - `bk-align`
   - `bk-django`
-  - `bk-lowres-data`
+  - `bk-lrldata`
   - `bk-morph`
   - `bk-py-client`
 - adapter assimilation auditing through `bk adapter-audit`
@@ -111,7 +111,7 @@ Project adapter CLIs currently exposed:
 
 - `bk-align`
 - `bk-django`
-- `bk-lowres-data`
+- `bk-lrldata`
 - `bk-morph`
 - `bk-py-client`
 
@@ -151,12 +151,12 @@ through `DCE_PLUGIN_APPS` and `DCE_PLUGIN_URLS`, and the desktop-side handoff
  `bk-django ssf-bridge-readiness`, and `bk-django morph-bridge-readiness`
  alongside the PyClient bridge readiness report.
 
-For `bk-lowres-data`, BhaashikKit now treats `NLPLowResLangDataCollection` as
-the first heavy-artifact owner adapter. It exposes `bk-lowres-data storage-assets`,
-`bk-lowres-data resolve-base-dir`, `bk-lowres-data download-all`,
-`bk-lowres-data download-nllb`, `bk-lowres-data verify-downloads`, and
-`bk-lowres-data artifact-inventory`, `bk-lowres-data artifact-readiness`, and
-`bk-lowres-data consumer-alignment`.
+For `bk-lrldata` (legacy alias: `bk-lowres-data`), BhaashikKit now treats
+`NLPLowResLangDataCollection` as the first heavy-artifact owner adapter. It
+exposes `bk-lrldata storage-assets`, `bk-lrldata resolve-base-dir`,
+`bk-lrldata download-all`, `bk-lrldata download-nllb`,
+`bk-lrldata verify-downloads`, `bk-lrldata artifact-inventory`,
+`bk-lrldata artifact-readiness`, and `bk-lrldata consumer-alignment`.
 The BhaashikKit-side policy is now explicit:
 do not hardcode `/mnt/data`-style roots; use a user-provided base directory when
 available, and otherwise default to `~/nlp_resources`, keeping datasets, models,

@@ -555,10 +555,12 @@ align_app = build_project_adapter_app(
     help_text="BhaashikKit adapter CLI for the Bhaashik Align project.",
 )
 
-lowres_data_app = build_project_adapter_app(
+lrldata_app = build_project_adapter_app(
     project_id="lowres-data",
     help_text="BhaashikKit adapter CLI for the Bhaashik Low-Resource Data Collection project.",
 )
+
+lowres_data_app = lrldata_app
 
 py_client_app = build_project_adapter_app(
     project_id="py-client",
@@ -1440,7 +1442,7 @@ def django_py_client_bridge_readiness(
     )
 
 
-@lowres_data_app.command("storage-assets")
+@lrldata_app.command("storage-assets")
 def lowres_data_storage_assets(
     projects_dir: Path | None = typer.Option(
         None,
@@ -1487,7 +1489,7 @@ def lowres_data_storage_assets(
     typer.echo("\n".join(lines))
 
 
-@lowres_data_app.command("resolve-base-dir")
+@lrldata_app.command("resolve-base-dir")
 def lowres_data_resolve_base_dir(
     base_dir: Path | None = typer.Option(
         None,
@@ -1521,7 +1523,7 @@ def lowres_data_resolve_base_dir(
     typer.echo("\n".join(lines))
 
 
-@lowres_data_app.command("download-all")
+@lrldata_app.command("download-all")
 def lowres_data_download_all(
     resources: str | None = typer.Option(
         None,
@@ -1565,7 +1567,7 @@ def lowres_data_download_all(
     )
 
 
-@lowres_data_app.command("download-nllb")
+@lrldata_app.command("download-nllb")
 def lowres_data_download_nllb(
     models: str | None = typer.Option(
         None,
@@ -1602,7 +1604,7 @@ def lowres_data_download_nllb(
     )
 
 
-@lowres_data_app.command("verify-downloads")
+@lrldata_app.command("verify-downloads")
 def lowres_data_verify_downloads(
     base_dir: Path | None = typer.Option(
         None,
@@ -1631,7 +1633,7 @@ def lowres_data_verify_downloads(
     )
 
 
-@lowres_data_app.command("artifact-inventory")
+@lrldata_app.command("artifact-inventory")
 def lowres_data_artifact_inventory(
     output: Path | None = typer.Option(
         None,
@@ -1675,7 +1677,7 @@ def lowres_data_artifact_inventory(
     )
 
 
-@lowres_data_app.command("artifact-readiness")
+@lrldata_app.command("artifact-readiness")
 def lowres_data_artifact_readiness(
     base_dir: Path | None = typer.Option(
         None,
@@ -1754,7 +1756,7 @@ def lowres_data_artifact_readiness(
     )
 
 
-@lowres_data_app.command("consumer-alignment")
+@lrldata_app.command("consumer-alignment")
 def lowres_data_consumer_alignment(
     base_dir: Path | None = typer.Option(
         None,
@@ -1819,8 +1821,8 @@ def lowres_data_consumer_alignment(
         "Use repo-local paths only for derived outputs such as checkpoints, embeddings, reports, and packaged UI assets.",
     ]
     commands = [
-        f"bk-lowres-data resolve-base-dir --base-dir {resolved_base}",
-        f"bk-lowres-data artifact-inventory --base-dir {resolved_base}",
+        f"bk-lrldata resolve-base-dir --base-dir {resolved_base}",
+        f"bk-lrldata artifact-inventory --base-dir {resolved_base}",
         f"bk-py-client lowres-data-readiness --base-dir {resolved_base}",
     ]
     _render_readiness_report(
@@ -2985,8 +2987,8 @@ def py_client_lowres_data_readiness(
     ]
     commands = [
         f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-py-client sync-frontend-bridges --base-dir {resolved_base}",
-        f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-lowres-data artifact-inventory --base-dir {resolved_base} --execute",
-        f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-lowres-data verify-downloads --base-dir {resolved_base}",
+        f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-lrldata artifact-inventory --base-dir {resolved_base} --execute",
+        f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-lrldata verify-downloads --base-dir {resolved_base}",
         f"BASE_DIR={resolved_base} BHAASHIK_LOWRES_DATA_ROOT={resolved_base} bk-py-client launch-readiness",
     ]
     _render_readiness_report(

@@ -25,7 +25,7 @@ native = [
   "bhaashik-verify-downloads",
   "bhaashik-monitor-downloads",
 ]
-adapter = "bk-lowres-data"
+adapter = "bk-lrldata"
 
 [aliases]
 distribution_names = ["nlp-low-resource-language-data-collection"]

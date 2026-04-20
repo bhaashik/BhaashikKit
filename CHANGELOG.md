@@ -9,7 +9,7 @@ All notable changes to BhaashikKit are recorded here.
 - adapter CLI entrypoints for assimilated projects:
   - `bk-align`
   - `bk-django`
-  - `bk-lowres-data`
+  - `bk-lrldata`
   - `bk-morph`
   - `bk-py-client`
 - `bk-django host-assets`, `runserver`, `check-host`, `plugin-readiness`, and
@@ -21,7 +21,7 @@ All notable changes to BhaashikKit are recorded here.
 - a reproducible host-side `run-py-client-bridge.sh` helper and matching
   `bk-django run-py-client-bridge` / `bk-django check-py-client-bridge`
   commands for the first actual cross-repo Django plugin path
-- `bk-lowres-data storage-assets`, `resolve-base-dir`, `download-all`,
+- `bk-lrldata storage-assets`, `resolve-base-dir`, `download-all`,
   `download-nllb`, `verify-downloads`, `artifact-inventory`,
   `artifact-readiness`, and
   `consumer-alignment` as the first heavy-artifact-owner adapter surface

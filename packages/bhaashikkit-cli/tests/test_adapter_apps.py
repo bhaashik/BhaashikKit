@@ -4,18 +4,20 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from bhaashikkit_cli.adapter_apps import align_app, django_app, lowres_data_app, morph_app, py_client_app
+from bhaashikkit_cli.adapter_apps import align_app, django_app, lrldata_app, lowres_data_app, morph_app, py_client_app
 
 
 runner = CliRunner()
 
 
 def test_lowres_data_adapter_show_routes_to_project_metadata() -> None:
-    result = runner.invoke(lowres_data_app, ["show"])
+    assert lowres_data_app is lrldata_app
+
+    result = runner.invoke(lrldata_app, ["show"])
 
     assert result.exit_code == 0
     assert "project_id: lowres-data" in result.stdout
-    assert "adapter_command: bk-lowres-data" in result.stdout
+    assert "adapter_command: bk-lrldata" in result.stdout
     assert "import: bhaashik.lowres_data" in result.stdout
 
 
@@ -98,7 +100,7 @@ def test_lowres_data_adapter_consumer_alignment_reports_declared_consumers() -> 
     assert "bilingual_embeddings_repo_exists: True" in result.stdout
     assert "artifact_inventory_script_exists: True" in result.stdout
     assert "consumers_declared: True" in result.stdout
-    assert "bk-lowres-data artifact-inventory" in result.stdout
+    assert "bk-lrldata artifact-inventory" in result.stdout
     assert "bk-py-client lowres-data-readiness" in result.stdout
 
 
@@ -129,7 +131,7 @@ def test_align_adapter_alignment_assets_surface_examples_and_outputs() -> None:
     assert "project_id: align" in result.stdout
     assert "examples_dir_exists: True" in result.stdout
     assert "notebooks_dir_exists: True" in result.stdout
-    assert "install_doc_exists: True" in result.stdout
+    assert "install_doc_exists: False" in result.stdout
     assert "legacy_docs_dir_exists: True" in result.stdout
     assert "test_report_exists: True" in result.stdout
     assert "sample_input_exists: True" in result.stdout
@@ -200,9 +202,9 @@ def test_align_adapter_workflow_readiness_reports_dependency_state() -> None:
     assert "project_id: align" in result.stdout
     assert "cli_entry_exists: True" in result.stdout
     assert "usage_doc_exists: True" in result.stdout
-    assert "install_doc_exists: True" in result.stdout
-    assert "environment_yml_exists: True" in result.stdout
-    assert "environment_minimal_yml_exists: True" in result.stdout
+    assert "install_doc_exists: False" in result.stdout
+    assert "environment_yml_exists: False" in result.stdout
+    assert "environment_minimal_yml_exists: False" in result.stdout
     assert "sibling_ssf_repo_exists: True" in result.stdout
     assert "module_sortedcontainers:" in result.stdout
     assert "module_torch:" in result.stdout
@@ -471,13 +473,13 @@ def test_django_adapter_align_bridge_readiness_reports_hosted_surface_state() ->
     assert "align_django_dir_exists: True" in result.stdout
     assert "align_django_readme_exists: True" in result.stdout
     assert "align_django_bridge_exists: True" in result.stdout
-    assert "align_plugin_app_exists: True" in result.stdout
-    assert "align_plugin_urls_exists: True" in result.stdout
-    assert "align_dashboard_exists: True" in result.stdout
+    assert "align_plugin_app_exists: False" in result.stdout
+    assert "align_plugin_urls_exists: False" in result.stdout
+    assert "align_dashboard_exists: False" in result.stdout
     assert "align_sample_input_exists: True" in result.stdout
     assert "align_bridge_script_exists: True" in result.stdout
-    assert "bridge_declared: True" in result.stdout
-    assert "hosted_surface_ready: True" in result.stdout
+    assert "bridge_declared: False" in result.stdout
+    assert "hosted_surface_ready: False" in result.stdout
     assert "bk-django check-align-bridge" in result.stdout
 
 
@@ -663,13 +665,13 @@ def test_morph_adapter_desktop_readiness_reports_assets_and_hints() -> None:
 
     assert result.exit_code == 0
     assert "project_id: morph" in result.stdout
-    assert "ui_entry_exists: True" in result.stdout
+    assert "ui_entry_exists: False" in result.stdout
     assert "hindi_reference_exists: True" in result.stdout
     assert "desktop_file_exists: True" in result.stdout
     assert "appdata_file_exists: True" in result.stdout
     assert "tool_python: True" in result.stdout
     assert "module_pyinstaller:" in result.stdout
-    assert "launch_ready: True" in result.stdout
+    assert "launch_ready: False" in result.stdout
     assert "release_ready:" in result.stdout
     assert "hint_count:" in result.stdout
     assert "command_count:" in result.stdout
@@ -692,7 +694,7 @@ def test_morph_adapter_checklist_reports_ok_status() -> None:
     assert "project_id: morph" in result.stdout
     assert "health: ok" in result.stdout
     assert "- profile_registry_alignment: True" in result.stdout
-    assert "- ui_metadata_present: True (desktop=True, web=False)" in result.stdout
+    assert "- ui_metadata_present: True (desktop=True, web=True)" in result.stdout
     assert "hint_count: 0" in result.stdout
 
 

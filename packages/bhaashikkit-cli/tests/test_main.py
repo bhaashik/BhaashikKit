@@ -52,6 +52,7 @@ def test_show_project_displays_current_native_command_surface() -> None:
     result = runner.invoke(app, ["show-project", "lowres-data"])
 
     assert result.exit_code == 0
+    assert "adapter_command: bk-lrldata" in result.stdout
     assert "bhaashik-download-samanantar" in result.stdout
     assert "bhaashik-download-nllb" in result.stdout
 

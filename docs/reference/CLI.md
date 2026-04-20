@@ -6,7 +6,7 @@ Adapter entrypoints currently exposed:
 
 - `bk-align`
 - `bk-django`
-- `bk-lowres-data`
+- `bk-lrldata`
 - `bk-morph`
 - `bk-py-client`
 
@@ -75,16 +75,16 @@ bk-django py-client-bridge-readiness
 bk-django checklist
 bk-django show-profile runtime-django
 bk-django install --profile dev-conda
-bk-lowres-data show
-bk-lowres-data storage-assets
-bk-lowres-data resolve-base-dir
-bk-lowres-data download-all
-bk-lowres-data download-nllb --models nllb-200-1.3B
-bk-lowres-data verify-downloads
-bk-lowres-data artifact-inventory
-bk-lowres-data artifact-readiness
-bk-lowres-data consumer-alignment
-bk-lowres-data checklist
+bk-lrldata show
+bk-lrldata storage-assets
+bk-lrldata resolve-base-dir
+bk-lrldata download-all
+bk-lrldata download-nllb --models nllb-200-1.3B
+bk-lrldata verify-downloads
+bk-lrldata artifact-inventory
+bk-lrldata artifact-readiness
+bk-lrldata consumer-alignment
+bk-lrldata checklist
 bk-morph show
 bk-morph doctor
 bk-morph monodix-assets
@@ -181,17 +181,17 @@ mounted `BhaashikMorphologician` plugin flow, while
 `bk-django morph-bridge-readiness` validates the declared bridge files, sample
 runtime assets, and hosted dashboard.
 
-`bk-lowres-data storage-assets` surfaces the config, runtime helper, and
-download/verification scripts that currently define heavy artifact acquisition.
-`bk-lowres-data resolve-base-dir` renders the canonical BhaashikKit heavy-data
-layout for one base directory, and `bk-lowres-data download-all`,
-`bk-lowres-data download-nllb`, `bk-lowres-data verify-downloads`, and
-`bk-lowres-data artifact-inventory` wrap the native lowres-data scripts with
+`bk-lrldata` (legacy alias: `bk-lowres-data`) surfaces the config, runtime
+helper, and download/verification scripts that currently define heavy artifact
+acquisition. `bk-lrldata resolve-base-dir` renders the canonical BhaashikKit
+heavy-data layout for one base directory, and `bk-lrldata download-all`,
+`bk-lrldata download-nllb`, `bk-lrldata verify-downloads`, and
+`bk-lrldata artifact-inventory` wrap the native lowres-data scripts with
 explicit `BASE_DIR`, `HF_DATASETS_CACHE`, `HF_HOME`, and
 `TRANSFORMERS_CACHE` environment values. BhaashikKit now treats
 `~/nlp_resources` as the default base directory unless the user overrides it,
-and `bk-lowres-data artifact-readiness` reports whether that convention is
-aligned with the sibling repository state. `bk-lowres-data consumer-alignment`
+and `bk-lrldata artifact-readiness` reports whether that convention is
+aligned with the sibling repository state. `bk-lrldata consumer-alignment`
 audits whether the current sibling consumer projects are declared against the
 same shared lowres-data ownership model.
 
