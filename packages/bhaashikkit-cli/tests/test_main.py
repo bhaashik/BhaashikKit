@@ -552,6 +552,7 @@ def test_bootstrap_project_execute_runs_env_and_data(tmp_path: Path) -> None:
     data_dir = tmp_path / "data"
     profiles_dir = tmp_path / "profiles"
     env_root = tmp_path / "env"
+    state_root = tmp_path / "state"
     projects_dir.mkdir()
     data_dir.mkdir()
     (profiles_dir / "demo").mkdir(parents=True)
@@ -636,6 +637,8 @@ def test_bootstrap_project_execute_runs_env_and_data(tmp_path: Path) -> None:
             str(tmp_path / "data-root"),
             "--cache-root",
             str(tmp_path / "cache-root"),
+            "--state-root",
+            str(state_root),
             "--execute",
         ],
     )
@@ -644,7 +647,23 @@ def test_bootstrap_project_execute_runs_env_and_data(tmp_path: Path) -> None:
     assert "mode: execute" in result.stdout
     assert "summary_env_ok: True" in result.stdout
     assert "summary_data_ok: True" in result.stdout
+    assert "summary_run_id: " in result.stdout
+    assert "summary_run_path: " in result.stdout
     assert (tmp_path / "data-root" / "datasets" / "demo-required" / "1.0.0" / "payload" / "example.txt").exists()
+
+    run_id = None
+    for line in result.stdout.splitlines():
+        if line.startswith("summary_run_id: "):
+            run_id = line.split(": ", 1)[1]
+            break
+
+    assert run_id is not None
+    show_result = runner.invoke(
+        app,
+        ["show-install-run", "demo", run_id, "--state-root", str(state_root)],
+    )
+    assert show_result.exit_code == 0
+    assert "selected_steps: create, sync, verify, data:demo-required" in show_result.stdout
 
 
 def test_list_env_profiles_details_shows_backend_and_manager_file() -> None:

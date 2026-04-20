@@ -615,6 +615,11 @@ def bootstrap_project(
         "--verify-only",
         help="Run or render only the verify step.",
     ),
+    state_root: Path | None = typer.Option(
+        None,
+        "--state-root",
+        help="Directory where BhaashikKit should persist bootstrap state.",
+    ),
 ) -> None:
     """Coordinate environment setup and project data installs in one flow."""
     registry_service = _build_registry_service(projects_dir=projects_dir, data_dir=data_dir)
@@ -687,7 +692,23 @@ def bootstrap_project(
     typer.echo(f"profile_id: {plan.environment_profile_id}")
     typer.echo(f"backend: {plan.backend}")
     typer.echo(f"selected_steps: {_format_aliases(selected_steps)}")
+    run_id = uuid4().hex[:12]
+    run_service = InstallRunStateService(state_root=_resolve_state_root(state_root))
+    _, _, previous_exists, before_snapshot_changed, before_snapshot_path = _inspect_and_persist_env_state(
+        project_id=project_id,
+        profile_id=profile_id,
+        profile=env_profile,
+        backend=backend,
+        persist=True,
+        state_root=state_root,
+    )
+    typer.echo(f"state_before_exists: {previous_exists}")
+    typer.echo(f"state_before_snapshot_changed: {before_snapshot_changed}")
+    typer.echo(f"state_before_snapshot_path: {before_snapshot_path}")
     env_ok = True
+    final_state_exists = "-"
+    final_state_changed = "-"
+    recorded_steps: list[dict[str, object]] = []
     for step_name in selected_steps:
         typer.echo(f"step: {step_name}")
         results = backend.execute_profile_action(env_profile, step_name)
@@ -695,14 +716,50 @@ def bootstrap_project(
         for index, result in enumerate(results, start=1):
             typer.echo(f"  result_{index}_ok: {result.ok}")
             typer.echo(f"  result_{index}_command: {result.message}")
+        _, post_details, _, post_snapshot_changed, post_snapshot_path = _inspect_and_persist_env_state(
+            project_id=project_id,
+            profile_id=profile_id,
+            profile=env_profile,
+            backend=backend,
+            persist=True,
+            state_root=state_root,
+        )
         typer.echo(f"  step_ok: {step_ok}")
+        typer.echo(f"  state_exists: {post_details.get('exists', '-')}")
+        typer.echo(f"  state_snapshot_changed: {post_snapshot_changed}")
+        typer.echo(f"  state_snapshot_path: {post_snapshot_path}")
+        final_state_exists = str(post_details.get("exists", "-"))
+        final_state_changed = post_snapshot_changed
+        recorded_steps.append(
+            {
+                "step_name": step_name,
+                "ok": step_ok,
+                "state_exists": bool(post_details.get("exists", False)),
+                "snapshot_changed": post_snapshot_changed,
+            }
+        )
         if not step_ok:
             env_ok = False
             break
 
     if not env_ok:
+        run_path = run_service.save_run(
+            _build_install_run_record(
+                run_id=run_id,
+                plan=plan,
+                mode="execute",
+                selected_steps=[*selected_steps, *[f"data:{package_id}" for package_id in package_ids]],
+                ok=False,
+                state_before_exists=previous_exists,
+                state_after_exists=final_state_exists,
+                state_after_changed=final_state_changed,
+                recorded_steps=recorded_steps,
+            )
+        )
         typer.echo("summary_env_ok: False")
         typer.echo("summary_data_ok: False")
+        typer.echo(f"summary_run_id: {run_id}")
+        typer.echo(f"summary_run_path: {run_path}")
         raise typer.Exit(code=1)
 
     data_ok = True
@@ -713,13 +770,36 @@ def bootstrap_project(
         typer.echo(f"  install_path: {result.install_path or '-'}")
         typer.echo(f"  manifest_path: {result.manifest_path or '-'}")
         typer.echo(f"  message: {result.message}")
+        recorded_steps.append(
+            {
+                "step_name": f"data:{data_plan.package_id}",
+                "ok": result.ok,
+                "state_exists": None,
+                "snapshot_changed": None,
+            }
+        )
         if not result.ok:
             data_ok = False
             break
 
+    run_path = run_service.save_run(
+        _build_install_run_record(
+            run_id=run_id,
+            plan=plan,
+            mode="execute",
+            selected_steps=[*selected_steps, *[f"data:{package_id}" for package_id in package_ids]],
+            ok=env_ok and data_ok,
+            state_before_exists=previous_exists,
+            state_after_exists=final_state_exists,
+            state_after_changed=final_state_changed,
+            recorded_steps=recorded_steps,
+        )
+    )
     typer.echo(f"summary_env_ok: {env_ok}")
     typer.echo(f"summary_data_ok: {data_ok}")
     typer.echo(f"summary_data_packages: {_format_aliases(package_ids)}")
+    typer.echo(f"summary_run_id: {run_id}")
+    typer.echo(f"summary_run_path: {run_path}")
     if not data_ok:
         raise typer.Exit(code=1)
 
