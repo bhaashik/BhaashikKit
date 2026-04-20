@@ -130,9 +130,9 @@ def test_align_adapter_alignment_assets_surface_examples_and_outputs() -> None:
     assert "examples_dir_exists: True" in result.stdout
     assert "notebooks_dir_exists: True" in result.stdout
     assert "install_doc_exists: True" in result.stdout
+    assert "legacy_docs_dir_exists: True" in result.stdout
     assert "test_report_exists: True" in result.stdout
-    assert "sample_output_exists: True" in result.stdout
-    assert "gdfa_output_exists: True" in result.stdout
+    assert "sample_input_exists: True" in result.stdout
     assert "awesome_align_example.py" in result.stdout
     assert "BhaashikPyAlign_API_Tutorial.ipynb" in result.stdout
 
@@ -146,7 +146,7 @@ def test_align_adapter_sentence_demo_dry_run() -> None:
         "python -m bhaashik.align.cli sentence --src 'the cat sat on the mat' --tgt 'le chat était sur le tapis'"
         in result.stdout
     )
-    assert "env: PYTHONPATH=." in result.stdout
+    assert "env: PYTHONPATH=src" in result.stdout
 
 
 def test_align_adapter_file_demo_dry_run() -> None:
@@ -156,7 +156,7 @@ def test_align_adapter_file_demo_dry_run() -> None:
     assert "mode: dry-run" in result.stdout
     assert "--log-level INFO --log-file alignment.log file" in result.stdout
     assert "--src-file data/corpus.eng.tok --tgt-file data/corpus.fra.tok --output-dir output" in result.stdout
-    assert "env: PYTHONPATH=." in result.stdout
+    assert "env: PYTHONPATH=src" in result.stdout
 
 
 def test_align_adapter_tokenize_demo_dry_run() -> None:
@@ -166,7 +166,7 @@ def test_align_adapter_tokenize_demo_dry_run() -> None:
     assert "mode: dry-run" in result.stdout
     assert "tokenize --src-dir data/eng --tgt-dir data/fra --src-lang eng --tgt-lang fra" in result.stdout
     assert "--tokenizer whitespace --verbose --dry-run" in result.stdout
-    assert "env: PYTHONPATH=." in result.stdout
+    assert "env: PYTHONPATH=src" in result.stdout
     assert "BhaashikSSFPyAPI/src" in result.stdout
 
 
@@ -177,7 +177,7 @@ def test_align_adapter_dir_demo_dry_run() -> None:
     assert "mode: dry-run" in result.stdout
     assert "dir --src-dir data/eng --tgt-dir data/fra --output-root output --src-lang eng --tgt-lang fra" in result.stdout
     assert "--verbose --dry-run" in result.stdout
-    assert "env: PYTHONPATH=." in result.stdout
+    assert "env: PYTHONPATH=src" in result.stdout
     assert "BhaashikSSFPyAPI/src" in result.stdout
 
 
@@ -189,7 +189,7 @@ def test_align_adapter_refine_demo_dry_run() -> None:
     assert "refine --alignment-file output/hindi_bhojpuri.A3.final" in result.stdout
     assert "--output-file output/hindi_bhojpuri.refined.A3.final" in result.stdout
     assert "../BhaashikSSFPyAPI/tests/data/simple_sentence.ssf" in result.stdout
-    assert "env: PYTHONPATH=." in result.stdout
+    assert "env: PYTHONPATH=src" in result.stdout
     assert "BhaashikSSFPyAPI/src" in result.stdout
 
 
@@ -255,7 +255,7 @@ def test_align_adapter_refinement_readiness_reports_targeted_checks() -> None:
 
     assert result.exit_code == 0
     assert "project_id: align" in result.stdout
-    assert "sample_output_exists: True" in result.stdout
+    assert "sample_input_exists: True" in result.stdout
     assert "sibling_ssf_repo_exists: True" in result.stdout
     assert "module_sortedcontainers:" in result.stdout
     assert "refine_probe_ok:" in result.stdout

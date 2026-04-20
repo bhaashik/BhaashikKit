@@ -175,15 +175,15 @@ def _py_client_workspace_env(repo_root: Path) -> dict[str, str]:
     if ssf_src.exists():
         pythonpath_entries.append(str(ssf_src))
 
-    pyalign_root = (repo_root.parent / "BhaashikPyAlign").resolve()
-    if pyalign_root.exists():
-        pythonpath_entries.append(str(pyalign_root))
+    pyalign_src = (repo_root.parent / "BhaashikPyAlign" / "src").resolve()
+    if pyalign_src.exists():
+        pythonpath_entries.append(str(pyalign_src))
 
     return {"PYTHONPATH": os.pathsep.join(pythonpath_entries)}
 
 
 def _align_workspace_env(repo_root: Path) -> dict[str, str]:
-    pythonpath_entries = [str(Path("."))]
+    pythonpath_entries = [str(Path("src"))]
 
     ssf_src = (repo_root.parent / "BhaashikSSFPyAPI" / "src").resolve()
     if ssf_src.exists():
@@ -208,13 +208,13 @@ def _django_py_client_bridge_env(repo_root: Path) -> dict[str, str]:
     pythonpath_entries = [str(Path("."))]
     py_client_src = repo_root.parent / "BhaashikPyClient" / "src"
     ssf_src = repo_root.parent / "BhaashikSSFPyAPI" / "src"
-    pyalign_root = repo_root.parent / "BhaashikPyAlign"
+    pyalign_src = repo_root.parent / "BhaashikPyAlign" / "src"
     if py_client_src.exists():
         pythonpath_entries.append(str(py_client_src))
     if ssf_src.exists():
         pythonpath_entries.append(str(ssf_src))
-    if pyalign_root.exists():
-        pythonpath_entries.append(str(pyalign_root))
+    if pyalign_src.exists():
+        pythonpath_entries.append(str(pyalign_src))
     env["PYTHONPATH"] = os.pathsep.join(pythonpath_entries)
     env["DCE_PLUGIN_APPS"] = "bhaashik_py_client.django_bridge"
     env["DCE_PLUGIN_URLS"] = "tools/py-client=bhaashik_py_client.django_bridge.urls"
@@ -224,10 +224,10 @@ def _django_py_client_bridge_env(repo_root: Path) -> dict[str, str]:
 def _django_align_bridge_env(repo_root: Path) -> dict[str, str]:
     env = _django_host_env(repo_root)
     pythonpath_entries = [str(Path("."))]
-    pyalign_root = repo_root.parent / "BhaashikPyAlign"
+    pyalign_src = repo_root.parent / "BhaashikPyAlign" / "src"
     ssf_src = repo_root.parent / "BhaashikSSFPyAPI" / "src"
-    if pyalign_root.exists():
-        pythonpath_entries.append(str(pyalign_root))
+    if pyalign_src.exists():
+        pythonpath_entries.append(str(pyalign_src))
     if ssf_src.exists():
         pythonpath_entries.append(str(ssf_src))
     env["PYTHONPATH"] = os.pathsep.join(pythonpath_entries)
@@ -1086,10 +1086,11 @@ def django_align_bridge_readiness(
     align_django_dir = align_root / "Django"
     align_django_readme = align_django_dir / "README.md"
     align_django_bridge = align_django_dir / "web-host-bridge.toml"
-    align_plugin_app = align_root / "bhaashik_py_align" / "django_bridge" / "apps.py"
-    align_plugin_urls = align_root / "bhaashik_py_align" / "django_bridge" / "urls.py"
+    align_plugin_app = align_root / "src" / "bhaashik_py_align" / "django_bridge" / "apps.py"
+    align_plugin_urls = align_root / "src" / "bhaashik_py_align" / "django_bridge" / "urls.py"
     align_dashboard = (
         align_root
+        / "src"
         / "bhaashik_py_align"
         / "django_bridge"
         / "templates"
@@ -1098,7 +1099,6 @@ def django_align_bridge_readiness(
         / "dashboard.html"
     )
     align_sample_input = align_root / "input" / "hin-bho.A3.final"
-    align_sample_output = align_root / "output" / "hindi_bhojpuri.A3.final"
     align_bridge_script = repo_root / "run-align-bridge.sh"
     manage_py = repo_root / "manage.py"
     settings_py = repo_root / "DjangoCoreMainWebSite" / "settings.py"
@@ -1115,7 +1115,6 @@ def django_align_bridge_readiness(
         ("align_plugin_urls_exists", align_plugin_urls.exists(), str(align_plugin_urls)),
         ("align_dashboard_exists", align_dashboard.exists(), str(align_dashboard)),
         ("align_sample_input_exists", align_sample_input.exists(), str(align_sample_input)),
-        ("align_sample_output_exists", align_sample_output.exists(), str(align_sample_output)),
         ("align_bridge_script_exists", align_bridge_script.exists(), str(align_bridge_script)),
     ]
 
@@ -1851,11 +1850,9 @@ def align_alignment_assets(
     examples_dir = repo_root / "examples"
     notebooks_dir = repo_root / "notebooks"
     install_doc = repo_root / "INSTALL.md"
-    test_report = repo_root / "TEST_REPORT.md"
-    output_dir = repo_root / "output"
-    sample_output = output_dir / "hindi_bhojpuri.A3.final"
-    reverse_sample_output = output_dir / "bhojpuri_hindi.A3.final"
-    gdfa_output = output_dir / "hindi_bhojpuri.gdfa.A3.final"
+    legacy_docs_dir = repo_root / "docs" / "legacy"
+    test_report = legacy_docs_dir / "TEST_REPORT.md"
+    sample_input = repo_root / "input" / "hin-bho.A3.final"
 
     example_names = sorted(path.name for path in examples_dir.glob("*.py")) if examples_dir.exists() else []
     notebook_names = sorted(path.name for path in notebooks_dir.iterdir()) if notebooks_dir.exists() else []
@@ -1871,16 +1868,12 @@ def align_alignment_assets(
         f"notebooks: {', '.join(notebook_names) if notebook_names else '-'}",
         f"install_doc: {install_doc}",
         f"install_doc_exists: {install_doc.exists()}",
+        f"legacy_docs_dir: {legacy_docs_dir}",
+        f"legacy_docs_dir_exists: {legacy_docs_dir.exists()}",
         f"test_report: {test_report}",
         f"test_report_exists: {test_report.exists()}",
-        f"output_dir: {output_dir}",
-        f"output_dir_exists: {output_dir.exists()}",
-        f"sample_output: {sample_output}",
-        f"sample_output_exists: {sample_output.exists()}",
-        f"reverse_sample_output: {reverse_sample_output}",
-        f"reverse_sample_output_exists: {reverse_sample_output.exists()}",
-        f"gdfa_output: {gdfa_output}",
-        f"gdfa_output_exists: {gdfa_output.exists()}",
+        f"sample_input: {sample_input}",
+        f"sample_input_exists: {sample_input.exists()}",
     ]
     typer.echo("\n".join(lines))
 
@@ -2237,13 +2230,13 @@ def _align_workflow_readiness(*, projects_dir: Path | None, mode: str, probe: bo
     project = _load_project("align", projects_dir=projects_dir)
     repo_root = _resolve_repo_path(project.repository_path)
 
-    cli_entry = repo_root / "bhaashik" / "align" / "cli.py"
-    usage_doc = repo_root / "USAGE.md"
+    cli_entry = repo_root / "src" / "bhaashik" / "align" / "cli.py"
+    usage_doc = repo_root / "README.md"
     install_doc = repo_root / "INSTALL.md"
     environment_yml = repo_root / "environment.yml"
     environment_minimal_yml = repo_root / "environment-minimal.yml"
     examples_dir = repo_root / "examples"
-    sample_output = repo_root / "output" / "hindi_bhojpuri.A3.final"
+    sample_input = repo_root / "input" / "hin-bho.A3.final"
     ssf_repo = (repo_root.parent / "BhaashikSSFPyAPI").resolve()
     ssf_src = ssf_repo / "src"
     python_tool = shutil.which("python")
@@ -2261,7 +2254,7 @@ def _align_workflow_readiness(*, projects_dir: Path | None, mode: str, probe: bo
         ("environment_yml_exists", environment_yml.exists(), str(environment_yml)),
         ("environment_minimal_yml_exists", environment_minimal_yml.exists(), str(environment_minimal_yml)),
         ("examples_dir_exists", examples_dir.exists(), str(examples_dir)),
-        ("sample_output_exists", sample_output.exists(), str(sample_output)),
+        ("sample_input_exists", sample_input.exists(), str(sample_input)),
         ("sibling_ssf_repo_exists", ssf_repo.exists(), str(ssf_repo)),
         ("sibling_ssf_src_exists", ssf_src.exists(), str(ssf_src)),
         ("tool_python", python_tool is not None, python_tool or "not found on PATH"),
@@ -2386,7 +2379,7 @@ def _align_workflow_readiness(*, projects_dir: Path | None, mode: str, probe: bo
     elif mode == "refinement":
         allowed = {
             "cli_entry_exists",
-            "sample_output_exists",
+            "sample_input_exists",
             "sibling_ssf_repo_exists",
             "sibling_ssf_src_exists",
             "tool_python",
