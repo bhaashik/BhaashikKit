@@ -195,6 +195,17 @@ canonical namespace work:
 - project onboarding automation for new Bhaashik projects
 - notebook publishing and synchronization workflows
 
+## Next Consolidation Target
+
+The current bridge-heavy PyClient and host stack is the next main stabilization
+target. The detailed plan is documented in:
+
+- [docs/planning/PYCLIENT-UI-AND-HOST-CONVERGENCE-PLAN.md](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/planning/PYCLIENT-UI-AND-HOST-CONVERGENCE-PLAN.md)
+
+That plan keeps the desktop shell, the embedded web frontend, and the generic
+Django host aligned while the remaining project dashboards are added one by
+one.
+
 ## Current Initial-Wave Coverage
 
 Projects currently present in the project registry:
