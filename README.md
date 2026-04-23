@@ -22,6 +22,8 @@ Current implementation scope:
   persisted environment state, install-run history, and combined status views
 - deployment coordination docs for editable installs, wheelhouse, devpi,
   GitHub Releases, and CI/CD release workflows
+- deployment coordination commands under `bk deploy`, including
+  `wheelhouse-build`
 - adapter CLI entrypoints for selected assimilated projects:
   - `bk-align`
   - `bk-django`
@@ -111,6 +113,7 @@ The `bk` CLI currently supports:
   - `bootstrap-project`
 - deployment coordination:
   - `deploy`
+  - `deploy wheelhouse-build`
 
 Project adapter CLIs currently exposed:
 

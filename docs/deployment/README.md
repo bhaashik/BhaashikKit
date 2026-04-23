@@ -16,7 +16,7 @@ The coordinating draft is [DEPLOYMENT_PLAN_DRAFT.md](/data/projects/Bhaashik/Bha
 ## Current Status
 
 - editable installs: supported today
-- wheelhouse: being set up
+- wheelhouse: being set up, with `bk deploy wheelhouse-build`
 - devpi: being set up
 - GitHub Releases: being set up
 - CI/CD: being set up

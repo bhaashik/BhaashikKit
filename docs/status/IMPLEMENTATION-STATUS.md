@@ -102,7 +102,8 @@ status summaries.
 - `bk-py-client` now also exposes sync-frontend-bridges so both current
   frontend bridge JSON files can be refreshed in one managed workflow
 - `bk deploy` now exposes deployment coordination tracks for editable
-  installs, wheelhouse, devpi, GitHub Releases, and CI/CD release workflows
+  installs, wheelhouse, devpi, GitHub Releases, and CI/CD release workflows,
+  with a real `bk deploy wheelhouse-build` path for workspace wheel builds
 - `bk-py-client` launch and integration commands now use a workspace-aware
   sibling-project import path for local checkout execution
 - `bk-py-client integration-diagnostics --execute` now has regression coverage

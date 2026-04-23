@@ -111,6 +111,7 @@ The shared deployment draft is now coordinated through `bk deploy`:
 ```bash
 bk deploy editable
 bk deploy wheelhouse
+bk deploy wheelhouse-build --wheelhouse-dir ~/package-repo/wheelhouse
 bk deploy devpi
 bk deploy github-releases
 bk deploy ci-cd

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import subprocess
+import tomllib
 from pathlib import Path
 
 import typer
@@ -17,6 +19,50 @@ def _repo_root() -> Path:
 
 def _deployment_docs_root() -> Path:
     return _repo_root() / "docs" / "deployment"
+
+
+def _wheelhouse_dir_default() -> Path:
+    return Path.home() / "package-repo" / "wheelhouse"
+
+
+def _workspace_member_paths() -> list[Path]:
+    pyproject_path = _repo_root() / "pyproject.toml"
+    pyproject = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
+    members = pyproject.get("tool", {}).get("uv", {}).get("workspace", {}).get("members", [])
+    package_roots = []
+    for member in members:
+        member_path = (_repo_root() / member).resolve()
+        if (member_path / "pyproject.toml").exists():
+            package_roots.append(member_path)
+    return package_roots
+
+
+def _wheelhouse_commands(wheelhouse_dir: Path) -> list[str]:
+    commands = [
+        f"mkdir -p {wheelhouse_dir}",
+    ]
+    for member in _workspace_member_paths():
+        relative_member = member.relative_to(_repo_root())
+        commands.append(f"python -m build --wheel --outdir {wheelhouse_dir} {relative_member}")
+    return commands
+
+
+def _build_wheelhouse(wheelhouse_dir: Path) -> list[Path]:
+    wheelhouse_dir.mkdir(parents=True, exist_ok=True)
+    built_packages: list[Path] = []
+    for member in _workspace_member_paths():
+        command = [
+            "python",
+            "-m",
+            "build",
+            "--wheel",
+            "--outdir",
+            str(wheelhouse_dir),
+            str(member),
+        ]
+        subprocess.run(command, check=True)
+        built_packages.append(member)
+    return built_packages
 
 
 def _deployment_status_lines(track: str, summary: str, commands: list[str]) -> list[str]:
@@ -42,9 +88,14 @@ def _echo_track(track: str, summary: str, commands: list[str]) -> None:
 @deploy_app.command("status")
 def deployment_status() -> None:
     """Summarize the deployment tracks BhaashikKit currently coordinates."""
+    wheelhouse_dir = _wheelhouse_dir_default()
+    wheelhouse_exists = wheelhouse_dir.exists()
     lines = [
         f"repo_root: {_repo_root()}",
         f"deployment_plan: {_repo_root() / 'DEPLOYMENT_PLAN_DRAFT.md'}",
+        f"wheelhouse_dir: {wheelhouse_dir}",
+        f"wheelhouse_dir_exists: {wheelhouse_exists}",
+        f"workspace_packages: {len(_workspace_member_paths())}",
         "tracks:",
         "- editable: supported today",
         "- wheelhouse: being set up",
@@ -71,18 +122,34 @@ def deployment_editable() -> None:
 
 @deploy_app.command("wheelhouse")
 def deployment_wheelhouse() -> None:
-    """Show the wheelhouse setup commands."""
+    """Build workspace wheels into the shared wheelhouse."""
+    wheelhouse_dir = _wheelhouse_dir_default()
     _echo_track(
         "wheelhouse",
         "reproducible local installs from built wheels",
-        [
-            "python -m build packages/bhaashikkit-core",
-            "python -m build packages/bhaashikkit-cli",
-            "mkdir -p ~/package-repo/wheelhouse",
-            "cp packages/bhaashikkit-core/dist/*.whl ~/package-repo/wheelhouse/",
-            "cp packages/bhaashikkit-cli/dist/*.whl ~/package-repo/wheelhouse/",
-        ],
+        _wheelhouse_commands(wheelhouse_dir),
     )
+
+
+@deploy_app.command("wheelhouse-build")
+def deployment_wheelhouse_build(
+    wheelhouse_dir: Path = typer.Option(
+        _wheelhouse_dir_default(),
+        "--wheelhouse-dir",
+        help="Directory where built wheels should be written.",
+    ),
+) -> None:
+    """Build the workspace wheels into the target wheelhouse directory."""
+    wheelhouse_dir = wheelhouse_dir.expanduser()
+    built_packages = _build_wheelhouse(wheelhouse_dir)
+    lines = [
+        f"wheelhouse_dir: {wheelhouse_dir}",
+        f"workspace_packages_built: {len(built_packages)}",
+    ]
+    if built_packages:
+        lines.append("built_packages:")
+        lines.extend(f"- {package}" for package in built_packages)
+    typer.echo("\n".join(lines))
 
 
 @deploy_app.command("devpi")

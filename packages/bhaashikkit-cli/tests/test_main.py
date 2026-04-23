@@ -156,6 +156,7 @@ def test_deployment_status_lists_all_tracks() -> None:
     result = runner.invoke(app, ["deploy", "status"])
 
     assert result.exit_code == 0
+    assert "wheelhouse_dir:" in result.stdout
     assert "editable: supported today" in result.stdout
     assert "wheelhouse: being set up" in result.stdout
     assert "devpi: being set up" in result.stdout
@@ -176,8 +177,38 @@ def test_deployment_wheelhouse_shows_setup_commands() -> None:
     result = runner.invoke(app, ["deploy", "wheelhouse"])
 
     assert result.exit_code == 0
-    assert "python -m build packages/bhaashikkit-core" in result.stdout
-    assert "mkdir -p ~/package-repo/wheelhouse" in result.stdout
+    assert "python -m build --wheel --outdir" in result.stdout
+    assert "mkdir -p" in result.stdout
+
+
+def test_deployment_wheelhouse_build_reports_built_packages(tmp_path: Path, monkeypatch) -> None:
+    from bhaashikkit_cli import deployment as deployment_module
+
+    built_commands: list[list[str]] = []
+
+    def fake_run(command: list[str], check: bool) -> None:
+        built_commands.append(command)
+        assert check is True
+
+    monkeypatch.setattr(deployment_module, "_workspace_member_paths", lambda: [Path("/tmp/core"), Path("/tmp/cli")])
+    monkeypatch.setattr(deployment_module.subprocess, "run", fake_run)
+
+    result = runner.invoke(
+        app,
+        [
+            "deploy",
+            "wheelhouse-build",
+            "--wheelhouse-dir",
+            str(tmp_path / "wheelhouse"),
+        ],
+    )
+
+    assert result.exit_code == 0
+    assert "workspace_packages_built: 2" in result.stdout
+    assert "- /tmp/core" in result.stdout
+    assert "- /tmp/cli" in result.stdout
+    assert len(built_commands) == 2
+    assert built_commands[0][:4] == ["python", "-m", "build", "--wheel"]
 
 
 def test_plan_data_install_displays_local_install_metadata(tmp_path: Path) -> None:
