@@ -99,6 +99,8 @@ The current CLI can already:
 - persist environment snapshots
 - persist install-run history
 - summarize current project status
+- coordinate deployment tracks for editable installs, wheelhouse, devpi,
+  GitHub Releases, and CI/CD release workflows
 
 That means the repository is already beyond pure design documents. It has a
 working coordination core, even though several major user-facing layers still

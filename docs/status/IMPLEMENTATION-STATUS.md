@@ -101,6 +101,8 @@ status summaries.
   regeneration and PyClient frontend bridge refresh can run as one workflow
 - `bk-py-client` now also exposes sync-frontend-bridges so both current
   frontend bridge JSON files can be refreshed in one managed workflow
+- `bk deploy` now exposes deployment coordination tracks for editable
+  installs, wheelhouse, devpi, GitHub Releases, and CI/CD release workflows
 - `bk-py-client` launch and integration commands now use a workspace-aware
   sibling-project import path for local checkout execution
 - `bk-py-client integration-diagnostics --execute` now has regression coverage

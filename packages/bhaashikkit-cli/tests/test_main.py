@@ -152,6 +152,34 @@ def test_validate_data_sources_can_fail_on_issues() -> None:
     assert result.exit_code == 0
 
 
+def test_deployment_status_lists_all_tracks() -> None:
+    result = runner.invoke(app, ["deploy", "status"])
+
+    assert result.exit_code == 0
+    assert "editable: supported today" in result.stdout
+    assert "wheelhouse: being set up" in result.stdout
+    assert "devpi: being set up" in result.stdout
+    assert "github-releases: being set up" in result.stdout
+    assert "ci-cd: being set up" in result.stdout
+
+
+def test_deployment_editable_shows_setup_commands() -> None:
+    result = runner.invoke(app, ["deploy", "editable"])
+
+    assert result.exit_code == 0
+    assert "uv sync" in result.stdout
+    assert "python -m pip install -e packages/bhaashikkit-core" in result.stdout
+    assert "python -m pip install -e packages/bhaashikkit-cli" in result.stdout
+
+
+def test_deployment_wheelhouse_shows_setup_commands() -> None:
+    result = runner.invoke(app, ["deploy", "wheelhouse"])
+
+    assert result.exit_code == 0
+    assert "python -m build packages/bhaashikkit-core" in result.stdout
+    assert "mkdir -p ~/package-repo/wheelhouse" in result.stdout
+
+
 def test_plan_data_install_displays_local_install_metadata(tmp_path: Path) -> None:
     source_zip = tmp_path / "sample.zip"
     import zipfile

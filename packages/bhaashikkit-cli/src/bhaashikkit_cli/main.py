@@ -7,6 +7,7 @@ from uuid import uuid4
 import typer
 
 from bhaashikkit_cli.adapter_audit import build_adapter_checklist_report, render_adapter_audit_summary
+from bhaashikkit_cli.deployment import deploy_app
 from bhaashikkit_core.backends.conda import CondaEnvironmentBackend
 from bhaashikkit_core.backends.uv import UvEnvironmentBackend
 from bhaashikkit_core.services.data_package_service import DataPackageService
@@ -20,6 +21,7 @@ app = typer.Typer(
     help="BhaashikKit general CLI.",
     no_args_is_help=True,
 )
+app.add_typer(deploy_app, name="deploy")
 
 
 @app.command()

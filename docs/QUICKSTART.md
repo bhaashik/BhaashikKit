@@ -28,6 +28,7 @@ If you want schema validation during registry loading, also ensure
 ```bash
 bk version
 bk adapter-audit
+bk deploy status
 bk validate-registries
 bk validate-data-sources
 bk list-projects --details
@@ -101,6 +102,18 @@ bk-py-client sync-frontend-bridges
 bk-py-client launch-readiness --probe
 bk-py-client checklist
 bk-py-client status --profile runtime-desktop
+```
+
+## Deployment Coordination
+
+The shared deployment draft is now coordinated through `bk deploy`:
+
+```bash
+bk deploy editable
+bk deploy wheelhouse
+bk deploy devpi
+bk deploy github-releases
+bk deploy ci-cd
 ```
 
 ## Inspect A Project

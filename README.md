@@ -20,6 +20,8 @@ Current implementation scope:
 - Conda and `uv` environment profile support
 - CLI commands for registry inspection, install planning, environment actions,
   persisted environment state, install-run history, and combined status views
+- deployment coordination docs for editable installs, wheelhouse, devpi,
+  GitHub Releases, and CI/CD release workflows
 - adapter CLI entrypoints for selected assimilated projects:
   - `bk-align`
   - `bk-django`
@@ -54,6 +56,7 @@ shared top-level namespace:
 - Quick start: [docs/QUICKSTART.md](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/QUICKSTART.md)
 - Overview: [docs/OVERVIEW.md](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/OVERVIEW.md)
 - Documentation index: [docs/README.md](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/README.md)
+- Deployment options: [docs/deployment/README.md](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/deployment/README.md)
 - Current implementation status: [docs/status/IMPLEMENTATION-STATUS.md](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/docs/status/IMPLEMENTATION-STATUS.md)
 - Changelog: [CHANGELOG.md](/data/projects/Bhaashik/Bhaashik-Projects-Shortlist/BhaashikKit/CHANGELOG.md)
 
@@ -106,6 +109,8 @@ The `bk` CLI currently supports:
 - install flow:
   - `install`
   - `bootstrap-project`
+- deployment coordination:
+  - `deploy`
 
 Project adapter CLIs currently exposed:
 
