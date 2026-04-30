@@ -1,0 +1,74 @@
+schema_version = "0.1"
+project_id = "bilingual-embeddings"
+display_name = "Bhaashik Bilingual Embeddings"
+description = "Bilingual word embeddings, cross-lingual alignment, corpus repair, and dictionary induction for low-resource Indic language pairs."
+maturity = "active"
+notebooks = true
+tags = ["embeddings", "word-alignment", "corpus-repair", "low-resource", "bilingual"]
+
+[repository]
+name = "BilingualEmbeddings"
+path = "../BilingualEmbeddings"
+url = "https://github.com/bhaashik/BilingualEmbeddings"
+
+[package]
+distribution_name = "bilingual-embeddings"
+import_name = "bhaashik.embeddings"
+
+[commands]
+native = [
+  "biembed",
+  "biembed-train",
+  "biembed-repair-corpus",
+  "biembed-langid",
+  "biembed-similarity",
+  "biembed-word-align",
+  "biembed-align",
+  "biembed-evaluate",
+  "biembed-clean-corpus",
+  "bhaashik-embeddings",
+  "bhaashik-repair-corpus",
+  "bhaashik-langid",
+  "bhaashik-similarity",
+  "bhaashik-word-align",
+]
+adapter = "bk-biembed"
+
+[aliases]
+distribution_names = ["biembed"]
+import_names = ["biembed", "bilingual_embeddings", "bi_embed"]
+native_commands = [
+  "be-train", "be-align", "be-evaluate", "be-clean-corpus",
+  "be-repair-corpus", "be-langid", "be-similarity", "be-word-align",
+  "bilingual-embeddings",
+]
+
+[python]
+supported_versions = ["3.10"]
+
+[data_packages]
+required = []
+optional = ["nllb-bho-hi", "nllb-hi-mag", "nllb-hi-mai"]
+
+[layout]
+config_paths = ["config.example.yaml"]
+resource_paths = ["models"]
+notebook_paths = ["notebooks"]
+example_paths = ["examples", "scripts"]
+managed_data_paths = ["input", "output", "corpus"]
+
+[ui]
+desktop = false
+web = false
+
+[[profiles]]
+profile_id = "dev-conda"
+backend = "conda"
+python = "3.10"
+optional = false
+
+[[profiles]]
+profile_id = "dev-uv"
+backend = "uv"
+python = "3.10"
+optional = true
